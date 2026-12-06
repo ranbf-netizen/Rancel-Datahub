@@ -7,10 +7,10 @@ import ScrollFade from "./components/ScrollFade";
 import NetworkIllustration from "./components/NetworkIllustration";
 import LiveDeliveryAnimation from "./components/LiveDeliveryAnimation";
 import TestimonialSlider from "./components/TestimonialSlider";
-
-const SHOW_TESTIMONIALS = false;
 import UpdatePopup from "./components/UpdatePopup";
 import HeroSlideshow from "./components/HeroSlideshow";
+
+const SHOW_TESTIMONIALS = false;
 
 export default function HomePage() {
   return (
