@@ -7,6 +7,8 @@ import ScrollFade from "./components/ScrollFade";
 import NetworkIllustration from "./components/NetworkIllustration";
 import LiveDeliveryAnimation from "./components/LiveDeliveryAnimation";
 import TestimonialSlider from "./components/TestimonialSlider";
+
+const SHOW_TESTIMONIALS = false;
 import UpdatePopup from "./components/UpdatePopup";
 import HeroSlideshow from "./components/HeroSlideshow";
 
@@ -162,7 +164,9 @@ export default function HomePage() {
         </section>
       </ScrollFade>
 
-      {/* Testimonials — PLACEHOLDER quotes, replace with real customer feedback before launch */}
+      {/* Testimonials: hidden until real customer quotes replace the placeholders below.
+          Set SHOW_TESTIMONIALS to true once they are in. */}
+      {SHOW_TESTIMONIALS && (
       <ScrollFade>
         <section className="mx-auto max-w-6xl px-5 py-16">
           <p className="text-xs font-semibold uppercase tracking-widest text-primary">What customers say</p>
@@ -179,6 +183,7 @@ export default function HomePage() {
         
         </section>
       </ScrollFade>
+      )}
 
       {/* How it works */}
       <ScrollFade>
