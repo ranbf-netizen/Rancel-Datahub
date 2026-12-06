@@ -1,3 +1,10 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "About us",
+  description: "Learn about RanCel DataHub, a Ghanaian marketplace for mobile data, results checker PINs and digital services.",
+};
+
 export default function AboutPage() {
   return (
     <div className="mx-auto max-w-2xl px-5 py-16">

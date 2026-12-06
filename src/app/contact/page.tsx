@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Contact",
+  description: "Get help from RanCel DataHub on WhatsApp, or track an existing order.",
+};
+
 export default function ContactPage() {
-  const whatsapp = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "233000000000";
+  const whatsapp = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "233593064505";
   return (
     <div className="mx-auto max-w-lg px-5 py-16">
       <p className="text-xs font-semibold uppercase tracking-widest text-primary">Contact</p>

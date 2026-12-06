@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import CreditsBar from "../components/CreditsBar";
 import { FileText, MessageSquare, Sparkles, Hash, Building2, Package, FileSignature } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "AI tools",
+  description: "Generate CVs, adverts, captions, proposals and more with AI. Start with 5 free credits.",
+};
 
 const TOOLS = [
   { href: "/tools/cv", title: "AI CV Assistant", desc: "Generate a professional CV in seconds.", icon: FileText },

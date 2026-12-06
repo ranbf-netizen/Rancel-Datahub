@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import FAQAccordion from "../components/FAQAccordion";
+
+export const metadata: Metadata = {
+  title: "FAQ",
+  description: "Answers to common questions about buying data, results checker PINs and tracking orders on RanCel DataHub.",
+};
 
 export default function FAQPage() {
   return (

@@ -171,7 +171,7 @@ export default function HomePage() {
           <TestimonialSlider
             items={[
                             { quote: "Fast and reliable service. My data bundle was delivered within minutes and the process was very smooth.", name: "Kwame Mensah", location: "Accra" },
-              { quote: "I use Rancel DataHub regularly for data purchases. The platform is simple, affordable, and easy to use.", name: "Ama Serwaa", location: "Kumasi" },
+              { quote: "I use RanCel DataHub regularly for data purchases. The platform is simple, affordable, and easy to use.", name: "Ama Serwaa", location: "Kumasi" },
               { quote: "The results checker purchase was quick and hassle-free. I received my voucher instantly after payment.", name: "Daniel Owusu", location: "Takoradi" },
               { quote: "What I like most is the convenience. I can access digital services anytime without stress.", name: "Abena Asante", location: "Cape Coast" },
             ]}
@@ -257,7 +257,7 @@ export default function HomePage() {
             className="group relative overflow-hidden rounded-2xl border border-ink/10 bg-white p-6 transition hover:-translate-y-1 hover:shadow-lg"
           >
             <p className="text-lg font-semibold">Digital Products</p>
-            <p className="mt-1 text-sm text-slate">Apple One, Netflix, SnapChat Plus, SnapChat Upgrade, etc. — instant delivery and manual fulfilments.</p>
+            <p className="mt-1 text-sm text-slate">Apple One, Netflix, Snapchat Plus, Snapchat Upgrade, etc. — instant delivery and manual fulfilment.</p>
             <span className="mt-4 inline-block text-sm font-semibold text-primary group-hover:underline">
               Browse products →
             </span>

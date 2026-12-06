@@ -1,3 +1,10 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Terms & Conditions",
+  description: "The terms that apply when you use RanCel DataHub.",
+};
+
 export default function TermsPage() {
   return (
     <div className="mx-auto max-w-2xl px-5 py-16">

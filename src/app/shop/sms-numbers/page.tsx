@@ -385,7 +385,7 @@ function SmsNumbersInner() {
       <div className="mx-auto max-w-md px-5 py-20 text-center">
         <Smartphone className="mx-auto text-primary" size={36} />
         <h1 className="mt-4 text-2xl font-bold">Sign in to rent a number</h1>
-        <p className="mt-2 text-slate">Create a free Rancel DataHub account or log in to rent an SMS-verification number.</p>
+        <p className="mt-2 text-slate">Create a free RanCel DataHub account or log in to rent an SMS-verification number.</p>
         <a href="/register" className="btn-primary mt-5 inline-block">Sign up free</a>
         <a href="/login" className="mt-2 block text-sm text-primary hover:underline">I already have an account</a>
       </div>
