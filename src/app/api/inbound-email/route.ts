@@ -14,13 +14,15 @@ export const dynamic = "force-dynamic";
  *   Authorization: Bearer <INBOUND_EMAIL_SECRET>
  */
 export async function POST(req: NextRequest) {
-  const secret = process.env.INBOUND_EMAIL_SECRET;
+  // Trim spaces, Windows line endings and stray quotes from the .env value.
+  const secret = (process.env.INBOUND_EMAIL_SECRET || "").trim().replace(/^["']+|["']+$/g, "");
   if (!secret) {
     return NextResponse.json({ error: "Inbound email is not configured." }, { status: 503 });
   }
 
-  const auth = req.headers.get("authorization") || "";
-  if (auth !== `Bearer ${secret}`) {
+  const auth = (req.headers.get("authorization") || "").trim();
+  const given = auth.replace(/^Bearer\s+/i, "").trim().replace(/^["']+|["']+$/g, "");
+  if (given !== secret) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
 
