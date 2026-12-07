@@ -26,6 +26,7 @@ function isValidGhanaNumber(value: string) {
 export default function QuickBuyWidget() {
   const router = useRouter();
   const [allBundles, setAllBundles] = useState<Bundle[]>([]);
+  const [loadingBundles, setLoadingBundles] = useState(true);
   const [network, setNetwork] = useState("MTN");
   const [bundleId, setBundleId] = useState<string | null>(null);
   const [phone, setPhone] = useState("");
@@ -35,7 +36,8 @@ export default function QuickBuyWidget() {
     fetch("/api/bundles")
       .then((r) => r.json())
       .then((d) => setAllBundles(Array.isArray(d) ? d : []))
-      .catch(() => setAllBundles([]));
+      .catch(() => setAllBundles([]))
+      .finally(() => setLoadingBundles(false));
   }, []);
 
   const bundlesForNetwork = allBundles.filter((b) => b.network === network);
@@ -84,8 +86,11 @@ export default function QuickBuyWidget() {
         <div className="mt-5">
           <p className="mb-2 text-xs font-medium uppercase tracking-wide text-white/50">Choose bundle</p>
           <div className="flex flex-wrap gap-2">
-            {bundlesForNetwork.length === 0 && (
-              <p className="text-xs text-white/40">No bundles synced for this network yet.</p>
+            {loadingBundles && (
+              <p className="text-xs text-white/40">Loading bundles…</p>
+            )}
+            {!loadingBundles && bundlesForNetwork.length === 0 && (
+              <p className="text-xs text-white/40">No bundles available for this network right now.</p>
             )}
             {bundlesForNetwork.map((b) => (
               <button
