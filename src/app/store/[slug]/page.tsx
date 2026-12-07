@@ -39,6 +39,8 @@ const NETWORK_BUY_BUTTON: Record<string, string> = {
   AIRTELTIGO_BIGTIME: "!bg-airteltigo !text-white hover:!bg-airteltigo/90",
 };
 
+type ShopItem = { id: string; title: string; coverUrl?: string | null; category?: string | null; price: number; outOfStock: boolean };
+
 type SortKey = "price-asc" | "price-desc" | "size-asc" | "size-desc";
 type Announcement = { id: string; title: string; body: string };
 
@@ -50,6 +52,7 @@ export default function StorePage({ params }: { params: { slug: string } }) {
   const [storeName, setStoreName] = useState<string>("");
     const [storePhone, setStorePhone] = useState<string>("");
   const [bundles, setBundles] = useState<Bundle[]>([]);
+  const [products, setProducts] = useState<ShopItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [announcement, setAnnouncement] = useState<Announcement | null>(null);
@@ -69,6 +72,7 @@ export default function StorePage({ params }: { params: { slug: string } }) {
         setStoreName(d.storeName);
                 setStorePhone(d.storePhone || "");
         setBundles(Array.isArray(d.bundles) ? d.bundles : []);
+        setProducts(Array.isArray(d.products) ? d.products : []);
         const present = Array.from(new Set(d.bundles.map((b: Bundle) => b.network)));
         if (present.length && !present.includes("MTN")) setNetwork(present[0] as string);
       })
@@ -285,6 +289,36 @@ export default function StorePage({ params }: { params: { slug: string } }) {
             </button>
           ))}
         </div>
+
+        {/* Shop products this agent resells */}
+        {products.length > 0 && (
+          <section className="mt-12">
+            <h2 className="text-xl font-bold">Shop products</h2>
+            <p className="mt-1 text-sm text-slate">Subscriptions, accounts and more, delivered after payment.</p>
+            <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+              {products.map((p) => (
+                <a
+                  key={p.id}
+                  href={`/shop/${p.id}?store=${encodeURIComponent(params.slug)}`}
+                  className="card group flex flex-col !p-3 transition hover:border-primary/40"
+                >
+                  {p.coverUrl ? (
+                    <img src={p.coverUrl} alt="" className="aspect-square w-full rounded-md object-cover" />
+                  ) : (
+                    <div className="aspect-square w-full rounded-md bg-mist" />
+                  )}
+                  <p className="mt-2 line-clamp-2 text-sm font-semibold">{p.title}</p>
+                  <p className="mt-auto pt-1 font-bold text-primary">GH₵ {p.price.toFixed(2)}</p>
+                  {p.outOfStock ? (
+                    <span className="mt-2 block text-center text-xs text-ghRed">Out of stock</span>
+                  ) : (
+                    <span className="btn-primary mt-2 block w-full text-center !py-2 !text-xs">View</span>
+                  )}
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
 
       {/* Footer */}

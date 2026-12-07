@@ -243,6 +243,14 @@ export async function requeue(purchaseId: string): Promise<SessionView> {
           },
         });
       } catch {}
+      // If an agent sold this via their store, take back their profit.
+      try {
+        const purchase = await prisma.digitalPurchase.findUnique({ where: { id: session.purchaseId } });
+        if (purchase) {
+          const { reverseDigitalAgentProfit } = await import("@/lib/fulfillment");
+          await reverseDigitalAgentProfit(purchase, purchase.paystackReference);
+        }
+      } catch {}
       return { phase: "expired" };
     }
     await prisma.codeSession.updateMany({

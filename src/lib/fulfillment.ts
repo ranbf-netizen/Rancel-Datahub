@@ -282,6 +282,9 @@ export async function fulfillDigitalPurchase(reference: string) {
     await prisma.analyticsEvent.create({ data: { type: "sale", productId: purchase.productId, amount: purchase.amount } });
   } catch {}
 
+  // Agent store sale: credit the agent's profit to their earnings.
+  await creditDigitalAgentProfit(purchase, reference);
+
   // Decrement stock if tracked.
   if (purchase.product.stock !== null && purchase.product.stock > 0) {
     await prisma.digitalProduct.update({ where: { id: purchase.productId }, data: { stock: { decrement: 1 } } });
@@ -310,10 +313,67 @@ export async function fulfillDigitalPurchase(reference: string) {
       await prisma.refund.create({
         data: { orderType: "digital", orderId: purchase.id, reason: `Boost order failed after payment: ${err.message}` },
       });
+      await reverseDigitalAgentProfit(purchase, reference);
     }
   }
 
   return { found: true as const, alreadyProcessed: false as const };
+}
+
+// Credit an agent's profit on a digital product sold through their store link.
+// Idempotent: AgentTransaction.paystackReference is unique, so a second call
+// (duplicate webhook + verify) finds the existing row or fails the insert and
+// rolls back the balance change.
+async function creditDigitalAgentProfit(
+  purchase: { referredByAgentId: string | null; agentCommission: number | null; product: { title: string } },
+  reference: string
+) {
+  if (!purchase.referredByAgentId || !purchase.agentCommission || purchase.agentCommission <= 0) return;
+  try {
+    const already = await prisma.agentTransaction.findFirst({ where: { paystackReference: reference } });
+    if (already) return;
+    await prisma.$transaction([
+      prisma.agentProfile.update({
+        where: { id: purchase.referredByAgentId },
+        data: { earningsBalance: { increment: purchase.agentCommission } },
+      }),
+      prisma.agentTransaction.create({
+        data: {
+          agentId: purchase.referredByAgentId,
+          type: "SALE",
+          amount: purchase.agentCommission,
+          description: `Store profit - ${purchase.product.title}`,
+          paystackReference: reference,
+        },
+      }),
+    ]);
+  } catch (err) {
+    console.error("creditDigitalAgentProfit failed:", err);
+  }
+}
+
+// Reverse that profit when a paid digital order is refunded.
+export async function reverseDigitalAgentProfit(
+  purchase: { id: string; referredByAgentId: string | null; agentCommission: number | null },
+  reference: string
+) {
+  if (!purchase.referredByAgentId || !purchase.agentCommission || purchase.agentCommission <= 0) return;
+  const credit = await prisma.agentTransaction.findFirst({ where: { paystackReference: reference, type: "SALE" } });
+  if (!credit) return;
+  const description = `Profit reversed - shop order ${purchase.id}`;
+  const alreadyReversed = await prisma.agentTransaction.findFirst({
+    where: { agentId: purchase.referredByAgentId, description },
+  });
+  if (alreadyReversed) return;
+  await prisma.$transaction([
+    prisma.agentProfile.update({
+      where: { id: purchase.referredByAgentId },
+      data: { earningsBalance: { decrement: purchase.agentCommission } },
+    }),
+    prisma.agentTransaction.create({
+      data: { agentId: purchase.referredByAgentId, type: "SALE", amount: -purchase.agentCommission, description },
+    }),
+  ]);
 }
 
 // AI credits: on confirmed payment, add the purchased credits to the user once.

@@ -172,6 +172,7 @@ model AgentProfile {
   sales           AgentSale[]
   transactions    AgentTransaction[]
   apiKey          ApiKey?
+  productPrices   AgentProductPrice[]
   momoPhone   String?
 momoNetwork String?
 }
@@ -236,7 +237,28 @@ model DigitalProduct {
   deliveryMethods    String            @default("DIGITAL")
   optionsJson        String?
   requireWhatsapp    Boolean            @default(false)
+  // --- Reseller programme ---
+  // resellerEnabled: agents may sell this product on their store link.
+  // resellerPrice: what the agent "pays" for the base product; their profit is
+  // their own selling price minus this.
+  resellerEnabled    Boolean           @default(false)
+  resellerPrice      Float?
+  agentPrices        AgentProductPrice[]
   purchases          DigitalPurchase[]
+}
+
+// An agent's own selling price for a reseller-enabled digital product.
+model AgentProductPrice {
+  id        String         @id @default(uuid())
+  agentId   String
+  productId String
+  price     Float
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  agent     AgentProfile   @relation(fields: [agentId], references: [id])
+  product   DigitalProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([agentId, productId])
 }
 
 model DigitalPurchase {
@@ -261,7 +283,12 @@ model DigitalPurchase {
   deliveryMethod           String?
   whatsapp                 String?
   codeSession              CodeSession?
+  // Set when the sale came through an agent's store link.
+  referredByAgentId        String?
+  agentCommission          Float?
   product                  DigitalProduct @relation(fields: [productId], references: [id])
+
+  @@index([referredByAgentId, createdAt])
 }
 
 model AiCreditPurchase {

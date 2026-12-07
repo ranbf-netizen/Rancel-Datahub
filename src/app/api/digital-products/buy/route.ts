@@ -3,6 +3,7 @@ import { v4 as uuid } from "uuid";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { initializeTransaction } from "@/lib/paystack";
+import { getStorePricing, round2 } from "@/lib/resellerPricing";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,7 @@ export async function POST(req: NextRequest) {
       whatsapp,
       chosenOption,
       deliveryMethod,
+      store,
     } = body;
 
     if (!productId) {
@@ -107,6 +109,13 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // Sold through an agent's store link: use the agent's price and record
+    // their profit (credited to their earnings once payment is confirmed).
+    const storePricing = await getStorePricing(product, typeof store === "string" ? store : null);
+    if (storePricing) {
+      amount = round2(amount + storePricing.markup);
+    }
+
     if (!Number.isFinite(amount) || amount <= 0) {
       return NextResponse.json(
         { error: "Invalid product price." },
@@ -153,6 +162,8 @@ export async function POST(req: NextRequest) {
         deliveryMethod: deliveryMethod || null,
         socialLink: socialLink || null,
         note: note || null,
+        referredByAgentId: storePricing?.agentId ?? null,
+        agentCommission: storePricing ? storePricing.profit : null,
       },
     });
 
@@ -185,6 +196,7 @@ export async function POST(req: NextRequest) {
         orderType: "digital",
         reference,
         productId: product.id,
+        ...(storePricing ? { store } : {}),
       },
     });
 
