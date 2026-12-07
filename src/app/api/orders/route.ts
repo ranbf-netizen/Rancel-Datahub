@@ -78,10 +78,20 @@ export async function GET() {
   const session = getSession();
   if (!session) return NextResponse.json({ error: "Please log in first." }, { status: 401 });
 
+  // Most recent 200 orders, only the fields the My Orders page shows.
   const orders = await prisma.dataOrder.findMany({
     where: { userId: session.userId },
-    include: { bundle: true },
     orderBy: { createdAt: "desc" },
+    take: 200,
+    select: {
+      id: true,
+      createdAt: true,
+      beneficiaryNumber: true,
+      amount: true,
+      paymentStatus: true,
+      fulfillmentStatus: true,
+      bundle: { select: { dataSizeGb: true, network: true } },
+    },
   });
   return NextResponse.json(orders);
 }

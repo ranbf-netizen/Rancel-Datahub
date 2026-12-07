@@ -30,7 +30,7 @@ export async function GET(_req: NextRequest) {
     const dayEnd = new Date(dayStart.getTime() + 86400000);
     const dayOrders = await prisma.dataOrder.findMany({
       where: { paymentStatus: "PAID", createdAt: { gte: dayStart, lt: dayEnd } },
-      include: { bundle: { select: { costPrice: true } } },
+      select: { amount: true, createdAt: true, agentCommission: true, bundle: { select: { costPrice: true } } },
     });
     let revenue = 0, profit = 0;
     for (const o of dayOrders) {
@@ -53,7 +53,7 @@ export async function GET(_req: NextRequest) {
   // compute real revenue & profit. Profit = amount - cost - agent commission.
   const paidOrders = await prisma.dataOrder.findMany({
     where: { paymentStatus: "PAID", createdAt: { gte: monthStart } },
-    include: { bundle: { select: { costPrice: true } } },
+    select: { amount: true, createdAt: true, agentCommission: true, bundle: { select: { costPrice: true } } },
   });
 
   function summarize(since: Date) {

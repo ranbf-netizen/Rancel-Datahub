@@ -1,9 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { RefreshCw, Search } from "lucide-react";
 
-const PER_PAGE = 10;
+const PER_PAGE = 20;
+
+// Which orders to show. Each loads from the server one page at a time.
+const FILTERS = [
+  { key: "paid", label: "Paid", status: "PAID", fulfillment: "" },
+  { key: "processing", label: "Processing", status: "PAID", fulfillment: "PROCESSING" },
+  { key: "failed", label: "Failed delivery", status: "PAID", fulfillment: "FAILED" },
+  { key: "all", label: "All (incl. unpaid)", status: "ALL", fulfillment: "" },
+];
 
 function StatusPill({ status }: { status: string }) {
   const s = status.toUpperCase();
@@ -18,17 +26,47 @@ export default function AdminOrdersPage() {
   const [dataOrders, setDataOrders] = useState<any[]>([]);
   const [checkingDelivery, setCheckingDelivery] = useState<string | null>(null);
   const [dataPage, setDataPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [filter, setFilter] = useState(FILTERS[0]);
+  const [search, setSearch] = useState("");
+  const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const requestId = useRef(0);
 
-  function load() {
+  function load(page = dataPage) {
+    const id = ++requestId.current;
     setLoading(true);
-    fetch("/api/admin/orders").then((r) => r.json()).then((d) => {
-      // Only show PAID orders (hide failed/pending).
-      setDataOrders((d.dataOrders || []).filter((o: any) => o.paymentStatus === "PAID"));
-    }).finally(() => setLoading(false));
+    const params = new URLSearchParams({
+      page: String(page),
+      pageSize: String(PER_PAGE),
+      status: filter.status,
+    });
+    if (filter.fulfillment) params.set("fulfillment", filter.fulfillment);
+    if (query) params.set("q", query);
+    fetch(`/api/admin/orders?${params}`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (id !== requestId.current) return; // a newer request already started
+        setDataOrders(d.dataOrders || []);
+        setTotal(d.total || 0);
+        setTotalPages(d.totalPages || 1);
+      })
+      .catch(() => {})
+      .finally(() => { if (id === requestId.current) setLoading(false); });
   }
 
-  useEffect(load, []);
+  // Reload when the page, filter or search changes.
+  useEffect(() => { load(dataPage); }, [dataPage, filter, query]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Wait until typing pauses before searching.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setDataPage(1);
+      setQuery(search.trim());
+    }, 400);
+    return () => clearTimeout(t);
+  }, [search]);
 
   async function checkDelivery(orderId: string) {
     setCheckingDelivery(orderId);
@@ -42,25 +80,44 @@ export default function AdminOrdersPage() {
     load();
   }
 
-  const dataTotalPages = Math.max(1, Math.ceil(dataOrders.length / PER_PAGE));
-  const dataSlice = dataOrders.slice((dataPage - 1) * PER_PAGE, dataPage * PER_PAGE);
+  const dataTotalPages = totalPages;
+  const dataSlice = dataOrders;
 
   return (
     <div>
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Orders</h1>
-          <p className="mt-1 text-sm text-slate">Paid data bundle orders.</p>
+          <p className="mt-1 text-sm text-slate">Data bundle orders, newest first.</p>
         </div>
-        <button onClick={load} className="btn-secondary inline-flex items-center gap-2 !py-2 !text-sm">
+        <button onClick={() => load()} className="btn-secondary inline-flex items-center gap-2 !py-2 !text-sm">
           <RefreshCw size={15} className={loading ? "animate-spin" : ""} /> Refresh
         </button>
       </div>
 
       {/* Data Bundle Orders */}
       <div className="card mt-6 p-0">
-        <div className="border-b border-ink/10 px-5 py-3">
-          <h2 className="font-semibold">Data Bundle Orders</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 px-5 py-3">
+          <div className="flex flex-wrap gap-2">
+            {FILTERS.map((f) => (
+              <button
+                key={f.key}
+                onClick={() => { setDataPage(1); setFilter(f); }}
+                className={`rounded-full px-3 py-1 text-xs font-semibold ${filter.key === f.key ? "bg-primary text-white" : "bg-mist text-ink/70 hover:bg-ink/10"}`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+          <label className="relative block w-full sm:w-64">
+            <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search number, name or reference"
+              className="w-full rounded-lg border border-ink/15 py-1.5 pl-8 pr-3 text-sm outline-none focus:border-primary"
+            />
+          </label>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[860px] text-sm">
@@ -74,7 +131,7 @@ export default function AdminOrdersPage() {
                 <tr key={o.id} className="border-b border-ink/5 hover:bg-mist/50">
                   <td className="whitespace-nowrap px-5 py-3 text-xs text-slate">{new Date(o.createdAt).toLocaleString()}</td>
                   <td>{o.user ? o.user.name : <span className="text-slate">Guest · {o.beneficiaryNumber}</span>}</td>
-                  <td className="whitespace-nowrap font-medium">{o.bundle.dataSizeGb}GB {o.bundle.network.toUpperCase()}</td>
+                  <td className="whitespace-nowrap font-medium">{o.bundle ? `${o.bundle.dataSizeGb}GB ${String(o.bundle.network).toUpperCase()}` : "-"}</td>
                   <td className="whitespace-nowrap">{o.beneficiaryNumber}</td>
                   <td className="whitespace-nowrap">GH₵ {o.amount.toFixed(2)}</td>
                   <td><StatusPill status={o.paymentStatus} /></td>
@@ -94,12 +151,12 @@ export default function AdminOrdersPage() {
                 </tr>
               ))}
               {dataSlice.length === 0 && (
-                <tr><td colSpan={8} className="px-5 py-6 text-center text-sm text-slate">No paid orders.</td></tr>
+                <tr><td colSpan={8} className="px-5 py-6 text-center text-sm text-slate">{loading ? "Loading…" : "No orders found."}</td></tr>
               )}
             </tbody>
           </table>
         </div>
-        <Pager page={dataPage} totalPages={dataTotalPages} onChange={setDataPage} count={dataOrders.length} />
+        <Pager page={dataPage} totalPages={dataTotalPages} onChange={setDataPage} count={total} />
       </div>
     </div>
   );
