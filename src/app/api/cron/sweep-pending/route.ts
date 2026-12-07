@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { rejectUnlessCron } from "@/lib/cronAuth";
 import { verifyTransaction } from "@/lib/paystack";
 import {
   fulfillDataOrder,
@@ -48,18 +49,8 @@ export async function GET(req: NextRequest) {
   // 1. CRON AUTHENTICATION
   // ---------------------------------------------------------
 
-  const secret = process.env.CRON_SECRET;
-
-  if (secret) {
-    const auth = req.headers.get("authorization");
-
-    if (auth !== `Bearer ${secret}`) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 }
-      );
-    }
-  }
+  const denied = rejectUnlessCron(req);
+  if (denied) return denied;
 
   // ---------------------------------------------------------
   // 2. FIND STALE ORDERS
