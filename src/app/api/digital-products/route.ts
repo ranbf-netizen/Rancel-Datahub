@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { cached } from "@/lib/memoryCache";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const products = await prisma.digitalProduct.findMany({
+  // Short cache: keeps the shop fast while stock changes still show within ~30s.
+  const products = await cached("public-digital-products", 30, () => prisma.digitalProduct.findMany({
     where: { active: true },
     orderBy: { createdAt: "desc" },
     select: {
@@ -13,9 +15,7 @@ export async function GET() {
       platform: true, quantity: true, deliveryEstimate: true, requirements: true,
       featured: true, instantDelivery: true,
     },
-    // Short cache: keeps the shop fast while stock changes still show within ~30s.
-    cacheStrategy: { ttl: 30, swr: 30 },
-  });
+  }));
   // Expose an "outOfStock" flag rather than the raw number logic to the client.
   const withStock = products.map((p: any) => ({
     ...p,

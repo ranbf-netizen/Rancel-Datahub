@@ -1,14 +1,21 @@
 import { PrismaClient } from "@prisma/client";
 import { withAccelerate } from "@prisma/extension-accelerate";
 
-function createPrismaClient() {
-  return new PrismaClient({
+// Production (Namecheap VPS) connects straight to Postgres. Prisma Accelerate
+// is only switched on when DATABASE_URL is an Accelerate URL, so the same code
+// works with either kind of connection string.
+const url = process.env.DATABASE_URL || "";
+const useAccelerate = url.startsWith("prisma://") || url.startsWith("prisma+postgres://");
+
+function createPrismaClient(): PrismaClient {
+  const client = new PrismaClient({
     log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
-  }).$extends(withAccelerate());
+  });
+  return useAccelerate ? (client.$extends(withAccelerate()) as unknown as PrismaClient) : client;
 }
 
-const globalForPrisma = global as unknown as { prisma: ReturnType<typeof createPrismaClient> };
+const globalForPrisma = global as unknown as { prisma?: PrismaClient };
 
-export const prisma = globalForPrisma.prisma || createPrismaClient();
-
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+// One client per Node process (the VPS runs a single long-lived process).
+export const prisma = globalForPrisma.prisma ?? createPrismaClient();
+globalForPrisma.prisma = prisma;
