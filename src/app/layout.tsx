@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -16,10 +16,20 @@ import VisitTracker from "./components/VisitTracker";
 import { LogIn, UserRoundPlus } from "lucide-react";
 import FloatingJoinButton from "./components/FloatingJoinButton";
 
-// Fonts are downloaded at build time and served from this site, so pages no
-// longer wait on Google's servers before showing text.
-const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600"], display: "swap", variable: "--font-inter" });
-const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], weight: ["500", "700"], display: "swap", variable: "--font-space-grotesk" });
+// Fonts ship with the site (src/app/fonts), so the build never has to reach
+// Google and pages never wait on Google's servers before showing text.
+const inter = localFont({
+  src: "./fonts/Inter-latin-var.woff2",
+  weight: "100 900",
+  display: "swap",
+  variable: "--font-inter",
+});
+const spaceGrotesk = localFont({
+  src: "./fonts/SpaceGrotesk-latin-var.woff2",
+  weight: "300 700",
+  display: "swap",
+  variable: "--font-space-grotesk",
+});
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
