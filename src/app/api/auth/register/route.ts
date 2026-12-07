@@ -9,8 +9,9 @@ export async function POST(req: NextRequest) {
   if (!name || !email || !phone || !password) {
     return NextResponse.json({ error: "All fields are required." }, { status: 400 });
   }
-  if (password.length < 6) {
-    return NextResponse.json({ error: "Password must be at least 6 characters." }, { status: 400 });
+  // New accounts only. Existing members keep signing in with their old password.
+  if (String(password).length < 8) {
+    return NextResponse.json({ error: "Password must be at least 8 characters." }, { status: 400 });
   }
 
   // Hard server-side check - the frontend already warns about typos, but

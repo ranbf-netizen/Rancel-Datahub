@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Zap, ShieldCheck, Smartphone, MessageCircle, GraduationCap, Sparkles, Download, Users, Sprout } from "lucide-react";
 import QuickBuyWidget from "./components/QuickBuyWidget";
 import UnsupportedSimNotice from "./components/UnsupportedSimNotice";
@@ -158,7 +159,7 @@ export default function HomePage() {
             </div>
             {/* AI tools hero image */}
             <div className="overflow-hidden rounded-2xl border border-white/10">
-              <img src="/ai-tools-hero.jpg" alt="AI-powered tools" className="aspect-[4/3] w-full object-cover" />
+              <Image src="/ai-tools-hero.jpg" alt="AI-powered tools" width={768} height={512} sizes="(min-width: 1024px) 560px, 100vw" className="aspect-[4/3] w-full object-cover" />
             </div>
           </div>
         </section>

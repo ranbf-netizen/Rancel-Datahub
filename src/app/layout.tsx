@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import { Inter, Space_Grotesk } from "next/font/google";
 import { Suspense } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import "./globals.css";
 import { getSession } from "@/lib/auth";
 import LogoutButton from "./components/LogoutButton";
 import MobileNav from "./components/MobileNav";
+import MoreMenu from "./components/MoreMenu";
 import WhatsAppButton from "./components/WhatsAppButton";
 import Footer from "./components/Footer";
 import AnnouncementBanner from "./components/AnnouncementBanner";
@@ -12,6 +15,11 @@ import ChromeGate, { StorefrontBar } from "./components/ChromeGate";
 import VisitTracker from "./components/VisitTracker";
 import { LogIn, UserRoundPlus } from "lucide-react";
 import FloatingJoinButton from "./components/FloatingJoinButton";
+
+// Fonts are downloaded at build time and served from this site, so pages no
+// longer wait on Google's servers before showing text.
+const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600"], display: "swap", variable: "--font-inter" });
+const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], weight: ["500", "700"], display: "swap", variable: "--font-space-grotesk" });
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -34,7 +42,7 @@ export const metadata: Metadata = {
     locale: "en_GH",
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "RanCel DataHub",
     description: SITE_DESCRIPTION,
   },
@@ -44,14 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const session = getSession();
 
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`}>
       <body>
         <Suspense fallback={null}><VisitTracker /></Suspense>
         <Suspense fallback={null}>
@@ -59,7 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="sticky top-0 z-40 border-b border-ink/10 bg-paper">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
             <Link href="/" className="flex items-center gap-2 font-display text-xl font-bold text-ink">
-              <img src="/logo.svg" alt="RanCel DataHub" className="h-9 w-9" />
+              <Image src="/logo.svg" alt="RanCel DataHub" width={36} height={36} className="h-9 w-9" priority />
               <span>RanCel <span className="text-primary">DataHub</span></span>
             </Link>
 
@@ -71,16 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/track" className="hover:text-primary">Track</Link>
 
               {/* More dropdown for the rest */}
-              <div className="group relative">
-                <button className="inline-flex items-center gap-1 hover:text-primary">More ▾</button>
-                <div className="invisible absolute left-0 top-full z-50 w-44 rounded-xl border border-ink/10 bg-white py-2 opacity-0 shadow-lg transition group-hover:visible group-hover:opacity-100">
-                  <Link href="/agents" className="block px-4 py-2 hover:bg-mist">Agents</Link>
-                  <Link href="/results" className="block px-4 py-2 hover:bg-mist">Results</Link>
-                  <Link href="/afa" className="block px-4 py-2 hover:bg-mist">AFA</Link>
-                  <Link href="/updates" className="block px-4 py-2 hover:bg-mist">Updates</Link>
-                  <Link href="/api-docs" className="block px-4 py-2 hover:bg-mist">API</Link>
-                </div>
-              </div>
+              <MoreMenu />
 
               {/* divider between browse links and account actions */}
               <span className="h-5 w-px bg-ink/15" />

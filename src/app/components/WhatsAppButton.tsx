@@ -1,12 +1,38 @@
 "use client";
 
+import { usePathname } from "next/navigation";
+
 // Update NEXT_PUBLIC_WHATSAPP_NUMBER in .env with the admin's WhatsApp number
 // in international format, no +, no spaces (e.g. 233241234567 for Ghana).
 const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "233593064505";
 const DEFAULT_MESSAGE = "Hi RanCel DataHub, I need help with an order.";
 
+// The first message is pre-filled to match the page the customer is on, so
+// you can see straight away what they need. The first matching prefix wins.
+const PAGE_MESSAGES: [string, string][] = [
+  ["/data", "Hi RanCel DataHub, I need help buying a data bundle."],
+  ["/results", "Hi RanCel DataHub, I need help with a results checker PIN."],
+  ["/afa", "Hi RanCel DataHub, I need help with AFA registration."],
+  ["/shop/boosting", "Hi RanCel DataHub, I need help with a social media boost order."],
+  ["/shop/sms-numbers", "Hi RanCel DataHub, I need help with an SMS number."],
+  ["/shop", "Hi RanCel DataHub, I have a question about a product in your shop."],
+  ["/downloads", "Hi RanCel DataHub, I need help getting my purchase."],
+  ["/track", "Hi RanCel DataHub, I need help tracking my order."],
+  ["/orders", "Hi RanCel DataHub, I need help with one of my orders."],
+  ["/agents", "Hi RanCel DataHub, I'd like to become an agent."],
+  ["/agent", "Hi RanCel DataHub, I'm an agent and I need help with my dashboard."],
+  ["/tools", "Hi RanCel DataHub, I need help with the AI tools."],
+  ["/api-docs", "Hi RanCel DataHub, I have a question about the API."],
+];
+
+function messageFor(path: string): string {
+  const hit = PAGE_MESSAGES.find(([prefix]) => path === prefix || path.startsWith(prefix + "/"));
+  return hit ? hit[1] : DEFAULT_MESSAGE;
+}
+
 export default function WhatsAppButton() {
-  const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(DEFAULT_MESSAGE)}`;
+  const pathname = usePathname() || "/";
+  const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(messageFor(pathname))}`;
 
   return (
     <a

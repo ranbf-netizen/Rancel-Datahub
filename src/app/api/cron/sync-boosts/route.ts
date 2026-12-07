@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { rejectUnlessCron } from "@/lib/cronAuth";
 import { getBoostOrderStatus } from "@/lib/smm";
 
 export const dynamic = "force-dynamic";
@@ -13,13 +14,8 @@ const MAX_PER_RUN = 40;
 const DONE = ["completed", "canceled", "cancelled", "refunded"];
 
 export async function GET(req: NextRequest) {
-  const secret = process.env.CRON_SECRET;
-  if (secret) {
-    const auth = req.headers.get("authorization");
-    if (auth !== `Bearer ${secret}`) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-  }
+  const denied = rejectUnlessCron(req);
+  if (denied) return denied;
 
   // Paid boost orders that have a panel order id and aren't finished yet.
   const orders = await prisma.boostOrder.findMany({

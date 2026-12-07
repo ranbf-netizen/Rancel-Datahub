@@ -321,7 +321,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
             {related.map((r) => (
               <Link key={r.id} href={`/shop/${r.id}`} className="card hover-lift w-[60%] shrink-0 sm:w-[38%] lg:w-[23%]">
                 <div className="aspect-square w-full overflow-hidden rounded-lg bg-mist">
-                  {r.coverUrl ? <img src={r.coverUrl} alt={r.title} className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center text-slate">No image</div>}
+                  {r.coverUrl ? <img src={r.coverUrl} alt={r.title} loading="lazy" decoding="async" className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center text-slate">No image</div>}
                 </div>
                 <p className="mt-2 font-semibold text-ink">{r.title}</p>
                 <p className="mt-0.5 font-bold text-primary">GH₵ {r.price.toFixed(2)}</p>
