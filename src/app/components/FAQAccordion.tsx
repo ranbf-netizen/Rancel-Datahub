@@ -7,7 +7,7 @@ const FAQS = [
   { q: "Which networks are supported?", a: "MTN, Telecel, and AirtelTigo (both BigData and iShare bundle types)." },
   { q: "Can I buy data for someone else?", a: "Yes — just enter their number as the recipient at checkout instead of your own." },
   { q: "Do I need an account?", a: "No. You can buy data or a results checker PIN as a guest with just a phone number. Creating an account just makes it easier to see your full order history in one place." },
-  { q: "What happens if my transaction fails?", a: "If you were charged but didn't receive your data or PIN, use Track Order with your reference number, or reach out via WhatsApp — refunds for failed fulfillment are handled promptly." },
+  { q: "What happens if my transaction fails?", a: "If you were charged but didn't receive your data or PIN, use Track Order with your reference number, or reach out via WhatsApp — refunds for failed fulfilment are handled promptly." },
   { q: "Can I become a RanCel agent?", a: "Yes — apply on the Become an Agent page. Once approved, you can buy bundles at a discounted reseller rate and resell them at your own price." },
   { q: "How do I track my order?", a: "Go to Track Order and enter either your order reference (shown at checkout) or the phone number you used." },
 ];

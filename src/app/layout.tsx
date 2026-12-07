@@ -16,9 +16,28 @@ import FloatingJoinButton from "./components/FloatingJoinButton";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+const SITE_DESCRIPTION =
+  "Buy cheap MTN, Telecel and AirtelTigo data bundles, WAEC and BECE results checker PINs, digital products and AI tools in Ghana. Instant delivery, secure payment.";
+
 export const metadata: Metadata = {
-  title: "Rancel DataHub",
-  description: "Buy data bundles and results checker PINs in seconds.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://www.ranceldatahub.shop"),
+  title: {
+    default: "RanCel DataHub | Data bundles, results checkers & more",
+    template: "%s | RanCel DataHub",
+  },
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    type: "website",
+    siteName: "RanCel DataHub",
+    title: "RanCel DataHub | Data bundles, results checkers & more",
+    description: SITE_DESCRIPTION,
+    locale: "en_GH",
+  },
+  twitter: {
+    card: "summary",
+    title: "RanCel DataHub",
+    description: SITE_DESCRIPTION,
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -2,8 +2,8 @@
 
 // Update NEXT_PUBLIC_WHATSAPP_NUMBER in .env with the admin's WhatsApp number
 // in international format, no +, no spaces (e.g. 233241234567 for Ghana).
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "233000000000";
-const DEFAULT_MESSAGE = "Hi Rancel DataHub, I need help with an order.";
+const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "233593064505";
+const DEFAULT_MESSAGE = "Hi RanCel DataHub, I need help with an order.";
 
 export default function WhatsAppButton() {
   const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(DEFAULT_MESSAGE)}`;

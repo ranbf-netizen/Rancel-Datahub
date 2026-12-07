@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Zap, Wallet, KeyRound, Code2 } from "lucide-react";
 
 export const metadata = {
-  title: "Reseller API — RanCel DataHub",
+  title: "Reseller API",
   description: "Sell data bundles and AFA registrations from your own website or app using the RanCel DataHub reseller API.",
 };
 

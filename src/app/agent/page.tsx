@@ -398,9 +398,9 @@ function WithdrawPanel({ balance, onDone }: { balance: number; onDone: () => voi
 
 
 const PAYOUT_NETWORKS = [
-  { value: "MTN", label: "MTN Mobile Money", image: "/images/mtn-momo.jpeg" },
-  { value: "TELECEL", label: "Telecel Cash", image: "/images/telecel-cash.jpeg" },
-  { value: "AIRTELTIGO", label: "AT Money", image: "/images/at-money.jpeg" },
+  { value: "MTN", label: "MTN Mobile Money", image: "/images/mtn-momo.jpg" },
+  { value: "TELECEL", label: "Telecel Cash", image: "/images/telecel-cash.jpg" },
+  { value: "AIRTELTIGO", label: "AT Money", image: "/images/at-money.jpg" },
 ];
 
 function PayoutSettingsPanel() {

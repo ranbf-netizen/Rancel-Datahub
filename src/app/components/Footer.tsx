@@ -55,7 +55,7 @@ export default function Footer() {
           <ul className="mt-3 space-y-2 text-sm">
             <li>
               <a
-                href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "233000000000"}`}
+                href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "233593064505"}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-primary"
@@ -63,7 +63,6 @@ export default function Footer() {
                 WhatsApp
               </a>
             </li>
-            <li><Link href="/contact" className="hover:text-primary">Email</Link></li>
             <li><Link href="/faq" className="hover:text-primary">Help Center</Link></li>
           </ul>
         </div>

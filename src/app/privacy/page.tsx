@@ -1,3 +1,10 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description: "How RanCel DataHub collects, uses and protects your information.",
+};
+
 export default function PrivacyPage() {
   return (
     <div className="mx-auto max-w-2xl px-5 py-16">
@@ -6,7 +13,7 @@ export default function PrivacyPage() {
       <p className="mt-2 text-sm text-slate">Last updated: October 9, 2026.</p>
 
       <p className="mt-4 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 text-sm text-ink/70">
-  This Privacy Policy explains how Rancel DataHub collects, uses, stores, and protects
+  This Privacy Policy explains how RanCel DataHub collects, uses, stores, and protects
   your personal information when you use our website and services. By using Rancel
   DataHub, you acknowledge and agree to the practices described in this policy. We
   handle personal information in accordance with applicable data protection laws of

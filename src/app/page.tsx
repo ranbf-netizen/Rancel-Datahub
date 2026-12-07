@@ -10,6 +10,8 @@ import TestimonialSlider from "./components/TestimonialSlider";
 import UpdatePopup from "./components/UpdatePopup";
 import HeroSlideshow from "./components/HeroSlideshow";
 
+const SHOW_TESTIMONIALS = false;
+
 export default function HomePage() {
   return (
     <div>
@@ -162,7 +164,9 @@ export default function HomePage() {
         </section>
       </ScrollFade>
 
-      {/* Testimonials — PLACEHOLDER quotes, replace with real customer feedback before launch */}
+      {/* Testimonials: hidden until real customer quotes replace the placeholders below.
+          Set SHOW_TESTIMONIALS to true once they are in. */}
+      {SHOW_TESTIMONIALS && (
       <ScrollFade>
         <section className="mx-auto max-w-6xl px-5 py-16">
           <p className="text-xs font-semibold uppercase tracking-widest text-primary">What customers say</p>
@@ -171,7 +175,7 @@ export default function HomePage() {
           <TestimonialSlider
             items={[
                             { quote: "Fast and reliable service. My data bundle was delivered within minutes and the process was very smooth.", name: "Kwame Mensah", location: "Accra" },
-              { quote: "I use Rancel DataHub regularly for data purchases. The platform is simple, affordable, and easy to use.", name: "Ama Serwaa", location: "Kumasi" },
+              { quote: "I use RanCel DataHub regularly for data purchases. The platform is simple, affordable, and easy to use.", name: "Ama Serwaa", location: "Kumasi" },
               { quote: "The results checker purchase was quick and hassle-free. I received my voucher instantly after payment.", name: "Daniel Owusu", location: "Takoradi" },
               { quote: "What I like most is the convenience. I can access digital services anytime without stress.", name: "Abena Asante", location: "Cape Coast" },
             ]}
@@ -179,6 +183,7 @@ export default function HomePage() {
         
         </section>
       </ScrollFade>
+      )}
 
       {/* How it works */}
       <ScrollFade>
@@ -257,7 +262,7 @@ export default function HomePage() {
             className="group relative overflow-hidden rounded-2xl border border-ink/10 bg-white p-6 transition hover:-translate-y-1 hover:shadow-lg"
           >
             <p className="text-lg font-semibold">Digital Products</p>
-            <p className="mt-1 text-sm text-slate">Apple One, Netflix, SnapChat Plus, SnapChat Upgrade, etc. — instant delivery and manual fulfilments.</p>
+            <p className="mt-1 text-sm text-slate">Apple One, Netflix, Snapchat Plus, Snapchat Upgrade, etc. — instant delivery and manual fulfilment.</p>
             <span className="mt-4 inline-block text-sm font-semibold text-primary group-hover:underline">
               Browse products →
             </span>

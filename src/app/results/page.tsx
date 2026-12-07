@@ -1,3 +1,10 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Results checker PINs",
+  description: "Buy WAEC and BECE results checker PINs instantly.",
+};
+
 const STORE_URL = "https://ranceldatahub.checkerport.com";
 
 const OPTIONS = [
