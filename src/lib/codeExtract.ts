@@ -12,6 +12,9 @@ export function extractCode(rawBody: string): string | null {
   if (!rawBody) return null;
 
   const text = rawBody
+    // Drop links first: their query strings are full of digit runs that the
+    // fallback below could mistake for a code.
+    .replace(/https?:\/\/\S+/gi, " ")
     .replace(/\r/g, " ")
     .replace(/\n+/g, " ")
     .replace(/\s+/g, " ")
@@ -19,6 +22,8 @@ export function extractCode(rawBody: string): string | null {
 
   // 1) Code near a recognised verification phrase (strongest signal).
   const labelled: RegExp[] = [
+    // Netflix-style: "Enter this code to sign in 1234" (code comes after the phrase).
+    /\b(?:enter|use)\s+this\s+code(?:\s+to\s+[a-z\s-]{2,30}?)?\s*[:\-]?\s*([0-9]{4,8})\b/i,
     /(?:your\s+)?(?:verification|security|sign[\s-]?in|log[\s-]?in|login|confirmation|access|one[\s-]?time)\s+(?:code|password|pin)\s+(?:is\s+)?[:\-]?\s*([A-Z0-9]{4,8})\b/i,
     /\b(?:OTP|code|pin)\s*(?:is\s+)?[:\-]\s*([A-Z0-9]{4,8})\b/i,
     /\b(?:use|enter|type|input)\s+(?:the\s+)?(?:code\s+)?([A-Z0-9]{4,8})\s+(?:to\s+)?(?:sign\s*in|log\s*in|login|verify|continue|confirm)\b/i,

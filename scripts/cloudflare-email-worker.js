@@ -17,17 +17,34 @@
  *    pick this worker.
  *    (Or set the Catch-all action to this worker to capture every address.)
  * 4. Worker → Settings → Variables, add:
- *       SITE_URL           = https://ranceldatahub.shop
- *       INBOUND_EMAIL_SECRET = (the same long random string you put in Vercel)
+ *       SITE_URL             = https://www.ranceldatahub.shop
+ *       INBOUND_EMAIL_SECRET = (the same long random string set on your host)
  *    Mark INBOUND_EMAIL_SECRET as "Encrypt".
+ *    Use the exact address your site is served from (with www if it uses www):
+ *    a redirect from one to the other can drop the Authorization header.
  *
- * Needs the mimetext-free approach below (no npm libs) so it runs as-is.
+ * TROUBLESHOOTING: Worker → Logs (Real-time logs). Every email logs one line:
+ *   "delivered ... -> 200 {matched:true}"  = working
+ *   "-> 401"                               = secret doesn't match the site's
+ *   "-> 503"                               = INBOUND_EMAIL_SECRET missing on the site
+ *   "matched:false ... No account"         = address not set up in Admin → Code accounts
+ *   "(redirected to ...)"                  = set SITE_URL to that final address
+ *
+ * No npm libraries, so it runs as-is.
  */
 
 export default {
+  // Opening the worker's URL in a browser (or the dashboard preview) lands
+  // here. Email doesn't use this; it just confirms the worker is deployed.
+  async fetch() {
+    return new Response("Email worker is running. It handles incoming email, not web pages.", {
+      headers: { "Content-Type": "text/plain; charset=utf-8" },
+    });
+  },
+
   async email(message, env) {
+    const to = (message.to || "").toLowerCase();
     try {
-      const to = (message.to || "").toLowerCase();
       const from = message.from || "";
       const subject = message.headers.get("subject") || "";
 
@@ -35,7 +52,13 @@ export default {
       const raw = await streamToString(message.raw);
       const text = extractPlainText(raw);
 
-      await fetch(`${env.SITE_URL}/api/inbound-email`, {
+      const siteUrl = String(env.SITE_URL || "").replace(/\/+$/, "");
+      if (!siteUrl || !env.INBOUND_EMAIL_SECRET) {
+        console.log("inbound email worker: SITE_URL or INBOUND_EMAIL_SECRET is not set");
+        return;
+      }
+
+      const res = await fetch(`${siteUrl}/api/inbound-email`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -43,10 +66,13 @@ export default {
         },
         body: JSON.stringify({ to, from, subject, text }),
       });
+      const reply = await res.text().catch(() => "");
+      const via = res.redirected ? ` (redirected to ${res.url})` : "";
+      console.log(`delivered email for ${to} -> ${res.status}${via} ${reply.slice(0, 200)}`);
     } catch (err) {
-      // Swallow errors so Cloudflare doesn't bounce the mail; the site's sweep
-      // and the buyer's retry cover any miss.
-      console.log("inbound email worker error:", err);
+      // Swallow errors so Cloudflare doesn't bounce the mail; the buyer's
+      // retry covers any miss.
+      console.log(`inbound email worker error for ${to}:`, err && err.stack ? err.stack : err);
     }
   },
 };
@@ -65,55 +91,77 @@ async function streamToString(stream) {
 }
 
 /**
- * Very small MIME reader: returns the text/plain part if present, else strips
- * HTML tags from a text/html part, else the raw body after the headers.
- * Good enough for short verification-code emails.
+ * Small MIME reader. Walks nested multipart sections (forwarded mail and many
+ * senders wrap text/plain + text/html inside multipart/mixed), decodes base64
+ * and quoted-printable, and returns the text/plain part if there is one, else
+ * the HTML part with tags stripped.
  */
 function extractPlainText(raw) {
-  const boundaryMatch = raw.match(/boundary="?([^"\r\n;]+)"?/i);
+  const found = { plain: "", html: "" };
+  walkPart(raw.replace(/\r?\n/g, "\r\n"), found, 0);
+  if (found.plain.trim()) return found.plain.trim();
+  if (found.html.trim()) return stripHtml(found.html);
   const headerEnd = raw.indexOf("\r\n\r\n");
-  const afterHeaders = headerEnd >= 0 ? raw.slice(headerEnd + 4) : raw;
-
-  if (boundaryMatch) {
-    const parts = afterHeaders.split(`--${boundaryMatch[1]}`);
-    let htmlFallback = "";
-    for (const part of parts) {
-      if (/content-type:\s*text\/plain/i.test(part)) {
-        return decodePart(part);
-      }
-      if (/content-type:\s*text\/html/i.test(part)) {
-        htmlFallback = part;
-      }
-    }
-    if (htmlFallback) return stripHtml(decodePart(htmlFallback));
-  }
-
-  // Not multipart.
-  if (/content-type:\s*text\/html/i.test(raw)) return stripHtml(afterHeaders);
-  return afterHeaders.trim();
+  return (headerEnd >= 0 ? raw.slice(headerEnd + 4) : raw).trim();
 }
 
-function decodePart(part) {
-  const bodyStart = part.indexOf("\r\n\r\n");
-  let body = bodyStart >= 0 ? part.slice(bodyStart + 4) : part;
-  if (/content-transfer-encoding:\s*base64/i.test(part)) {
-    try {
-      body = atob(body.replace(/\s+/g, ""));
-    } catch {
-      /* leave as-is */
+function walkPart(part, found, depth) {
+  if (depth > 6) return;
+  const headerEnd = part.indexOf("\r\n\r\n");
+  const headers = headerEnd >= 0 ? part.slice(0, headerEnd) : "";
+  const body = headerEnd >= 0 ? part.slice(headerEnd + 4) : part;
+  const unfolded = headers.replace(/\r\n[ \t]+/g, " ");
+  const ctype = (unfolded.match(/^content-type:\s*([^;\r\n]+)/im) || [])[1] || "text/plain";
+
+  if (/^multipart\//i.test(ctype)) {
+    const boundary = (unfolded.match(/boundary="?([^";\r\n]+)"?/i) || [])[1];
+    if (!boundary) return;
+    const pieces = body.split(`--${boundary}`);
+    for (const piece of pieces.slice(1)) {
+      if (piece.startsWith("--")) break; // closing boundary
+      walkPart(piece.replace(/^\r\n/, ""), found, depth + 1);
     }
-  } else if (/content-transfer-encoding:\s*quoted-printable/i.test(part)) {
-    body = body.replace(/=\r\n/g, "").replace(/=([A-Fa-f0-9]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+    return;
   }
-  return body.trim();
+
+  if (/^text\/plain/i.test(ctype) && !found.plain) {
+    found.plain = decodeBody(body, unfolded);
+  } else if (/^text\/html/i.test(ctype) && !found.html) {
+    found.html = decodeBody(body, unfolded);
+  }
+}
+
+function decodeBody(body, headers) {
+  const enc = ((headers.match(/^content-transfer-encoding:\s*([^\s;]+)/im) || [])[1] || "").toLowerCase();
+  if (enc === "base64") {
+    try {
+      const bin = atob(body.replace(/\s+/g, ""));
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      return new TextDecoder("utf-8").decode(bytes);
+    } catch {
+      return body;
+    }
+  }
+  if (enc === "quoted-printable") {
+    const bin = body.replace(/=\r\n/g, "").replace(/=([A-Fa-f0-9]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+    if (/[^\x00-\xff]/.test(bin)) return bin; // already decoded text
+    try {
+      return new TextDecoder("utf-8").decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+    } catch {
+      return bin;
+    }
+  }
+  return body;
 }
 
 function stripHtml(html) {
   return html
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
     .replace(/\s+/g, " ")
     .trim();
 }

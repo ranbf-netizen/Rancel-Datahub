@@ -13,6 +13,8 @@ export async function GET() {
       platform: true, quantity: true, deliveryEstimate: true, requirements: true,
       featured: true, instantDelivery: true,
     },
+    // Short cache: keeps the shop fast while stock changes still show within ~30s.
+    cacheStrategy: { ttl: 30, swr: 30 },
   });
   // Expose an "outOfStock" flag rather than the raw number logic to the client.
   const withStock = products.map((p: any) => ({

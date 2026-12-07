@@ -14,6 +14,14 @@ type Account = {
   turnSeconds: number;
   product: { id: string; title: string } | null;
   _count: { sessions: number };
+  emails?: {
+    id: string;
+    fromAddress: string;
+    subject: string | null;
+    extractedCode: string | null;
+    receivedAt: string;
+    claimedBySessionId: string | null;
+  }[];
 };
 
 const BLANK = {
@@ -215,6 +223,30 @@ export default function CodeAccountsPage() {
                     <span className="inline-flex items-center gap-1">↳ {acc.inboundAddress}</span>
                     <span className="inline-flex items-center gap-1"><Users size={12} /> {acc._count.sessions} in queue</span>
                     <span>code {acc.revealSeconds}s · turn {acc.turnSeconds}s</span>
+                  </div>
+                  <div className="mt-3 text-xs">
+                    <p className="font-semibold text-ink/70">Recent emails received</p>
+                    {!acc.emails || acc.emails.length === 0 ? (
+                      <p className="mt-1 text-ghRed">
+                        None yet. If buyers are requesting codes, emails aren&rsquo;t reaching the site. Check the Cloudflare worker&rsquo;s logs.
+                      </p>
+                    ) : (
+                      <ul className="mt-1 space-y-1">
+                        {acc.emails.map((e) => (
+                          <li key={e.id} className="flex flex-wrap gap-x-3 text-slate">
+                            <span>{new Date(e.receivedAt).toLocaleString()}</span>
+                            <span className="max-w-[16rem] truncate">{e.subject || e.fromAddress}</span>
+                            {e.extractedCode ? (
+                              <span className="font-semibold text-primary">
+                                code found{e.claimedBySessionId ? " · given to a buyer" : " · not given out"}
+                              </span>
+                            ) : (
+                              <span className="font-semibold text-ghRed">no code found in email</span>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
