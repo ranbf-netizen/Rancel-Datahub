@@ -24,6 +24,13 @@ export async function GET() {
     include: {
       product: { select: { id: true, title: true } },
       _count: { select: { sessions: { where: { status: { in: ["WAITING", "ACTIVE"] } } } } },
+      // Last few emails the Cloudflare worker delivered, so you can see at a
+      // glance whether emails are arriving and whether a code was found in them.
+      emails: {
+        orderBy: { receivedAt: "desc" },
+        take: 5,
+        select: { id: true, fromAddress: true, subject: true, extractedCode: true, receivedAt: true, claimedBySessionId: true },
+      },
     },
   });
   return NextResponse.json(accounts);

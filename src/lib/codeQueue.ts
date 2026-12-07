@@ -28,6 +28,7 @@ export type SessionView = {
 };
 
 const MAX_ATTEMPTS = 3;
+const STALE_WAIT_MINUTES = 45;
 
 /**
  * Ensure a CodeSession row exists for this purchase, attached to an available
@@ -66,6 +67,16 @@ export async function ensureSession(purchaseId: string, productId: string): Prom
  */
 async function advanceQueue(accountId: string, turnSeconds: number) {
   const now = Date.now();
+
+  // 0) Drop abandoned places in the queue. A buyer who opened the page and
+  // left keeps a WAITING session forever; each one later holds the turn for
+  // turnSeconds and can swallow a code meant for a real buyer. Anyone still
+  // waiting after STALE_WAIT_MINUTES has left; if they come back, "Try again"
+  // re-queues them.
+  await prisma.codeSession.updateMany({
+    where: { accountId, status: "WAITING", queuedAt: { lt: new Date(now - STALE_WAIT_MINUTES * 60_000) } },
+    data: { status: "EXPIRED" },
+  });
 
   // 1) Expire a stale active turn.
   const active = await prisma.codeSession.findFirst({
@@ -253,9 +264,12 @@ export async function ingestInboundEmail(params: {
   const account = await prisma.codeAccount.findUnique({
     where: { inboundAddress: params.inboundAddress.toLowerCase().trim() },
   });
-  if (!account) return { ok: false, reason: "No account for this address." };
+  if (!account) {
+    console.warn(`inbound-email: no code account for address "${params.inboundAddress}"`);
+    return { ok: false, reason: "No account for this address." };
+  }
 
-  const code = extractCode(params.body);
+  const code = extractCode(params.body) ?? (params.subject ? extractCode(params.subject) : null);
 
   await prisma.inboundEmail.create({
     data: {
