@@ -29,6 +29,8 @@ export type SessionView = {
 
 const MAX_ATTEMPTS = 3;
 const STALE_WAIT_MINUTES = 45;
+// An email that lands up to this long after a buyer's turn ran out still goes to them.
+const INGEST_GRACE_SECONDS = 120;
 
 /**
  * Ensure a CodeSession row exists for this purchase, attached to an available
@@ -271,7 +273,7 @@ export async function ingestInboundEmail(params: {
 
   const code = extractCode(params.body) ?? (params.subject ? extractCode(params.subject) : null);
 
-  await prisma.inboundEmail.create({
+  const email = await prisma.inboundEmail.create({
     data: {
       accountId: account.id,
       fromAddress: params.fromAddress,
@@ -280,11 +282,78 @@ export async function ingestInboundEmail(params: {
       extractedCode: code,
     },
   });
+  if (!code) return { ok: true, reason: "No code found in email." };
 
-  // Make sure someone holds the turn, then try to reveal.
+  // Hand THIS email straight to the right buyer. We don't compare timestamps
+  // here: the email has just arrived, so it belongs to whoever is signing in
+  // right now. (Comparing receivedAt with activatedAt lost codes whenever the
+  // buyer's turn started a moment after Netflix sent the email, or ended a
+  // moment before it arrived.)
+  const now = Date.now();
+  const graceMs = (account.turnSeconds + INGEST_GRACE_SECONDS) * 1000;
+
+  // 1) The buyer currently holding the turn (even if a poll hasn't expired a
+  //    slightly overdue turn yet).
+  const active = await prisma.codeSession.findFirst({
+    where: { accountId: account.id, status: "ACTIVE" },
+    orderBy: { activatedAt: "desc" },
+  });
+  if (active?.activatedAt && now - active.activatedAt.getTime() <= graceMs) {
+    if (await giveEmailTo(active.id, email.id)) return { ok: true };
+  }
+
+  // 2) A buyer whose turn ran out moments ago, before Netflix's email landed.
+  const justExpired = await prisma.codeSession.findFirst({
+    where: {
+      accountId: account.id,
+      status: "EXPIRED",
+      revealedCode: null,
+      activatedAt: { gt: new Date(now - graceMs) },
+    },
+    orderBy: { activatedAt: "desc" },
+  });
+  if (justExpired && (await giveEmailTo(justExpired.id, email.id))) return { ok: true };
+
+  // 3) Otherwise move the queue on and give it to whoever now holds the turn
+  //    (the buyer who was waiting and already signing in).
   await advanceQueue(account.id, account.turnSeconds);
-  const active = await prisma.codeSession.findFirst({ where: { accountId: account.id, status: "ACTIVE" } });
-  if (active) await tryRevealForActive(active.id);
+  const next = await prisma.codeSession.findFirst({ where: { accountId: account.id, status: "ACTIVE" } });
+  if (next && (await giveEmailTo(next.id, email.id))) return { ok: true };
 
-  return { ok: true };
+  console.warn(`inbound-email: code received for ${account.inboundAddress} but no buyer was waiting for it`);
+  return { ok: true, reason: "No buyer waiting for this code." };
+}
+
+/**
+ * Claim one specific email for one session and reveal it. Both writes are
+ * conditional, so a code can only ever go to one buyer and a buyer only ever
+ * gets one code.
+ */
+async function giveEmailTo(sessionId: string, emailId: string): Promise<boolean> {
+  try {
+    const claimed = await prisma.inboundEmail.updateMany({
+      where: { id: emailId, claimedBySessionId: null, extractedCode: { not: null } },
+      data: { claimedBySessionId: sessionId },
+    });
+    if (claimed.count !== 1) return false;
+  } catch {
+    // Unique constraint: this session already claimed another email.
+    return false;
+  }
+  const email = await prisma.inboundEmail.findUnique({ where: { id: emailId } });
+  const updated = await prisma.codeSession.updateMany({
+    where: { id: sessionId, status: { in: ["ACTIVE", "EXPIRED"] }, revealedCode: null },
+    data: {
+      status: "REVEALED",
+      revealStartedAt: new Date(),
+      revealedCode: email?.extractedCode ?? null,
+      revealedText: instructionFor(email?.body || ""),
+    },
+  });
+  if (updated.count !== 1) {
+    // Session changed under us: release the email for someone else.
+    await prisma.inboundEmail.updateMany({ where: { id: emailId, claimedBySessionId: sessionId }, data: { claimedBySessionId: null } });
+    return false;
+  }
+  return true;
 }
