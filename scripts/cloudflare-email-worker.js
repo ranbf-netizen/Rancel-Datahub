@@ -34,6 +34,14 @@
  */
 
 export default {
+  // Opening the worker's URL in a browser (or the dashboard preview) lands
+  // here. Email doesn't use this; it just confirms the worker is deployed.
+  async fetch() {
+    return new Response("Email worker is running. It handles incoming email, not web pages.", {
+      headers: { "Content-Type": "text/plain; charset=utf-8" },
+    });
+  },
+
   async email(message, env) {
     const to = (message.to || "").toLowerCase();
     try {
