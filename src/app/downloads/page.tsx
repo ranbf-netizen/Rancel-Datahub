@@ -188,6 +188,16 @@ function DownloadInner() {
       const t = setInterval(() => loadPurchase(), 4000);
       return () => clearInterval(t);
     }
+    // Just after a turn runs out, a late Netflix email can still be handed to
+    // this buyer (see INGEST_GRACE_SECONDS), so keep checking for 3 minutes.
+    if (item?.deliveryType === "INBOUND_CODE" && item?.phase === "expired") {
+      const t = setInterval(() => loadPurchase(), 5000);
+      const stop = setTimeout(() => clearInterval(t), 180_000);
+      return () => {
+        clearInterval(t);
+        clearTimeout(stop);
+      };
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item?.phase, item?.deliveryType]);
 
