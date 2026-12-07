@@ -68,6 +68,10 @@ const EMPTY = {
   deliveryMethods: "DIGITAL",
   requireWhatsapp: "",
   optionsJson: "",
+
+  // Reseller programme
+  resellerEnabled: "",
+  resellerPrice: "",
 };
 
 export default function AdminDigitalProducts() {
@@ -109,6 +113,8 @@ export default function AdminDigitalProducts() {
       optionsJson: p.optionsJson ?? "",
       featured: p.featured ? "1" : "",
       instantDelivery: p.instantDelivery ? "1" : "",
+      resellerEnabled: p.resellerEnabled ? "1" : "",
+      resellerPrice: p.resellerPrice != null ? String(p.resellerPrice) : "",
     });
     setDeliveryOther(!!p.deliveryEstimate && !DELIVERY_TIME_OPTIONS.includes(p.deliveryEstimate));
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
@@ -850,6 +856,40 @@ export default function AdminDigitalProducts() {
               );
             })}
           </div>
+        </div>
+
+        {/* Reseller programme */}
+        <div className="rounded-lg bg-mist p-3">
+          <label className="inline-flex items-center gap-2 text-sm font-medium">
+            <input
+              type="checkbox"
+              checked={form.resellerEnabled === "1"}
+              onChange={(e) => set("resellerEnabled", e.target.checked ? "1" : "")}
+            />
+            Allow resellers to sell this
+          </label>
+          {form.resellerEnabled === "1" && (
+            <div className="mt-2">
+              <label className="text-xs font-medium text-ink">Reseller price (GH₵)</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                className="field mt-1"
+                placeholder="e.g. 25"
+                value={form.resellerPrice}
+                onChange={(e) => set("resellerPrice", e.target.value)}
+              />
+              <p className="mt-1 text-xs text-slate">
+                What a reseller pays you. They choose their own selling price (never below this) and keep the
+                difference.
+                {form.price && form.resellerPrice
+                  ? ` At your shop price they earn GH₵ ${(Number(form.price) - Number(form.resellerPrice)).toFixed(2)} per sale.`
+                  : ""}
+                {form.optionsJson ? " They earn the same amount on every package." : ""}
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Require WhatsApp */}

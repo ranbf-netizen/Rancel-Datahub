@@ -44,6 +44,13 @@ function cleanOptionsJson(value: unknown): string | null {
   }
 }
 
+// Reseller price: blank/invalid/0 means "not set".
+function parseResellerPrice(v: unknown): number | null {
+  if (v === undefined || v === null || v === "") return null;
+  const n = Math.round(Number(v) * 100) / 100;
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
 export async function GET() {
   if (!admin()) {
     return NextResponse.json({ error: "Admin only." }, { status: 403 });
@@ -90,7 +97,16 @@ gmailRevealSeconds,
       optionsJson,
       deliveryMethods,
       requireWhatsapp,
+      resellerEnabled,
+      resellerPrice,
     } = body;
+
+    if (resellerEnabled && parseResellerPrice(resellerPrice) === null) {
+      return NextResponse.json(
+        { error: "Set a reseller price above 0 to allow resellers." },
+        { status: 400 }
+      );
+    }
 
     if (!title || price === undefined || price === null || price === "") {
       return NextResponse.json(
@@ -208,6 +224,10 @@ gmailRevealSeconds,
         deliveryMethods: finalDeliveryMethods,
 
         requireWhatsapp: !!requireWhatsapp,
+
+        // Reseller programme
+        resellerEnabled: !!resellerEnabled,
+        resellerPrice: parseResellerPrice(resellerPrice),
 
         featured: !!featured,
 
@@ -368,6 +388,21 @@ export async function PATCH(req: NextRequest) {
 
     if (fields.featured !== undefined) {
       data.featured = !!fields.featured;
+    }
+
+    if (fields.resellerEnabled !== undefined) {
+      data.resellerEnabled = !!fields.resellerEnabled;
+    }
+
+    if (fields.resellerPrice !== undefined) {
+      data.resellerPrice = parseResellerPrice(fields.resellerPrice);
+    }
+
+    if (data.resellerEnabled && (data.resellerPrice ?? null) === null && fields.resellerPrice !== undefined) {
+      return NextResponse.json(
+        { error: "Set a reseller price above 0 to allow resellers." },
+        { status: 400 }
+      );
     }
 
     if (fields.instantDelivery !== undefined) {

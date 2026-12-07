@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { v4 as uuid } from "uuid";
 import { prisma } from "@/lib/db";
 import { initializeTransaction } from "@/lib/paystack";
+import { agentBasePrice } from "@/lib/resellerPricing";
 
 export const dynamic = "force-dynamic";
 
@@ -33,8 +34,27 @@ export async function GET(_req: NextRequest, { params }: { params: { slug: strin
     select: { id: true, network: true, label: true, dataSizeGb: true, sellingPrice: true, validityDays: true },
   });
 
+  // Shop products open to resellers, at this agent's own prices.
+  const [shopProducts, myPrices] = await Promise.all([
+    prisma.digitalProduct.findMany({
+      where: { active: true, resellerEnabled: true, resellerPrice: { gt: 0 } },
+      orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
+      select: { id: true, title: true, coverUrl: true, category: true, price: true, resellerPrice: true, resellerEnabled: true, active: true, stock: true },
+    }),
+    prisma.agentProductPrice.findMany({ where: { agentId: profile.id } }),
+  ]);
+  const priceMap = new Map(myPrices.map((p: { productId: string; price: number }) => [p.productId, p.price]));
+
   return NextResponse.json({
     storeName: profile.user.name,
+    products: shopProducts.map((p: (typeof shopProducts)[number]) => ({
+      id: p.id,
+      title: p.title,
+      coverUrl: p.coverUrl,
+      category: p.category,
+      price: agentBasePrice(p, priceMap.get(p.id)),
+      outOfStock: p.stock !== null && p.stock <= 0,
+    })),
     storePhone: profile.user.phone, // the agent's own number, for WhatsApp support
     slug: profile.storeSlug,
     markup: profile.storeMarkup,

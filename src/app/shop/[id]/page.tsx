@@ -25,6 +25,8 @@ const FAQS = [
 export default function ProductDetailPage({ params }: { params: { id: string } }) {
   const [product, setProduct] = useState<Product | null>(null);
   const [related, setRelated] = useState<Related[]>([]);
+  // Opened from a reseller's store link (?store=slug): their prices apply.
+  const [store, setStore] = useState<{ slug: string; name: string } | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [tab, setTab] = useState<"about" | "how" | "req">("about");
   const [openFaq, setOpenFaq] = useState<number | null>(null);
@@ -56,9 +58,11 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
   }, [product]);
 
   useEffect(() => {
-    fetch(`/api/digital-products/${params.id}`)
+    const storeSlug = new URLSearchParams(window.location.search).get("store");
+    const qs = storeSlug ? `?store=${encodeURIComponent(storeSlug)}` : "";
+    fetch(`/api/digital-products/${params.id}${qs}`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((d) => { setProduct(d.product); setRelated(d.related || []); })
+      .then((d) => { setProduct(d.product); setRelated(d.related || []); setStore(d.store || null); })
       .catch(() => setNotFound(true));
     // analytics: product view (best-effort)
     fetch("/api/analytics/track", {
@@ -80,7 +84,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
     }).catch(() => {});
     const res = await fetch("/api/digital-products/buy", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ productId: product.id, email, socialLink, note, whatsapp, chosenOption, deliveryMethod }),
+      body: JSON.stringify({ productId: product.id, email, socialLink, note, whatsapp, chosenOption, deliveryMethod, store: store?.slug }),
     });
     const data = await res.json();
     setBuying(false);
@@ -140,7 +144,11 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-8">
-      <Link href="/shop" className="inline-flex items-center gap-1 text-sm text-primary hover:underline"><ArrowLeft size={15} /> Back to store</Link>
+      {store ? (
+        <Link href={`/store/${store.slug}`} className="inline-flex items-center gap-1 text-sm text-primary hover:underline"><ArrowLeft size={15} /> Back to {store.name}&rsquo;s store</Link>
+      ) : (
+        <Link href="/shop" className="inline-flex items-center gap-1 text-sm text-primary hover:underline"><ArrowLeft size={15} /> Back to store</Link>
+      )}
 
       <div className="mt-4 grid gap-6 md:grid-cols-2">
         {/* Left: product summary */}

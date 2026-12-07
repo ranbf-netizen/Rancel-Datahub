@@ -15,7 +15,7 @@ export async function GET() {
   const startOfDay = new Date();
   startOfDay.setHours(0, 0, 0, 0);
 
-  const [todaySales, allSales, recentTransactions, storeOrders] = await Promise.all([
+  const [todaySales, allSales, recentTransactions, storeOrders, digitalOrders] = await Promise.all([
     prisma.agentSale.findMany({ where: { agentId: profile.id, createdAt: { gte: startOfDay } } }),
     prisma.agentSale.findMany({ where: { agentId: profile.id } }),
     prisma.agentTransaction.findMany({
@@ -29,6 +29,16 @@ export async function GET() {
       orderBy: { createdAt: "desc" },
       take: 30,
       include: { bundle: { select: { dataSizeGb: true, network: true } } },
+    }),
+    // Shop (digital) products customers bought through this agent's store link.
+    prisma.digitalPurchase.findMany({
+      where: { referredByAgentId: profile.id },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+      select: {
+        id: true, amount: true, agentCommission: true, paymentStatus: true, chosenOption: true, createdAt: true,
+        product: { select: { title: true } },
+      },
     }),
   ]);
 
@@ -54,6 +64,14 @@ export async function GET() {
       commission: o.agentCommission ?? 0,
       paymentStatus: o.paymentStatus,
       fulfillmentStatus: o.fulfillmentStatus,
+      createdAt: o.createdAt,
+    })),
+    digitalOrders: digitalOrders.map((o: any) => ({
+      id: o.id,
+      title: o.product.title + (o.chosenOption ? ` (${o.chosenOption})` : ""),
+      amount: o.amount,
+      profit: o.agentCommission ?? 0,
+      paymentStatus: o.paymentStatus,
       createdAt: o.createdAt,
     })),
   });

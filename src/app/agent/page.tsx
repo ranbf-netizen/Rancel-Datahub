@@ -18,7 +18,9 @@ type Sale = { id: string; bundleId: string; beneficiaryNumber: string; resellerC
 type StoreOrder = { id: string; dataSizeGb: number; network: string; beneficiaryNumber: string; amount: number; commission: number; paymentStatus: string; fulfillmentStatus: string; createdAt: string };
 type AfaOffer = { id: string; fullName: string; phoneNumber: string; town: string; occupation: string; amount: number; paymentStatus: string; supplierStatus: string | null; createdAt: string };
 
-type ActivePanel = "prices" | "topup" | "withdraw" | "payout" | "afa" | "store" | "api" | null;
+type DigitalOrder = { id: string; title: string; amount: number; profit: number; paymentStatus: string; createdAt: string };
+
+type ActivePanel = "prices" | "digital" | "topup" | "withdraw" | "payout" | "afa" | "store" | "api" | null;
 
 const PER_PAGE = 10;
 
@@ -28,6 +30,8 @@ export default function AgentDashboard() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [sales, setSales] = useState<Sale[]>([]);
   const [storeOrders, setStoreOrders] = useState<StoreOrder[]>([]);
+  const [digitalOrders, setDigitalOrders] = useState<DigitalOrder[]>([]);
+  const [digitalPage, setDigitalPage] = useState(1);
   const [bundles, setBundles] = useState<Bundle[]>([]);
   const [afaOffers, setAfaOffers] = useState<AfaOffer[]>([]);
   const [afaPrice, setAfaPrice] = useState(0);
@@ -53,6 +57,7 @@ export default function AgentDashboard() {
           setTransactions(d.recentTransactions || []);
           setSales(d.recentSales || []);
           setStoreOrders(d.storeOrders || []);
+          setDigitalOrders(d.digitalOrders || []);
         }
       })
       .finally(() => setLoading(false));
@@ -98,6 +103,7 @@ export default function AgentDashboard() {
   const afaSlice = afaOffers.slice((afaPage - 1) * PER_PAGE, afaPage * PER_PAGE);
   const storeSlice = storeOrders.slice((salesPage - 1) * PER_PAGE, salesPage * PER_PAGE);
   const recentSalesSlice = sales.slice((recentSalesPage - 1) * PER_PAGE, recentSalesPage * PER_PAGE);
+  const digitalSlice = digitalOrders.slice((digitalPage - 1) * PER_PAGE, digitalPage * PER_PAGE);
   const txSlice = transactions.slice((txPage - 1) * PER_PAGE, txPage * PER_PAGE);
 
   return (
@@ -116,6 +122,7 @@ export default function AgentDashboard() {
       <div className="mt-4 flex flex-nowrap gap-3 overflow-x-auto pb-2">
         <button onClick={() => setPanel(panel === "topup" ? null : "topup")} className="btn-primary shrink-0 whitespace-nowrap">Top Up Wallet</button>
         <button onClick={() => setPanel(panel === "prices" ? null : "prices")} className="btn-primary shrink-0 whitespace-nowrap">Price List</button>
+        <button onClick={() => setPanel(panel === "digital" ? null : "digital")} className="btn-primary shrink-0 whitespace-nowrap">Sell Shop Products</button>
         <button onClick={() => setPanel(panel === "afa" ? null : "afa")} className="btn-secondary shrink-0 whitespace-nowrap">Create AFA Offer</button>
         <button onClick={() => setPanel(panel === "withdraw" ? null : "withdraw")} className="btn-secondary shrink-0 whitespace-nowrap">Withdraw</button>
         <button onClick={() => setPanel(panel === "payout" ? null : "payout")} className="btn-secondary shrink-0 whitespace-nowrap">Payout Settings</button>
@@ -124,6 +131,7 @@ export default function AgentDashboard() {
       </div>
 
       {panel === "prices" && <PriceListPanel bundles={bundles} discountPercent={profile!.discountPercent} />}
+      {panel === "digital" && <DigitalProductsPanel onOpenStore={() => setPanel("store")} />}
               {panel === "topup" && <TopUpPanel />}
       {panel === "withdraw" && <WithdrawPanel balance={profile!.earningsBalance ?? 0} onDone={() => { setPanel(null); load(); }} />}
         {panel === "payout" && <PayoutSettingsPanel />}
@@ -197,6 +205,35 @@ export default function AgentDashboard() {
         {storeOrders.length === 0 && <p className="mt-3 text-sm text-slate">No store sales yet. Share your store link to start earning commission.</p>}
       </div>
       <Pager page={salesPage} totalPages={Math.max(1, Math.ceil(storeOrders.length / PER_PAGE))} onChange={setSalesPage} count={storeOrders.length} />
+
+      {/* Shop product sales through the store link */}
+      <h2 className="mt-10 text-lg font-semibold">Shop Product Sales</h2>
+      <p className="text-xs text-slate">Shop products customers bought through your links. Your profit is added to your earnings as soon as they pay.</p>
+      <div className="mt-3 overflow-x-auto">
+        <table className="w-full min-w-[520px] text-sm">
+          <thead>
+            <tr className="border-b border-ink/10 text-left text-xs uppercase text-slate">
+              <th className="py-2">Date &amp; time</th><th>Product</th><th>Paid</th><th>Your profit</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {digitalSlice.map((o) => {
+              const paid = o.paymentStatus === "PAID";
+              return (
+                <tr key={o.id} className="border-b border-ink/5">
+                  <td className="py-2 whitespace-nowrap">{new Date(o.createdAt).toLocaleString()}</td>
+                  <td>{o.title}</td>
+                  <td>GH₵ {o.amount.toFixed(2)}</td>
+                  <td className="text-primary">GH₵ {o.profit.toFixed(2)}</td>
+                  <td className={paid ? "text-primary" : "text-slate"}>{paid ? "Paid" : "Awaiting payment"}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        {digitalOrders.length === 0 && <p className="mt-3 text-sm text-slate">No shop product sales yet. Tap &ldquo;Sell Shop Products&rdquo; to set your prices and copy your links.</p>}
+      </div>
+      <Pager page={digitalPage} totalPages={Math.max(1, Math.ceil(digitalOrders.length / PER_PAGE))} onChange={setDigitalPage} count={digitalOrders.length} />
 
       {/* Recent sales */}
       <h2 className="mt-10 text-lg font-semibold">Recent Sales</h2>
@@ -275,6 +312,8 @@ function StatCard({ label, value, highlight }: { label: string; value: string; h
   );
 }
 
+// Matches what the agent API (/api/v1/order) charges: cost + the agent's
+// admin-set rate (discountPercent).
 function PriceListPanel({ bundles, discountPercent }: { bundles: Bundle[]; discountPercent: number }) {
   const NETWORK_LABELS: Record<string, string> = {
     MTN: "MTN", TELECEL: "Telecel",
@@ -288,8 +327,8 @@ function PriceListPanel({ bundles, discountPercent }: { bundles: Bundle[]; disco
     <div className="card mt-4">
       <p className="text-sm font-semibold">Your agent price list</p>
       <p className="mt-1 text-xs text-slate">
-        As an approved agent, you enjoy a special rate of 2.4% below the standard price on every
-        data bundle. The prices below are your discounted agent prices.
+        As an approved agent you get every data bundle at a special agent rate. The prices below
+        are exactly what is taken from your wallet for each bundle.
       </p>
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[420px] text-sm">
@@ -625,7 +664,8 @@ function StorePanel() {
       <p className="text-sm font-semibold">My Store</p>
       <p className="mt-1 text-xs text-slate">
         Get a public link customers buy from. You earn a fixed 4.7% commission on every delivered
-        order, added straight to your earnings.
+        data order, added straight to your earnings. Shop products also show on your store at the
+        prices you set under &ldquo;Sell Shop Products&rdquo;.
       </p>
 
       <label className="label mt-4">Store name (your link)</label>
@@ -783,5 +823,110 @@ function TopUpPanel() {
         {loading ? "Starting payment…" : "Continue to Payment"}
       </button>
     </form>
+  );
+}
+
+type ResellProduct = {
+  id: string; title: string; coverUrl?: string | null; category?: string | null;
+  shopPrice: number; resellerPrice: number; myPrice: number; profit: number;
+  hasOptions: boolean; outOfStock: boolean;
+};
+
+// Shop products the agent can resell on their store link, at their own price.
+function DigitalProductsPanel({ onOpenStore }: { onOpenStore: () => void }) {
+  const [products, setProducts] = useState<ResellProduct[] | null>(null);
+  const [slug, setSlug] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  function load() {
+    fetch("/api/agents/digital-products")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.error) { setError(d.error); return; }
+        setProducts(d.products || []);
+        setSlug(d.storeSlug || null);
+      })
+      .catch(() => setError("Could not load products."));
+  }
+  useEffect(load, []);
+
+  if (error) return <div className="card mt-4 text-sm text-ghRed">{error}</div>;
+  if (!products) return <div className="card mt-4 text-sm text-slate">Loading…</div>;
+
+  return (
+    <div className="card mt-4">
+      <p className="text-sm font-semibold">Sell shop products</p>
+      <p className="mt-1 text-xs text-slate">
+        Set your own selling price for each product. Customers pay on our secure checkout and the product is
+        delivered to them automatically. Your profit (your price minus your cost) goes to your earnings as soon
+        as they pay.
+      </p>
+      {!slug && (
+        <p className="mt-3 rounded-md bg-amber-50 p-3 text-xs text-ink">
+          First create your store link so you can share products.{" "}
+          <button type="button" onClick={onOpenStore} className="font-semibold text-primary underline">Set up My Store</button>
+        </p>
+      )}
+      <div className="mt-4 space-y-3">
+        {products.map((p) => <ResellRow key={p.id} p={p} slug={slug} onSaved={load} />)}
+        {products.length === 0 && <p className="text-sm text-slate">No shop products are open to resellers yet. Check back soon.</p>}
+      </div>
+    </div>
+  );
+}
+
+function ResellRow({ p, slug, onSaved }: { p: ResellProduct; slug: string | null; onSaved: () => void }) {
+  const [price, setPrice] = useState(p.myPrice.toFixed(2));
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const n = Number(price);
+  const profit = Number.isFinite(n) ? n - p.resellerPrice : 0;
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const link = slug ? `${origin}/shop/${p.id}?store=${encodeURIComponent(slug)}` : null;
+
+  async function save() {
+    setSaving(true); setMsg(null);
+    const res = await fetch("/api/agents/digital-products", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ productId: p.id, price: n }),
+    });
+    const d = await res.json();
+    setSaving(false);
+    if (!res.ok) { setMsg(d.error || "Could not save."); return; }
+    setMsg("Saved.");
+    onSaved();
+  }
+
+  async function copy() {
+    if (!link) return;
+    try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch {}
+  }
+
+  return (
+    <div className="rounded-lg border border-ink/10 p-3">
+      <div className="flex items-start gap-3">
+        {p.coverUrl && <img src={p.coverUrl} alt="" className="h-12 w-12 shrink-0 rounded object-cover" />}
+        <div className="min-w-0 flex-1">
+          <p className="font-medium">{p.title}{p.outOfStock && <span className="ml-2 text-xs text-ghRed">Out of stock</span>}</p>
+          <p className="text-xs text-slate">
+            Your cost GH₵ {p.resellerPrice.toFixed(2)} · Shop price GH₵ {p.shopPrice.toFixed(2)}
+            {p.hasOptions ? " · Has packages: you earn the same profit on each" : ""}
+          </p>
+        </div>
+      </div>
+      <div className="mt-3 flex flex-wrap items-end gap-2">
+        <label className="text-xs">
+          <span className="text-slate">Your price (GH₵)</span>
+          <input type="number" step="0.01" min={p.resellerPrice} value={price} onChange={(e) => setPrice(e.target.value)} className="field mt-1 !w-28" />
+        </label>
+        <button type="button" onClick={save} disabled={saving} className="btn-primary !py-2 text-sm">{saving ? "Saving…" : "Save"}</button>
+        {link && <button type="button" onClick={copy} className="btn-secondary !py-2 text-sm">{copied ? "Copied!" : "Copy link"}</button>}
+        <span className={`text-sm font-semibold ${profit >= 0 ? "text-primary" : "text-ghRed"}`}>Profit GH₵ {profit.toFixed(2)}</span>
+      </div>
+      {msg && <p className={`mt-2 text-xs ${msg === "Saved." ? "text-primary" : "text-ghRed"}`}>{msg}</p>}
+    </div>
   );
 }
