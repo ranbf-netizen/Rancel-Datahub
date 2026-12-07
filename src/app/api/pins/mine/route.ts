@@ -10,6 +10,7 @@ export async function GET() {
     where: { userId: session.userId },
     include: { pin: true },
     orderBy: { createdAt: "desc" },
+    take: 200,
   });
   return NextResponse.json(orders);
 }

@@ -60,6 +60,10 @@ model DataOrder {
   referredByAgentId String?
   bundle            DataBundle        @relation(fields: [bundleId], references: [id])
   user              User?             @relation(fields: [userId], references: [id])
+
+  @@index([paymentStatus, createdAt])
+  @@index([userId, createdAt])
+  @@index([fulfillmentStatus])
 }
 
 model PinBatch {
@@ -101,6 +105,8 @@ model PinOrder {
   updatedAt         DateTime      @updatedAt
   pin               Pin?          @relation(fields: [pinId], references: [id])
   user              User?         @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt])
 }
 
 model AfaOrder {

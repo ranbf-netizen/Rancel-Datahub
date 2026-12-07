@@ -16,9 +16,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Email/phone and password are required." }, { status: 400 });
   }
 
-  const ipKey = `login-ip:${clientIp(req)}`;
+  // If the visitor's address can't be read (no proxy headers), skip the
+  // per-address limit so one person can't lock everyone else out.
+  const ip = clientIp(req);
+  const ipKey = ip === "unknown" ? null : `login-ip:${ip}`;
   const accountKey = `login-acct:${String(emailOrPhone).trim().toLowerCase()}`;
-  const wait = Math.max(retryAfter(ipKey, MAX_FAILS_PER_IP), retryAfter(accountKey, MAX_FAILS_PER_ACCOUNT));
+  const wait = Math.max(ipKey ? retryAfter(ipKey, MAX_FAILS_PER_IP) : 0, retryAfter(accountKey, MAX_FAILS_PER_ACCOUNT));
   if (wait > 0) {
     const minutes = Math.ceil(wait / 60);
     return NextResponse.json(
@@ -32,7 +35,7 @@ export async function POST(req: NextRequest) {
   });
 
   if (!user || !(await verifyPassword(password, user.passwordHash))) {
-    hit(ipKey, WINDOW_SECONDS);
+    if (ipKey) hit(ipKey, WINDOW_SECONDS);
     hit(accountKey, WINDOW_SECONDS);
     return NextResponse.json({ error: "Invalid credentials." }, { status: 401 });
   }
