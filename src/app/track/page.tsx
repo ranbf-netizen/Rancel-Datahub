@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Check, Loader2 } from "lucide-react";
+import { Check, Loader2, Search } from "lucide-react";
 
 type Result = {
   type: "data" | "pin";
@@ -68,7 +68,7 @@ function TrackPageInner() {
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-16">
-      <p className="text-xs font-semibold uppercase tracking-widest text-primary">Track your order</p>
+      <p className="text-sm font-semibold text-primary">Track your order</p>
       <h1 className="mt-2 text-3xl font-bold sm:text-4xl">Where's my order?</h1>
       <p className="mt-2 text-slate">
         Enter your order reference or the phone number you used to see its status.
@@ -85,7 +85,7 @@ function TrackPageInner() {
           className="field"
         />
         <button className="btn-primary inline-flex items-center justify-center gap-2 sm:w-auto" disabled={loading}>
-          {loading && <Loader2 size={16} className="animate-spin" />}
+          {loading ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} aria-hidden="true" />}
           {loading ? "Searching…" : "Track Order"}
         </button>
       </form>

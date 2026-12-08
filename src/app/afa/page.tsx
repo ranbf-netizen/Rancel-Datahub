@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, Lock } from "lucide-react";
 
 // The 16 regions of Ghana — a fixed list so the value sent to Cledanet is
 // always a real region and never a free-typed variant.
@@ -75,7 +75,7 @@ export default function AfaPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-5 py-12">
-      <p className="text-xs font-semibold uppercase tracking-widest text-primary">AFA Registration</p>
+      <p className="text-sm font-semibold text-primary">AFA Registration</p>
       <h1 className="mt-1 text-3xl font-bold">Register for AFA</h1>
       <p className="mt-2 text-slate">
         Fill in your details below to register. Your registration is submitted the moment your
@@ -181,7 +181,7 @@ export default function AfaPage() {
         {status && <p className="mt-4 text-sm text-ghRed">{status}</p>}
 
         <button className="btn-primary mt-6 inline-flex w-full items-center justify-center gap-2" disabled={loading || !requiredFilled}>
-          {loading && <Loader2 size={16} className="animate-spin" />}
+          {loading ? <Loader2 size={16} className="animate-spin" /> : <Lock size={16} aria-hidden="true" />}
           {loading
             ? "Starting checkout…"
             : price !== null

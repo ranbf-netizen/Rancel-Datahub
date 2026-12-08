@@ -7,34 +7,34 @@
     @apply bg-paper text-ink font-body;
   }
   h1, h2, h3 {
-    @apply font-display;
+    @apply font-display tracking-tight;
   }
 }
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white shadow-[0_4px_14px_-4px_rgba(37,99,235,0.45)] transition hover:bg-[#1d4ed8] hover:shadow-[0_6px_20px_-4px_rgba(37,99,235,0.5)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white shadow-[0_1px_2px_rgba(16,24,40,0.12)] transition-colors hover:bg-[#1d4ed8] active:bg-[#1e40af] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center rounded-xl border border-ink/10 bg-white px-6 py-3 text-sm font-semibold text-ink shadow-[0_1px_2px_rgba(11,14,20,0.04)] transition hover:border-ink/15 hover:bg-mist focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-ink/15 bg-white px-5 py-3 text-sm font-semibold text-ink shadow-[0_1px_2px_rgba(16,24,40,0.05)] transition-colors hover:border-ink/25 hover:bg-mist focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
   }
   .btn-ghost-light {
-    @apply inline-flex items-center justify-center rounded-xl border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/20;
   }
   .card {
-    @apply rounded-2xl border border-ink/[0.06] bg-white p-6 shadow-[0_1px_3px_rgba(11,14,20,0.04),0_8px_24px_-12px_rgba(11,14,20,0.10)];
+    @apply rounded-2xl border border-ink/10 bg-white p-6 shadow-[0_1px_2px_rgba(16,24,40,0.05)];
   }
   .field {
-    @apply w-full rounded-xl border border-ink/10 bg-white px-4 py-3 text-sm text-ink placeholder:text-slate/60 transition focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10;
+    @apply w-full rounded-lg border border-ink/15 bg-white px-4 py-3 text-base text-ink placeholder:text-slate/60 transition-colors focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 sm:text-sm;
   }
   .label {
-    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate;
+    @apply mb-1.5 block text-sm font-medium text-ink;
   }
   .chip {
-    @apply rounded-full border border-ink/10 bg-white px-4 py-2 text-sm font-medium text-slate shadow-[0_1px_2px_rgba(11,14,20,0.03)] transition hover:border-ink/20;
+    @apply rounded-full border border-ink/15 bg-white px-4 py-2 text-sm font-medium text-slate transition-colors hover:border-ink/30 hover:text-ink;
   }
   .chip-active {
-    @apply border-transparent bg-ink text-white shadow-[0_2px_8px_-2px_rgba(15,23,42,0.4)];
+    @apply border-transparent bg-ink text-white;
   }
   .badge-popular {
     @apply rounded-full bg-mtn/20 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#8A6D00];
@@ -84,8 +84,9 @@
 .stagger-5 { animation-delay: 0.33s; }
 
 /* Gentle hover lift for cards/links */
-.hover-lift { transition: transform 0.18s ease, box-shadow 0.18s ease; }
-.hover-lift:hover { transform: translateY(-3px); box-shadow: 0 10px 25px -12px rgba(0,0,0,0.18); }
+/* Quiet hover for cards/links: border and shadow only, no jumping */
+.hover-lift { transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+.hover-lift:hover { border-color: rgba(15,23,42,0.2); box-shadow: 0 8px 24px -8px rgba(16,24,40,0.12); }
 
 /* Turn off all of the above for users who prefer reduced motion */
 @media (prefers-reduced-motion: reduce) {

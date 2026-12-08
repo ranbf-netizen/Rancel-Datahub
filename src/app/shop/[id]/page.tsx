@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2, Zap, Check, ArrowLeft, ChevronDown, MessageCircle } from "lucide-react";
+import { Loader2, Zap, Check, ArrowLeft, ArrowRight, ChevronDown, MessageCircle } from "lucide-react";
 
 const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "233593064505";
 
@@ -133,7 +133,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
     return (
       <div className="mx-auto max-w-md px-5 py-20 text-center">
         <h1 className="text-2xl font-bold">Product not found</h1>
-        <Link href="/shop" className="mt-4 inline-block text-primary hover:underline">← Back to shop</Link>
+        <Link href="/shop" className="mt-4 inline-flex items-center gap-1.5 text-primary hover:underline"><ArrowLeft size={16} aria-hidden="true" />Back to shop</Link>
       </div>
     );
   }
@@ -184,7 +184,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
 
         {/* Right: order form */}
         <div className="card">
-          <p className="text-xs font-semibold uppercase tracking-widest text-primary">Order details</p>
+          <p className="text-sm font-semibold text-primary">Order details</p>
           <h2 className="mt-1 text-2xl font-bold">Complete your order</h2>
           <p className="mt-1 text-sm text-slate">Provide the details needed to process your order.</p>
 
@@ -276,7 +276,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
 
       {/* Info tabs */}
       <div className="card mt-8">
-        <p className="text-xs font-semibold uppercase tracking-widest text-primary">Product information</p>
+        <p className="text-sm font-semibold text-primary">Product information</p>
         <h2 className="mt-1 text-xl font-bold">Everything you need before you order</h2>
         <div className="mt-4 flex flex-wrap gap-2 border-b border-ink/10 pb-3">
           {([["about", "About"], ["how", "How it works"], ["req", "Requirements"]] as const).map(([k, label]) => (
@@ -304,7 +304,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
 
       {/* FAQ */}
       <div className="mt-8">
-        <p className="text-xs font-semibold uppercase tracking-widest text-primary">Questions customers ask</p>
+        <p className="text-sm font-semibold text-primary">Questions customers ask</p>
         <h2 className="mt-1 text-xl font-bold">Frequently asked questions</h2>
         <div className="mt-4 space-y-2">
           {FAQS.map((f, i) => (
@@ -333,7 +333,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
                 </div>
                 <p className="mt-2 font-semibold text-ink">{r.title}</p>
                 <p className="mt-0.5 font-bold text-primary">GH₵ {r.price.toFixed(2)}</p>
-                <span className="mt-1 block text-sm text-primary">View product →</span>
+                <span className="mt-1 inline-flex items-center gap-1 text-sm text-primary">View product <ArrowRight size={14} aria-hidden="true" /></span>
               </Link>
             ))}
           </div>

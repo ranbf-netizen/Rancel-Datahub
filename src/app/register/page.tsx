@@ -61,7 +61,7 @@ export default function RegisterPage() {
 
   const inputClass =
     "w-full rounded-xl border border-ink/15 px-4 py-3 text-sm text-ink placeholder:text-ink/40 shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30";
-  const labelClass = "mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink/60";
+  const labelClass = "mb-1.5 block text-sm font-medium text-ink";
 
   return (
     <div className="relative flex min-h-screen items-center justify-center bg-[#EEF2F9] px-5 py-16">

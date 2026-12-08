@@ -21,7 +21,7 @@ const TOOLS = [
 export default function ToolsPage() {
   return (
     <div className="mx-auto max-w-4xl px-5 py-12">
-      <p className="text-xs font-semibold uppercase tracking-widest text-primary">AI Tools</p>
+      <p className="text-sm font-semibold text-primary">AI Tools</p>
       <h1 className="mt-1 text-3xl font-bold">Free AI Business Tools</h1>
       <p className="mt-2 text-slate">Smart tools to help you sell more and work faster — powered by AI.</p>
 

@@ -235,8 +235,8 @@ export default function ShopPage() {
               Followers, likes &amp; views
             </p>
 
-            <p className="mt-0.5 text-xs text-slate">
-              Tap to browse →
+            <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-slate">
+              Tap to browse <ArrowRight size={12} aria-hidden="true" />
             </p>
           </div>
         </Link>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Zap, ShieldCheck, Smartphone, MessageCircle, GraduationCap, Sparkles, Download, Users, Sprout } from "lucide-react";
+import { Zap, ShieldCheck, Smartphone, MessageCircle, GraduationCap, Sparkles, Download, Users, Sprout, Wifi, ShoppingBag, ArrowRight, ListChecks, CreditCard, CheckCircle2 } from "lucide-react";
 import QuickBuyWidget from "./components/QuickBuyWidget";
 import UnsupportedSimNotice from "./components/UnsupportedSimNotice";
 import FAQAccordion from "./components/FAQAccordion";
@@ -30,9 +30,9 @@ export default function HomePage() {
               Ghana&rsquo;s Digital Services Hub
             </h1>
             <div className="mt-3 flex flex-wrap gap-2">
-              <Link href="/data" className="btn-primary !px-3 !py-1.5 !text-xs">Buy Data</Link>
-              <Link href="/shop" className="btn-primary !px-3 !py-1.5 !text-xs">Shop</Link>
-              <Link href="/tools" className="btn-ghost-light !px-3 !py-1.5 !text-xs">AI Tools</Link>
+              <Link href="/data" className="btn-primary !gap-1.5 !px-3 !py-1.5 !text-xs"><Wifi size={14} aria-hidden="true" />Buy Data</Link>
+              <Link href="/shop" className="btn-primary !gap-1.5 !px-3 !py-1.5 !text-xs"><ShoppingBag size={14} aria-hidden="true" />Shop</Link>
+              <Link href="/tools" className="btn-ghost-light !gap-1.5 !px-3 !py-1.5 !text-xs"><Sparkles size={14} aria-hidden="true" />AI Tools</Link>
             </div>
           </div>
         </div>
@@ -50,8 +50,6 @@ export default function HomePage() {
           }}
           aria-hidden="true"
         />
-        {/* soft glow */}
-        <div className="pointer-events-none absolute -right-16 top-0 h-56 w-56 rounded-full bg-primary/20 blur-3xl" aria-hidden="true" />
 
         {/* content sits above the decoration */}
         <div className="relative">
@@ -83,9 +81,9 @@ export default function HomePage() {
               digital products, and grow your business — all from one platform.
             </p>
             <div className="mt-8 flex gap-3">
-              <Link href="/data" className="btn-primary">Buy Data Now</Link>
-              <Link href="/shop" className="btn-primary">Shop Now</Link>
-              <Link href="/tools" className="btn-ghost-light">Try AI Tools</Link>
+              <Link href="/data" className="btn-primary"><Wifi size={16} aria-hidden="true" />Buy Data Now</Link>
+              <Link href="/shop" className="btn-primary"><ShoppingBag size={16} aria-hidden="true" />Shop Now</Link>
+              <Link href="/tools" className="btn-ghost-light"><Sparkles size={16} aria-hidden="true" />Try AI Tools</Link>
             </div>
             <div className="mt-12 grid grid-cols-3 gap-6 border-t border-white/10 pt-6">
               <Stat value="Instant" label="Delivery" />
@@ -109,7 +107,7 @@ export default function HomePage() {
       {/* Everything in one place - services grid */}
       <ScrollFade>
         <section className="mx-auto max-w-6xl px-5 py-16">
-          <p className="text-xs font-semibold uppercase tracking-widest text-primary">One platform, many services</p>
+          <p className="text-sm font-semibold text-primary">One platform, many services</p>
           <h2 className="mt-2 text-2xl font-bold sm:text-3xl">Everything you need, in one place</h2>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <ServiceCard icon={<Zap size={20} />} title="Data Bundles" desc="Affordable data for MTN, Telecel & AirtelTigo — delivered instantly." href="/data" />
@@ -126,13 +124,14 @@ export default function HomePage() {
       <ScrollFade>
         <section className="mx-auto max-w-6xl px-5 py-6">
           <div className="overflow-hidden rounded-2xl bg-primary px-6 py-10 text-center sm:px-10">
-            <p className="text-xs font-semibold uppercase tracking-widest text-white/70">Digital Shop</p>
+            <p className="text-sm font-semibold text-white/70">Digital Shop</p>
             <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">Digital products & social media boosting</h2>
             <p className="mx-auto mt-3 max-w-xl text-white/80">
               Grab templates, guides and resources with instant delivery — and grow your reach with
               Instagram, TikTok, YouTube and more boosting services.
             </p>
-            <Link href="/shop" className="mt-6 inline-flex items-center justify-center rounded-xl bg-white px-6 py-3 text-sm font-semibold text-primary transition hover:bg-white/90">
+            <Link href="/shop" className="mt-6 inline-flex items-center justify-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-primary transition-colors hover:bg-white/90">
+              <ShoppingBag size={16} aria-hidden="true" />
               Explore Digital Services
             </Link>
           </div>
@@ -144,7 +143,7 @@ export default function HomePage() {
         <section className="bg-ink py-16">
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 md:grid-cols-2">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-mtn">AI-Powered</p>
+              <p className="text-sm font-semibold text-mtn">AI-Powered</p>
               <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">Smart tools to grow your business</h2>
               <p className="mt-3 max-w-md text-white/60">
                 Write a professional CV, a WhatsApp advert, social captions, product descriptions and
@@ -155,7 +154,7 @@ export default function HomePage() {
                   <span key={t} className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-white/80">{t}</span>
                 ))}
               </div>
-              <Link href="/tools" className="btn-primary mt-7 inline-flex">Explore AI Tools</Link>
+              <Link href="/tools" className="btn-primary mt-7 inline-flex"><Sparkles size={16} aria-hidden="true" />Explore AI Tools</Link>
             </div>
             {/* AI tools hero image */}
             <div className="overflow-hidden rounded-2xl border border-white/10">
@@ -170,7 +169,7 @@ export default function HomePage() {
       {SHOW_TESTIMONIALS && (
       <ScrollFade>
         <section className="mx-auto max-w-6xl px-5 py-16">
-          <p className="text-xs font-semibold uppercase tracking-widest text-primary">What customers say</p>
+          <p className="text-sm font-semibold text-primary">What customers say</p>
           <h2 className="mt-2 text-2xl font-bold sm:text-3xl">Trusted by people across Ghana</h2>
           {/* TODO: replace the placeholder quotes/names below with real testimonials; add photoUrl for real photos */}
           <TestimonialSlider
@@ -189,13 +188,13 @@ export default function HomePage() {
       {/* How it works */}
       <ScrollFade>
         <section className="mx-auto max-w-6xl px-5 py-16">
-          <p className="text-xs font-semibold uppercase tracking-widest text-primary">How it works</p>
+          <p className="text-sm font-semibold text-primary">How it works</p>
           <h2 className="mt-2 text-2xl font-bold sm:text-3xl">Four steps. That's it.</h2>
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            <StepCard n="01" title="Choose your network" desc="MTN, Telecel, or AirtelTigo." />
-            <StepCard n="02" title="Pick your bundle" desc="From 1GB to 50GB, priced fairly." />
-            <StepCard n="03" title="Enter your number & pay" desc="Secure checkout, seconds to complete." />
-            <StepCard n="04" title="Receive your data" desc="Delivered straight to the SIM." />
+            <StepCard n="1" icon={Smartphone} title="Choose your network" desc="MTN, Telecel, or AirtelTigo." />
+            <StepCard n="2" icon={ListChecks} title="Pick your bundle" desc="From 1GB to 50GB, priced fairly." />
+            <StepCard n="3" icon={CreditCard} title="Enter your number & pay" desc="Secure checkout, seconds to complete." />
+            <StepCard n="4" icon={CheckCircle2} title="Receive your data" desc="Delivered straight to the SIM." />
           </div>
         </section>
       </ScrollFade>
@@ -227,45 +226,53 @@ export default function HomePage() {
         <div className="grid gap-6 sm:grid-cols-2">
           <Link
             href="/data"
-            className="group relative overflow-hidden rounded-2xl border border-ink/10 bg-white p-6 transition hover:-translate-y-1 hover:shadow-lg"
+            className="group relative overflow-hidden rounded-2xl border border-ink/10 bg-white p-6 transition hover:border-ink/20 hover:shadow-[0_8px_24px_-8px_rgba(16,24,40,0.12)]"
           >
-            <p className="text-lg font-semibold">Data Bundles</p>
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary"><Zap size={20} aria-hidden="true" /></span>
+            <p className="mt-4 text-lg font-semibold">Data Bundles</p>
             <p className="mt-1 text-sm text-slate">MTN, Telecel & AirtelTigo — instant delivery.</p>
-            <span className="mt-4 inline-block text-sm font-semibold text-primary group-hover:underline">
-              Browse bundles →
+            <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+              Browse bundles
+              <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </span>
           </Link>
 
           <Link
             href="/results"
-            className="group relative overflow-hidden rounded-2xl border border-ink/10 bg-white p-6 transition hover:-translate-y-1 hover:shadow-lg"
+            className="group relative overflow-hidden rounded-2xl border border-ink/10 bg-white p-6 transition hover:border-ink/20 hover:shadow-[0_8px_24px_-8px_rgba(16,24,40,0.12)]"
           >
-            <p className="text-lg font-semibold">Results Checker PINs</p>
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary"><GraduationCap size={20} aria-hidden="true" /></span>
+            <p className="mt-4 text-lg font-semibold">Results Checker PINs</p>
             <p className="mt-1 text-sm text-slate">WAEC & BECE — revealed the moment you pay.</p>
-            <span className="mt-4 inline-block text-sm font-semibold text-primary group-hover:underline">
-              Get a PIN →
+            <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+              Get a PIN
+              <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </span>
             </Link>
 
             <Link
             href="/tools"
-            className="group relative overflow-hidden rounded-2xl border border-ink/10 bg-white p-6 transition hover:-translate-y-1 hover:shadow-lg"
+            className="group relative overflow-hidden rounded-2xl border border-ink/10 bg-white p-6 transition hover:border-ink/20 hover:shadow-[0_8px_24px_-8px_rgba(16,24,40,0.12)]"
           >
-            <p className="text-lg font-semibold">AI Tools</p>
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary"><Sparkles size={20} aria-hidden="true" /></span>
+            <p className="mt-4 text-lg font-semibold">AI Tools</p>
             <p className="mt-1 text-sm text-slate">Powerful AI tools to enhance and boost work productivity.</p>
-            <span className="mt-4 inline-block text-sm font-semibold text-primary group-hover:underline">
-              Try it out →
+            <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+              Try it out
+              <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </span>
           </Link>
 
           <Link
             href="/shop"
-            className="group relative overflow-hidden rounded-2xl border border-ink/10 bg-white p-6 transition hover:-translate-y-1 hover:shadow-lg"
+            className="group relative overflow-hidden rounded-2xl border border-ink/10 bg-white p-6 transition hover:border-ink/20 hover:shadow-[0_8px_24px_-8px_rgba(16,24,40,0.12)]"
           >
-            <p className="text-lg font-semibold">Digital Products</p>
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary"><ShoppingBag size={20} aria-hidden="true" /></span>
+            <p className="mt-4 text-lg font-semibold">Digital Products</p>
             <p className="mt-1 text-sm text-slate">Apple One, Netflix, Snapchat Plus, Snapchat Upgrade, etc. — instant delivery and manual fulfilment.</p>
-            <span className="mt-4 inline-block text-sm font-semibold text-primary group-hover:underline">
-              Browse products →
+            <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+              Browse products
+              <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </span>
           </Link>
         </div>
@@ -279,7 +286,7 @@ export default function HomePage() {
       <section className="border-t border-ink/10 bg-mist">
         <ScrollFade>
           <div className="mx-auto max-w-2xl px-5 py-16">
-            <p className="text-xs font-semibold uppercase tracking-widest text-primary">FAQ</p>
+            <p className="text-sm font-semibold text-primary">FAQ</p>
             <h2 className="mt-2 text-2xl font-bold sm:text-3xl">Frequently asked questions</h2>
             <div className="mt-6">
               <FAQAccordion />
@@ -300,11 +307,16 @@ function Stat({ value, label }: { value: string; label: string }) {
   );
 }
 
-function StepCard({ n, title, desc }: { n: string; title: string; desc: string }) {
+function StepCard({ n, icon: Icon, title, desc }: { n: string; icon: React.ElementType; title: string; desc: string }) {
   return (
     <div className="card">
-      <p className="font-display text-2xl font-bold text-primary/30">{n}</p>
-      <p className="mt-3 font-semibold">{title}</p>
+      <div className="flex items-center justify-between">
+        <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <Icon size={20} aria-hidden="true" />
+        </span>
+        <span className="text-xs font-medium text-slate">Step {n}</span>
+      </div>
+      <p className="mt-4 font-semibold">{title}</p>
       <p className="mt-1 text-sm text-slate">{desc}</p>
     </div>
   );
@@ -312,9 +324,9 @@ function StepCard({ n, title, desc }: { n: string; title: string; desc: string }
 
 function TrustCard({ icon: Icon, title, desc }: { icon: React.ElementType; title: string; desc: string }) {
   return (
-    <div className="rounded-2xl bg-white p-5">
-      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-        <Icon size={20} />
+    <div className="rounded-2xl border border-ink/10 bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+        <Icon size={20} aria-hidden="true" />
       </div>
       <p className="mt-3 font-semibold">{title}</p>
       <p className="mt-1 text-sm text-slate">{desc}</p>
