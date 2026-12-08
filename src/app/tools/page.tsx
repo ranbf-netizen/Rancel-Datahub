@@ -21,8 +21,8 @@ const TOOLS = [
 export default function ToolsPage() {
   return (
     <div className="mx-auto max-w-4xl px-5 py-12">
-      <p className="eyebrow">AI Tools</p>
-      <h1 className="page-title">Free AI Business Tools</h1>
+      <p className="text-xs font-semibold uppercase tracking-widest text-primary">AI Tools</p>
+      <h1 className="mt-1 text-3xl font-bold">Free AI Business Tools</h1>
       <p className="mt-2 text-slate">Smart tools to help you sell more and work faster — powered by AI.</p>
 
       <CreditsBar />
@@ -31,7 +31,7 @@ export default function ToolsPage() {
         {TOOLS.map((t, i) => {
           const Icon = t.icon;
           return (
-            <Link key={t.href} href={t.href} className={`card card-hover animate-fade-rise stagger-${(i % 5) + 1} flex items-start gap-3`}>
+            <Link key={t.href} href={t.href} className={`card hover-lift animate-fade-rise stagger-${(i % 5) + 1} flex items-start gap-3`}>
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <Icon size={20} />
               </span>

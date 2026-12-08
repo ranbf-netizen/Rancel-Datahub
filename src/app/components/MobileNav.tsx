@@ -13,7 +13,7 @@ type Session = { role: "CUSTOMER" | "ADMIN" } | null;
 export default function MobileNav({ session }: { session: Session }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
-  const link = "flex items-center gap-3 rounded-xl px-3 py-3 text-ink transition hover:bg-ink/[0.04]";
+  const link = "flex items-center gap-3 rounded-lg px-3 py-2.5 text-ink hover:bg-mist";
 
   return (
     <div className="lg:hidden">
@@ -21,7 +21,7 @@ export default function MobileNav({ session }: { session: Session }) {
       <button
         aria-label="Menu"
         onClick={() => setOpen(true)}
-        className="flex h-10 w-10 items-center justify-center rounded-full bg-ink/[0.05] transition hover:bg-ink/[0.09]"
+        className="flex h-10 w-10 items-center justify-center rounded-md border border-ink/15"
       >
         <Menu size={20} />
       </button>
@@ -47,7 +47,7 @@ export default function MobileNav({ session }: { session: Session }) {
           <button
             aria-label="Close"
             onClick={close}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-ink/[0.05] transition hover:bg-ink/[0.09]"
+            className="flex h-9 w-9 items-center justify-center rounded-md border border-ink/15"
           >
             <X size={18} />
           </button>

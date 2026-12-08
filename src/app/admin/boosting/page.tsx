@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { Loader2, AlertTriangle, RefreshCw, Wallet, TrendingUp, Save, Check } from "lucide-react";
-import StatusBadge from "../../components/StatusBadge";
 
 type Order = {
   id: string; customer: string; email: string; phone: string;
@@ -15,7 +14,12 @@ const LOW_BALANCE = 20;
 
 // Same status pill styling as the data bundle orders page.
 function StatusPill({ status }: { status: string }) {
-  return <StatusBadge status={status} />;
+  const s = (status || "").toUpperCase();
+  let cls = "bg-mist text-ink/70";
+  if (["DELIVERED", "COMPLETED", "PAID", "SUCCESS"].includes(s)) cls = "bg-primary/10 text-primary";
+  else if (["PROCESSING", "PENDING", "IN PROGRESS", "PARTIAL"].includes(s)) cls = "bg-amber-500/15 text-amber-700";
+  else if (["FAILED", "CANCELLED", "CANCELED", "REJECTED", "REFUNDED"].includes(s)) cls = "bg-ghRed/10 text-ghRed";
+  return <span className={`inline-block rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${cls}`}>{status || "—"}</span>;
 }
 
 export default function AdminBoosting() {

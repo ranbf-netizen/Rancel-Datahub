@@ -75,8 +75,8 @@ export default function AfaPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-5 py-12">
-      <p className="eyebrow">AFA Registration</p>
-      <h1 className="page-title">Register for AFA</h1>
+      <p className="text-xs font-semibold uppercase tracking-widest text-primary">AFA Registration</p>
+      <h1 className="mt-1 text-3xl font-bold">Register for AFA</h1>
       <p className="mt-2 text-slate">
         Fill in your details below to register. Your registration is submitted the moment your
         payment is confirmed — no account needed.

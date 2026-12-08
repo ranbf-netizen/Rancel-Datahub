@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import Badge from "../components/StatusBadge";
 
 export default function OrdersPage() {
   const searchParams = useSearchParams();
@@ -65,10 +64,10 @@ export default function OrdersPage() {
           <div key={o.id} className="card text-sm">
             <div className="flex items-center justify-between">
               <p className="font-medium">{[o.examType, o.year].filter(Boolean).join(" ") || "Results Checker"}</p>
-              <Badge status={o.paymentStatus} />
+              <span className="rounded-full bg-sand px-3 py-1 text-xs font-medium">{o.paymentStatus}</span>
             </div>
             {o.pin && o.paymentStatus === "PAID" && (
-              <div className="mt-2 rounded-md bg-emerald-500/10 p-3 font-mono text-sm">
+              <div className="mt-2 rounded-md bg-moss/10 p-3 font-mono text-sm">
                 Serial: {o.pin.serialNumber} · PIN: {o.pin.pinCode}
               </div>
             )}
@@ -81,5 +80,10 @@ export default function OrdersPage() {
 }
 
 function StatusBadge({ payment, fulfillment }: { payment: string; fulfillment: string }) {
-  return <Badge status={payment !== "PAID" ? payment : fulfillment} />;
+  const label = payment !== "PAID" ? payment : fulfillment;
+  const color =
+    label === "DELIVERED" ? "bg-moss/15 text-moss" :
+    label === "FAILED" ? "bg-red-100 text-red-700" :
+    "bg-sand text-ink/70";
+  return <span className={`rounded-full px-3 py-1 text-xs font-medium ${color} shrink-0`}>{label}</span>;
 }

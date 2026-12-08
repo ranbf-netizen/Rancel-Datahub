@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { X, Loader2, Zap, ShieldCheck, MessageCircle, BadgeCheck, Info } from "lucide-react";
-import { BundleGridSkeleton } from "../../components/Skeleton";
 
 type Bundle = {
   id: string;
@@ -17,6 +16,14 @@ const NETWORK_LABELS: Record<string, string> = {
   TELECEL: "Telecel",
   AIRTELTIGO_ISHARE: "AirtelTigo (iShare)",
   AIRTELTIGO_BIGTIME: "AirtelTigo (BigTime)",
+};
+
+// Dot pattern colour on each bundle card, per network
+const NETWORK_DOT_COLOR: Record<string, string> = {
+  MTN: "rgba(196,154,0,0.35)",
+  TELECEL: "rgba(228,3,46,0.2)",
+  AIRTELTIGO_ISHARE: "rgba(0,51,160,0.22)",
+  AIRTELTIGO_BIGTIME: "rgba(0,51,160,0.22)",
 };
 
 const NETWORK_DOT: Record<string, string> = {
@@ -225,12 +232,12 @@ export default function StorePage({ params }: { params: { slug: string } }) {
 
         {view === "data" && (
         <>
-        <p className="eyebrow">Buy Data</p>
-        <h1 className="page-title">Fast, affordable data</h1>
+        <p className="text-xs font-semibold uppercase tracking-widest text-primary">Buy Data</p>
+        <h1 className="mt-1 text-3xl font-bold sm:text-4xl">Fast, affordable data</h1>
 
-        <div className="notice mt-5">
-        <Info size={18} className="mt-0.5 shrink-0 text-primary" />
-        <p>
+        <div className="mt-4 flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
+          <Info size={18} className="mt-0.5 shrink-0 text-primary" />
+          <p className="text-sm text-ink/80">
             Pick a network, pick a bundle, and pay securely — delivered straight to the number you enter.
             <span className="font-medium"> No account needed.</span>
           </p>
@@ -270,9 +277,9 @@ export default function StorePage({ params }: { params: { slug: string } }) {
 
         {/* Bundle cards */}
         <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
-          {loading && <BundleGridSkeleton count={6} />}
+          {loading && <p className="text-sm text-slate">Loading bundles…</p>}
           {!loading && filtered.length === 0 && (
-            <p className="col-span-full rounded-2xl bg-ink/[0.03] p-6 text-center text-sm text-slate">
+            <p className="col-span-full rounded-xl border border-dashed border-ink/15 p-6 text-sm text-slate">
               No bundles available for this network right now — check back soon.
             </p>
           )}
@@ -280,10 +287,19 @@ export default function StorePage({ params }: { params: { slug: string } }) {
             <button
               key={b.id}
               onClick={() => setSelected(b)}
-              className={`card card-hover group relative overflow-hidden !p-4 text-left sm:!p-5 ${
+              className={`group relative overflow-hidden rounded-2xl border border-ink/10 bg-white p-5 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-md ${
                 selected?.id === b.id ? "ring-2 ring-primary" : ""
               }`}
             >
+              {/* dot pattern inside the card, in the network colour */}
+              <div
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  backgroundImage: `radial-gradient(${NETWORK_DOT_COLOR[b.network] || "rgba(37,99,235,0.22)"} 1.6px, transparent 1.6px)`,
+                  backgroundSize: "14px 14px",
+                }}
+                aria-hidden="true"
+              />
 
               {/* network-colored accent bar */}
               <span className={`absolute inset-x-0 top-0 h-1 ${NETWORK_DOT[b.network] || "bg-primary"}`} aria-hidden="true" />
@@ -303,7 +319,7 @@ export default function StorePage({ params }: { params: { slug: string } }) {
               <p className="relative mt-3 text-xl font-bold text-primary">GH₵ {b.price.toFixed(2)}</p>
               <p className="relative mt-0.5 text-xs text-slate">{b.validityDays} days validity</p>
 
-              <span className={`btn-primary relative mt-4 flex w-full text-center !py-2.5 !text-xs ${NETWORK_BUY_BUTTON[b.network] || ""}`}>
+              <span className={`btn-primary relative mt-4 block w-full text-center !py-2 !text-xs ${NETWORK_BUY_BUTTON[b.network] || ""}`}>
                 Buy Now
               </span>
             </button>
@@ -405,8 +421,8 @@ function ShopSection({ products, slug, storeName }: { products: ShopItem[]; slug
 
   return (
     <section>
-      <p className="eyebrow">Shop</p>
-      <h1 className="page-title">Premium digital products</h1>
+      <p className="text-xs font-semibold uppercase tracking-widest text-primary">Shop</p>
+      <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">Premium digital products</h1>
       <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-slate">
         Subscriptions, accounts and more from {storeName || "this store"}. Pay securely and get your order
         delivered straight after payment.
