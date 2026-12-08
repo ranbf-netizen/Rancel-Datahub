@@ -11,6 +11,7 @@ import {
   ArrowRight,
   Clock,
 } from "lucide-react";
+import { ProductGridSkeleton } from "../components/Skeleton";
 import BoostingGraphic from "../components/BoostingGraphic";
 import SmsNumbersGraphic from "../components/SmsNumbersGraphic";
 
@@ -289,10 +290,9 @@ export default function ShopPage() {
       </div>
 
       {loading && (
-        <p className="mt-8 inline-flex items-center gap-2 text-slate">
-          <Loader2 size={16} className="animate-spin" />
-          Loading…
-        </p>
+        <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+          <ProductGridSkeleton count={8} />
+        </div>
       )}
 
       {!loading && featured.length > 0 && (

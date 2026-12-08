@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Skeleton } from "./Skeleton";
 
 type Bundle = {
   id: string;
@@ -86,9 +87,7 @@ export default function QuickBuyWidget() {
         <div className="mt-5">
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate">Choose bundle</p>
           <div className="flex flex-wrap gap-2">
-            {loadingBundles && (
-              <p className="text-xs text-slate">Loading bundles…</p>
-            )}
+            {loadingBundles && [0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-11 w-16 !rounded-full" />)}
             {!loadingBundles && bundlesForNetwork.length === 0 && (
               <p className="text-xs text-slate">No bundles available for this network right now.</p>
             )}

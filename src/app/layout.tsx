@@ -15,6 +15,10 @@ import ChromeGate, { StorefrontBar } from "./components/ChromeGate";
 import VisitTracker from "./components/VisitTracker";
 import { LogIn, UserRoundPlus } from "lucide-react";
 import FloatingJoinButton from "./components/FloatingJoinButton";
+import ThemeToggle from "./components/ThemeToggle";
+
+// Applies the saved light/dark choice before the first paint (no flash).
+const THEME_SCRIPT = `try{if(localStorage.getItem("rdh-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}`;
 
 // Fonts ship with the site (src/app/fonts), so the build never has to reach
 // Google and pages never wait on Google's servers before showing text.
@@ -62,7 +66,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const session = getSession();
 
   return (
-    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`}>
+    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <Suspense fallback={null}><VisitTracker /></Suspense>
         <Suspense fallback={null}>
@@ -86,6 +93,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
               {/* divider between browse links and account actions */}
               <span className="h-5 w-px bg-ink/15" />
+              <ThemeToggle className="!h-9 !w-9" />
 
               {session ? (
                 <>
@@ -107,8 +115,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </>
               )}
             </nav>
-            {/* Mobile nav */}
-            <MobileNav session={session} />
+            {/* Mobile: theme switch + menu */}
+            <div className="flex items-center gap-2 lg:hidden">
+              <ThemeToggle />
+              <MobileNav session={session} />
+            </div>
           </div>
         </header>
         <AnnouncementBanner />

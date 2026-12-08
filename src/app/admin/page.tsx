@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, Banknote, TrendingUp, Coins, Users } from "lucide-react";
+import { Skeleton } from "../components/Skeleton";
 
 type Money = { revenue: number; profit: number; count: number };
 type Stats = {
@@ -80,21 +81,23 @@ export default function AdminOverview() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Overview</h1>
+      <p className="eyebrow">Admin</p>
+      <h1 className="page-title">Overview</h1>
+      <p className="page-lead">Sales, profit and anything that needs your attention.</p>
 
       {/* Money stats */}
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-3">
-        <StatCard label="Today's Revenue" value={money(stats?.today.revenue)} sub={`${stats?.today.count ?? 0} paid orders`} />
-        <StatCard label="Today's Profit" value={money(stats?.today.profit)} accent />
-        <StatCard label="This Week Revenue" value={money(stats?.week.revenue)} sub={`${stats?.week.count ?? 0} orders`} />
-        <StatCard label="This Week Profit" value={money(stats?.week.profit)} accent />
-        <StatCard label="This Month Revenue" value={money(stats?.month.revenue)} sub={`${stats?.month.count ?? 0} orders`} />
-        <StatCard label="This Month Profit" value={money(stats?.month.profit)} accent />
+        <StatCard icon={Banknote} loading={!stats} label="Today's revenue" value={money(stats?.today.revenue)} sub={`${stats?.today.count ?? 0} paid orders`} />
+        <StatCard icon={TrendingUp} loading={!stats} label="Today's profit" value={money(stats?.today.profit)} accent />
+        <StatCard icon={Banknote} loading={!stats} label="This week revenue" value={money(stats?.week.revenue)} sub={`${stats?.week.count ?? 0} orders`} />
+        <StatCard icon={TrendingUp} loading={!stats} label="This week profit" value={money(stats?.week.profit)} accent />
+        <StatCard icon={Banknote} loading={!stats} label="This month revenue" value={money(stats?.month.revenue)} sub={`${stats?.month.count ?? 0} orders`} />
+        <StatCard icon={TrendingUp} loading={!stats} label="This month profit" value={money(stats?.month.profit)} accent />
       </div>
 
       {/* Weekly chart */}
       <div className="mt-4 card">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-ink/60">Last 7 days — revenue</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-widest text-ink/50">Last 7 days — revenue</h2>
         <div className="mt-4 flex items-end gap-2" style={{ height: 140 }}>
           {stats?.daily.map((d, i) => (
             <div
@@ -126,14 +129,14 @@ export default function AdminOverview() {
               <span className="text-[10px] text-slate">{d.label}</span>
             </div>
           ))}
-          {!stats && <p className="text-sm text-ink/50">Loading…</p>}
+          {!stats && <Skeleton className="h-full w-full" />}
         </div>
         {/* <p className="mt-2 text-xs text-slate">Hover (or tap) a bar to see that day&rsquo;s revenue and profit.</p> */}
       </div>
 
       {/* Single-date lookup */}
       <div className="mt-4 card">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-ink/60">Check a specific day</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-widest text-ink/50">Check a specific day</h2>
         <p className="mt-1 text-xs text-slate">Pick a date to see the revenue and profit earned that day.</p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="field max-w-[200px]" />
@@ -143,15 +146,15 @@ export default function AdminOverview() {
         </div>
         {dayResult && (
           <div className="mt-4 grid grid-cols-3 gap-3">
-            <div className="rounded-lg bg-mist p-3">
+            <div className="rounded-2xl bg-ink/[0.03] p-4">
               <p className="text-xs uppercase text-slate">Revenue</p>
               <p className="mt-1 text-xl font-bold">GH₵ {dayResult.revenue.toFixed(2)}</p>
             </div>
-            <div className="rounded-lg bg-mist p-3">
+            <div className="rounded-2xl bg-ink/[0.03] p-4">
               <p className="text-xs uppercase text-slate">Profit</p>
               <p className="mt-1 text-xl font-bold text-primary">GH₵ {dayResult.profit.toFixed(2)}</p>
             </div>
-            <div className="rounded-lg bg-mist p-3">
+            <div className="rounded-2xl bg-ink/[0.03] p-4">
               <p className="text-xs uppercase text-slate">Paid orders</p>
               <p className="mt-1 text-xl font-bold">{dayResult.count}</p>
             </div>
@@ -187,16 +190,16 @@ export default function AdminOverview() {
       {/* Agent commissions */}
       <h2 className="mt-8 text-lg font-semibold">Agent commissions</h2>
       <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-3">
-        <StatCard label="Commission earned (all time)" value={money(stats?.commission.total)} />
-        <StatCard label="Commission this week" value={money(stats?.commission.week)} />
-        <StatCard label="Agents earning" value={String(stats?.commission.agentsEarning ?? 0)} sub="via storefront" />
+        <StatCard icon={Coins} loading={!stats} label="Commission earned (all time)" value={money(stats?.commission.total)} />
+        <StatCard icon={Coins} loading={!stats} label="Commission this week" value={money(stats?.commission.week)} />
+        <StatCard icon={Users} loading={!stats} label="Agents earning" value={String(stats?.commission.agentsEarning ?? 0)} sub="via storefront" />
       </div>
 
       {/* Cledanet balance */}
       <div className="mt-8 card max-w-md">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-ink/60">Balance</h2>
-        {!wallet && <p className="mt-2 text-sm text-ink/50">Checking…</p>}
-        {wallet?.error && <p className="mt-2 text-sm text-clay">Couldn&rsquo;t check balance — {wallet.error}</p>}
+        <h2 className="text-xs font-semibold uppercase tracking-widest text-ink/50">Balance</h2>
+        {!wallet && <Skeleton className="mt-3 h-8 w-40" />}
+        {wallet?.error && <p className="mt-2 text-sm text-ghRed">Couldn&rsquo;t check balance — {wallet.error}</p>}
         {wallet?.balance !== undefined && (
           <>
             <p className="mt-2 text-3xl font-bold">GH₵ {wallet.balance.toFixed(2)}</p>
@@ -217,21 +220,32 @@ function money(n?: number) {
   return `GH₵ ${(n ?? 0).toFixed(2)}`;
 }
 
-function StatCard({ label, value, sub, accent }: { label: string; value: string; sub?: string; accent?: boolean }) {
+function StatCard({ label, value, sub, accent, icon: Icon, loading }: { label: string; value: string; sub?: string; accent?: boolean; icon?: React.ElementType; loading?: boolean }) {
   return (
-    <div className="card hover-lift">
-      <p className="text-xs uppercase tracking-wide text-slate">{label}</p>
-      <p className={`mt-1 text-2xl font-bold ${accent ? "text-primary" : ""}`}>{value}</p>
-      {sub && <p className="mt-0.5 text-xs text-slate">{sub}</p>}
+    <div className="card !p-5">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-medium text-slate">{label}</p>
+        {Icon && (
+          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${accent ? "bg-primary/10 text-primary" : "bg-ink/[0.05] text-ink/60"}`}>
+            <Icon size={16} />
+          </span>
+        )}
+      </div>
+      {loading ? (
+        <Skeleton className="mt-3 h-7 w-28" />
+      ) : (
+        <p className={`mt-2 text-xl font-bold tracking-tight sm:text-2xl ${accent ? "text-primary" : ""}`}>{value}</p>
+      )}
+      {sub && !loading && <p className="mt-0.5 text-xs text-slate">{sub}</p>}
     </div>
   );
 }
 
 function AttentionCard({ label, value, hint, warn }: { label: string; value?: number; hint: string; warn?: boolean }) {
   return (
-    <div className={`card ${warn ? "border-red-500/30 bg-red-500/5" : ""}`}>
-      <p className="text-xs uppercase tracking-wide text-slate">{label}</p>
-      <p className={`mt-1 text-2xl font-bold ${warn ? "text-red-600" : ""}`}>{value ?? "—"}</p>
+    <div className={`card !p-5 ${warn ? "ring-1 ring-ghRed/25" : ""}`}>
+      <p className="flex items-center gap-1.5 text-xs font-medium text-slate">{warn && <AlertTriangle size={13} className="text-ghRed" />}{label}</p>
+      <p className={`mt-2 text-2xl font-bold tracking-tight ${warn ? "text-ghRed" : ""}`}>{value ?? "—"}</p>
       <p className="mt-0.5 text-xs text-slate">{hint}</p>
     </div>
   );

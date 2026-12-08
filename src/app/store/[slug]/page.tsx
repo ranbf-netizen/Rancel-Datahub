@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { X, Loader2, Zap, ShieldCheck, MessageCircle, BadgeCheck, Info } from "lucide-react";
+import { BundleGridSkeleton } from "../../components/Skeleton";
 
 type Bundle = {
   id: string;
@@ -269,7 +270,7 @@ export default function StorePage({ params }: { params: { slug: string } }) {
 
         {/* Bundle cards */}
         <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
-          {loading && <p className="text-sm text-slate">Loading bundles…</p>}
+          {loading && <BundleGridSkeleton count={6} />}
           {!loading && filtered.length === 0 && (
             <p className="col-span-full rounded-2xl bg-ink/[0.03] p-6 text-center text-sm text-slate">
               No bundles available for this network right now — check back soon.
