@@ -82,7 +82,7 @@ export default function AdminBoosting() {
     <div>
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Social Media Boosting</h1>
+          <h1 className="text-2xl font-semibold">Social Media Boosting</h1>
           <p className="mt-1 text-sm text-slate">All boosting orders and your panel balance.</p>
         </div>
         <div className="flex items-center gap-2">
@@ -99,18 +99,18 @@ export default function AdminBoosting() {
         {/* Panel balance - GainRealGrowth is GH₵-native, so this balance is
             already cedis, not dollars. */}
         <div className="card">
-          <p className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-ink/60">
+          <p className="inline-flex items-center gap-2 text-sm font-medium text-ink">
             <Wallet size={16} /> Panel balance
           </p>
           {balanceError ? (
-            <p className="mt-2 text-sm text-ghRed">Couldn&rsquo;t fetch balance — {balanceError}</p>
+            <p className="mt-2 text-sm text-danger">Couldn&rsquo;t fetch balance — {balanceError}</p>
           ) : balance === null ? (
             <p className="mt-2 text-sm text-ink/50">Checking…</p>
           ) : (
             <>
-              <p className="mt-2 text-3xl font-bold">GH₵ {balance.toFixed(2)}</p>
+              <p className="mt-2 text-3xl font-semibold">GH₵ {balance.toFixed(2)}</p>
               {balance <= LOW_BALANCE && (
-                <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-red-600">
+                <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-danger">
                   <AlertTriangle size={14} /> Low balance — top up the panel or boost orders will fail.
                 </p>
               )}
@@ -122,7 +122,7 @@ export default function AdminBoosting() {
         {/* Pricing - markup only. The panel's rate is already in GH₵, so
             there's no exchange-rate field here on purpose. */}
         <div className="card">
-          <p className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-ink/60">
+          <p className="inline-flex items-center gap-2 text-sm font-medium text-ink">
             <TrendingUp size={16} /> Pricing
           </p>
           <div className="mt-3">
@@ -142,7 +142,7 @@ export default function AdminBoosting() {
                 placeholder="e.g. what GainRealGrowth shows"
               />
             </div>
-            {previewPrice && <p className="mt-2 text-sm">Customer pays <span className="font-bold text-primary">GH₵ {previewPrice}</span></p>}
+            {previewPrice && <p className="mt-2 text-sm">Customer pays <span className="font-semibold text-primary">GH₵ {previewPrice}</span></p>}
           </div>
 
           <button onClick={saveMarkup} disabled={saving} className="btn-primary mt-3 inline-flex items-center gap-2 !py-2 !text-sm disabled:opacity-50">
@@ -154,11 +154,11 @@ export default function AdminBoosting() {
 
       {/* Orders table — same card style as the data bundle orders page */}
       <div className="card mt-6 p-0">
-        <div className="border-b border-ink/10 px-5 py-3"><h2 className="font-semibold">Boost orders</h2></div>
+        <div className="border-b border-border px-5 py-3"><h2 className="font-semibold">Boost orders</h2></div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-sm">
             <thead>
-              <tr className="border-b border-ink/10 text-left text-xs uppercase text-slate">
+              <tr className="border-b border-border text-left text-[13px] text-slate">
                 <th className="px-5 py-3">Date</th><th>Customer</th><th>Service</th><th>Link</th><th>Qty</th><th>Amount</th><th>Payment</th><th>Panel status</th>
               </tr>
             </thead>
@@ -193,7 +193,7 @@ export default function AdminBoosting() {
 // Same pager as the data bundle orders page.
 function Pager({ page, totalPages, onChange, count }: { page: number; totalPages: number; onChange: (p: number) => void; count: number }) {
   return (
-    <div className="flex items-center justify-between border-t border-ink/10 px-5 py-3 text-sm">
+    <div className="flex items-center justify-between border-t border-border px-5 py-3 text-sm">
       <span className="text-slate">{count} order{count === 1 ? "" : "s"}</span>
       <div className="flex items-center gap-3">
         <span className="text-slate">Page {page} of {totalPages}</span>

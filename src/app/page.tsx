@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Zap, ShieldCheck, Smartphone, MessageCircle, GraduationCap, Sparkles, Download, Users, Sprout } from "lucide-react";
+import { Zap, ShieldCheck, Smartphone, MessageCircle, GraduationCap, Sparkles, ShoppingBag, Users, Sprout, ArrowRight, Check } from "lucide-react";
 import QuickBuyWidget from "./components/QuickBuyWidget";
 import UnsupportedSimNotice from "./components/UnsupportedSimNotice";
 import FAQAccordion from "./components/FAQAccordion";
@@ -24,7 +24,7 @@ export default function HomePage() {
           <HeroSlideshow />
           <div className="relative flex h-full flex-col justify-center px-5 py-6">
             <p className="text-xs font-medium text-white/75">Ghana&rsquo;s all-in-one platform</p>
-            <h1 className="mt-1 text-[26px] font-semibold leading-tight tracking-tight text-white">
+            <h1 className="mt-1 text-[26px] font-semibold leading-tight tracking-[-0.02em] text-white">
               Ghana&rsquo;s Digital Services Hub
             </h1>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -48,10 +48,10 @@ export default function HomePage() {
       {/* --- DESKTOP: original side-by-side layout --- */}
       <section className="relative hidden bg-ink md:block">
         <HeroSlideshow />
-        <div className="relative mx-auto grid max-w-6xl gap-12 px-5 py-24 md:grid-cols-2 md:items-center">
+        <div className="container-page relative grid gap-12 py-24 md:grid-cols-2 md:items-center lg:gap-20">
           <div>
             <p className="text-sm font-medium text-white/75">Ghana&rsquo;s all-in-one digital platform</p>
-            <h1 className="mt-3 text-5xl font-semibold leading-[1.1] tracking-tight text-white">
+            <h1 className="mt-3 text-[44px] font-semibold leading-[1.08] tracking-[-0.025em] text-white lg:text-[52px]">
               Ghana&rsquo;s Digital<br />Services Hub
             </h1>
             <p className="mt-5 max-w-md text-[17px] leading-relaxed text-white/80">
@@ -70,195 +70,169 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Network illustration strip */}
-      <ScrollFade>
-        <section className="bg-[#F7F9FC] py-10">
-          <div className="mx-auto max-w-6xl px-5">
-            <NetworkIllustration />
-          </div>
-        </section>
-      </ScrollFade>
+      {/* Network shortcuts */}
+      <section className="border-b border-border bg-mist py-6 sm:py-8">
+        <div className="container-page">
+          <NetworkIllustration />
+        </div>
+      </section>
 
-      {/* Everything in one place - services grid */}
+      {/* Services: one list of everything on the site */}
       <ScrollFade>
-        <section className="mx-auto max-w-6xl px-5 py-16 sm:py-20">
-          <p className="eyebrow">One platform, many services</p>
-          <h2 className="mt-2 text-2xl font-semibold sm:text-3xl">Everything you need, in one place</h2>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <ServiceCard icon={<Zap size={20} />} title="Data Bundles" desc="Affordable data for MTN, Telecel & AirtelTigo — delivered instantly." href="/data" />
-            <ServiceCard icon={<GraduationCap size={20} />} title="Results Checkers" desc="WAEC & BECE checker vouchers, ready in seconds." href="/results" />
-            <ServiceCard icon={<Sparkles size={20} />} title="AI Tools" desc="Generate CVs, adverts, captions & more with AI." href="/tools" />
-            <ServiceCard icon={<Download size={20} />} title="Digital Products" desc="Templates, guides & resources — instant download." href="/shop" />
-            <ServiceCard icon={<Users size={20} />} title="Agent Program" desc="Resell and earn with your own store link." href="/agents" />
-            <ServiceCard icon={<Sprout size={20} />} title="AFA Registration" desc="Register quickly and track your status." href="/afa" />
-          </div>
-        </section>
-      </ScrollFade>
-
-      {/* Digital Shop CTA */}
-      <ScrollFade>
-        <section className="mx-auto max-w-6xl px-5 py-6">
-          <div className="rounded-xl bg-primary px-6 py-10 text-center sm:px-10">
-            <p className="text-sm font-medium text-white/75">Digital Shop</p>
-            <h2 className="mt-2 text-2xl font-semibold text-white sm:text-3xl">Digital products & social media boosting</h2>
-            <p className="mx-auto mt-3 max-w-xl text-white/80">
-              Grab templates, guides and resources with instant delivery — and grow your reach with
-              Instagram, TikTok, YouTube and more boosting services.
+        <section className="container-page section">
+          <div className="max-w-2xl">
+            <h2 className="section-title">Everything in one place</h2>
+            <p className="section-lead">
+              Data, exam results checkers, subscriptions and tools for your business. Pay with
+              Mobile Money or card and get most orders straight away.
             </p>
-            <Link href="/shop" className="mt-6 inline-flex items-center justify-center rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-primary transition hover:bg-white/90">
-              Explore Digital Services
-            </Link>
+          </div>
+          <div className="mt-10 grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+            <ServiceCard icon={Zap} title="Data bundles" desc="MTN, Telecel and AirtelTigo bundles, sent straight to the number you enter." href="/data" cta="Buy data" />
+            <ServiceCard icon={GraduationCap} title="Results checkers" desc="WAEC and BECE checker vouchers, shown the moment you pay." href="/results" cta="Get a checker" />
+            <ServiceCard icon={ShoppingBag} title="Shop" desc="Subscriptions like Netflix, Apple One and Snapchat Plus, plus templates and guides." href="/shop" cta="Browse the shop" />
+            <ServiceCard icon={Sparkles} title="AI tools" desc="Write CVs, WhatsApp adverts, captions and proposals in seconds." href="/tools" cta="Try the tools" />
+            <ServiceCard icon={Users} title="Agent programme" desc="Buy at reseller prices, sell from your own store link and keep the profit." href="/agents" cta="Become an agent" />
+            <ServiceCard icon={Sprout} title="AFA registration" desc="Register for AFA without an account and track your status." href="/afa" cta="Register" />
+          </div>
+        </section>
+      </ScrollFade>
+
+      {/* Shop */}
+      <ScrollFade>
+        <section className="container-page pb-14 sm:pb-20">
+          <div className="grid overflow-hidden rounded-xl border border-border lg:grid-cols-[1.1fr_1fr]">
+            <div className="bg-white p-6 sm:p-10">
+              <p className="eyebrow">Shop</p>
+              <h2 className="mt-1 section-title">Subscriptions, boosting and digital products</h2>
+              <p className="mt-3 max-w-md text-[15px] leading-relaxed text-slate">
+                Templates and guides download right after payment. Grow your reach with Instagram,
+                TikTok and YouTube boosting.
+              </p>
+              <Link href="/shop" className="btn-primary mt-7">Go to the shop</Link>
+            </div>
+            <ul className="divide-y divide-border border-t border-border bg-mist lg:border-l lg:border-t-0">
+              {[
+                { href: "/shop", title: "Subscriptions", desc: "Netflix, Apple One, Snapchat Plus" },
+                { href: "/shop/boosting", title: "Social media boosting", desc: "Followers, likes and views" },
+                { href: "/shop/sms-numbers", title: "Verification numbers", desc: "Numbers for SMS sign-up codes" },
+                { href: "/shop", title: "Templates and guides", desc: "Instant download after payment" },
+              ].map((item) => (
+                <li key={item.title}>
+                  <Link href={item.href} className="group flex items-center justify-between gap-4 px-6 py-4 transition-colors hover:bg-white sm:px-8">
+                    <span>
+                      <span className="block text-[15px] font-medium text-ink">{item.title}</span>
+                      <span className="block text-[13px] text-slate">{item.desc}</span>
+                    </span>
+                    <ArrowRight size={18} strokeWidth={1.75} className="shrink-0 text-ink/35 transition-colors group-hover:text-ink" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       </ScrollFade>
 
       {/* AI Tools showcase */}
-      <ScrollFade>
-        <section className="bg-ink py-16">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 md:grid-cols-2">
+      <section className="bg-ink">
+        <ScrollFade>
+          <div className="container-page grid items-center gap-10 py-14 sm:py-20 md:grid-cols-2 md:gap-14">
             <div>
-              <p className="text-sm font-medium text-white/60">AI-powered</p>
-              <h2 className="mt-2 text-2xl font-semibold text-white sm:text-3xl">Smart tools to grow your business</h2>
-              <p className="mt-3 max-w-md text-white/60">
-                Write a professional CV, a WhatsApp advert, social captions, product descriptions and
-                more — in seconds. Start with <span className="font-semibold text-white">5 free credits</span>.
+              <p className="text-[13px] font-medium text-white/55">AI tools</p>
+              <h2 className="mt-1 section-title !text-white">Write faster for your business</h2>
+              <p className="mt-3 max-w-md text-[15px] leading-relaxed text-white/65">
+                A professional CV, a WhatsApp advert, social captions or a product description, ready
+                in seconds. New accounts start with 5 free credits.
               </p>
-              <div className="mt-6 flex flex-wrap gap-2">
-                {["CV Assistant", "WhatsApp Advert", "Captions", "Business Names", "Proposals"].map((t) => (
-                  <span key={t} className="rounded-md border border-white/15 px-2.5 py-1 text-xs text-white/80">{t}</span>
+              <ul className="mt-6 grid max-w-md grid-cols-2 gap-x-6 gap-y-2.5 text-sm text-white/80">
+                {["CV assistant", "WhatsApp adverts", "Captions", "Business names", "Product descriptions", "Proposals"].map((t) => (
+                  <li key={t} className="flex items-center gap-2">
+                    <Check size={15} strokeWidth={2.25} className="text-white/45" /> {t}
+                  </li>
                 ))}
-              </div>
-              <Link href="/tools" className="btn-primary mt-7 inline-flex">Explore AI Tools</Link>
+              </ul>
+              <Link href="/tools" className="btn-ghost-light mt-8">Try the AI tools</Link>
             </div>
-            {/* AI tools hero image */}
-            <div className="overflow-hidden rounded-xl border border-white/10">
-              <Image src="/ai-tools-hero.jpg" alt="AI-powered tools" width={768} height={512} sizes="(min-width: 1024px) 560px, 100vw" className="aspect-[4/3] w-full object-cover" />
+            <div className="overflow-hidden rounded-xl">
+              <Image src="/ai-tools-hero.jpg" alt="Hands typing on a laptop" width={768} height={512} sizes="(min-width: 1024px) 560px, 100vw" className="aspect-[4/3] w-full object-cover" />
             </div>
           </div>
-        </section>
-      </ScrollFade>
+        </ScrollFade>
+      </section>
 
       {/* Testimonials: hidden until real customer quotes replace the placeholders below.
           Set SHOW_TESTIMONIALS to true once they are in. */}
       {SHOW_TESTIMONIALS && (
       <ScrollFade>
-        <section className="mx-auto max-w-6xl px-5 py-16 sm:py-20">
-          <p className="eyebrow">What customers say</p>
-          <h2 className="mt-2 text-2xl font-semibold sm:text-3xl">Trusted by people across Ghana</h2>
+        <section className="container-page section">
+          <h2 className="section-title">What customers say</h2>
           {/* TODO: replace the placeholder quotes/names below with real testimonials; add photoUrl for real photos */}
           <TestimonialSlider
             items={[
-                            { quote: "Fast and reliable service. My data bundle was delivered within minutes and the process was very smooth.", name: "Kwame Mensah", location: "Accra" },
+              { quote: "Fast and reliable service. My data bundle was delivered within minutes and the process was very smooth.", name: "Kwame Mensah", location: "Accra" },
               { quote: "I use RanCel DataHub regularly for data purchases. The platform is simple, affordable, and easy to use.", name: "Ama Serwaa", location: "Kumasi" },
               { quote: "The results checker purchase was quick and hassle-free. I received my voucher instantly after payment.", name: "Daniel Owusu", location: "Takoradi" },
               { quote: "What I like most is the convenience. I can access digital services anytime without stress.", name: "Abena Asante", location: "Cape Coast" },
             ]}
           />
-        
         </section>
       </ScrollFade>
       )}
 
       {/* How it works */}
       <ScrollFade>
-        <section className="mx-auto max-w-6xl px-5 py-16 sm:py-20">
-          <p className="eyebrow">How it works</p>
-          <h2 className="mt-2 text-2xl font-semibold sm:text-3xl">Four steps. That's it.</h2>
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            <StepCard n="01" title="Choose your network" desc="MTN, Telecel, or AirtelTigo." />
-            <StepCard n="02" title="Pick your bundle" desc="From 1GB to 50GB, priced fairly." />
-            <StepCard n="03" title="Enter your number & pay" desc="Secure checkout, seconds to complete." />
-            <StepCard n="04" title="Receive your data" desc="Delivered straight to the SIM." />
+        <section className="container-page section">
+          <h2 className="section-title">How buying data works</h2>
+          <ol className="mt-8 grid grid-cols-2 gap-x-5 gap-y-8 sm:mt-10 lg:grid-cols-4 lg:gap-6">
+            <Step n={1} title="Choose your network" desc="MTN, Telecel or AirtelTigo." />
+            <Step n={2} title="Pick a bundle" desc="Sizes from 1GB up, with the price shown upfront." />
+            <Step n={3} title="Enter the number and pay" desc="Mobile Money or card, through Paystack." />
+            <Step n={4} title="Data arrives" desc="Sent straight to the SIM. Track it any time." />
+          </ol>
+          <div className="mt-12">
+            <LiveDeliveryAnimation />
+          </div>
+          <div className="mt-6">
+            <UnsupportedSimNotice />
           </div>
         </section>
       </ScrollFade>
 
-      {/* Live delivery animation - interactive, loops continuously */}
-      <ScrollFade>
-        <section className="mx-auto max-w-6xl px-5 pb-16">
-          <LiveDeliveryAnimation />
-        </section>
-      </ScrollFade>
-
-      {/* Trust section - professional icons, no emoji */}
-      <section className="bg-[#F7F9FC]">
+      {/* Why us */}
+      <section className="border-y border-border bg-mist">
         <ScrollFade>
-          <div className="mx-auto max-w-6xl px-5 py-16">
-            <h2 className="text-2xl font-semibold sm:text-3xl">Why RanCel DataHub</h2>
-            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              <TrustCard icon={Zap} title="Fast Delivery" desc="Get your data without unnecessary steps." />
-              <TrustCard icon={ShieldCheck} title="Secure Payments" desc="Handled through secure payment infrastructure." />
-              <TrustCard icon={Smartphone} title="All Major Networks" desc="MTN, Telecel and AirtelTigo." />
-              <TrustCard icon={MessageCircle} title="Customer Support" desc="Get help via WhatsApp when you need it." />
+          <div className="container-page section">
+            <h2 className="section-title">Why people use RanCel DataHub</h2>
+            <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-8 sm:mt-10 lg:grid-cols-4">
+              <TrustCard icon={Zap} title="Quick delivery" desc="No account needed. Most orders arrive seconds after payment." />
+              <TrustCard icon={ShieldCheck} title="Secure payments" desc="Every payment is handled by Paystack. We never see your card." />
+              <TrustCard icon={Smartphone} title="All major networks" desc="MTN, Telecel and AirtelTigo, from one place." />
+              <TrustCard icon={MessageCircle} title="Real support" desc="Message us on WhatsApp and a person replies." />
             </div>
           </div>
         </ScrollFade>
-      </section>
-
-      {/* Results checker cross-sell */}
-      <section className="mx-auto max-w-6xl px-5 py-16 sm:py-20">
-        <div className="grid gap-6 sm:grid-cols-2">
-          <Link
-            href="/data"
-            className="card card-hover group relative overflow-hidden"
-          >
-            <p className="text-lg font-semibold">Data Bundles</p>
-            <p className="mt-1 text-sm text-slate">MTN, Telecel & AirtelTigo — instant delivery.</p>
-            <span className="mt-4 inline-block text-sm font-semibold text-primary group-hover:underline">
-              Browse bundles →
-            </span>
-          </Link>
-
-          <Link
-            href="/results"
-            className="card card-hover group relative overflow-hidden"
-          >
-            <p className="text-lg font-semibold">Results Checker PINs</p>
-            <p className="mt-1 text-sm text-slate">WAEC & BECE — revealed the moment you pay.</p>
-            <span className="mt-4 inline-block text-sm font-semibold text-primary group-hover:underline">
-              Get a PIN →
-            </span>
-            </Link>
-
-            <Link
-            href="/tools"
-            className="card card-hover group relative overflow-hidden"
-          >
-            <p className="text-lg font-semibold">AI Tools</p>
-            <p className="mt-1 text-sm text-slate">Powerful AI tools to enhance and boost work productivity.</p>
-            <span className="mt-4 inline-block text-sm font-semibold text-primary group-hover:underline">
-              Try it out →
-            </span>
-          </Link>
-
-          <Link
-            href="/shop"
-            className="card card-hover group relative overflow-hidden"
-          >
-            <p className="text-lg font-semibold">Digital Products</p>
-            <p className="mt-1 text-sm text-slate">Apple One, Netflix, Snapchat Plus, Snapchat Upgrade, etc. — instant delivery and manual fulfilment.</p>
-            <span className="mt-4 inline-block text-sm font-semibold text-primary group-hover:underline">
-              Browse products →
-            </span>
-          </Link>
-        </div>
-
-        <div className="mt-8">
-          <UnsupportedSimNotice />
-        </div>
       </section>
 
       {/* FAQ */}
-      <section className="bg-[#F7F9FC]">
-        <ScrollFade>
-          <div className="mx-auto max-w-2xl px-5 py-16">
-            <p className="eyebrow">FAQ</p>
-            <h2 className="mt-2 text-2xl font-semibold sm:text-3xl">Frequently asked questions</h2>
-            <div className="mt-6">
-              <FAQAccordion />
-            </div>
+      <section className="container-page pb-4 pt-14 sm:pt-20">
+        <div className="grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+          <div>
+            <h2 className="section-title">Questions and answers</h2>
+            <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-slate">
+              Can&rsquo;t find what you need?{" "}
+              <a
+                href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "233593064505"}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-primary underline-offset-4 hover:underline"
+              >
+                Message us on WhatsApp
+              </a>
+              .
+            </p>
           </div>
-        </ScrollFade>
+          <FAQAccordion />
+        </div>
       </section>
     </div>
   );
@@ -267,37 +241,38 @@ export default function HomePage() {
 
 
 
-function StepCard({ n, title, desc }: { n: string; title: string; desc: string }) {
+function Step({ n, title, desc }: { n: number; title: string; desc: string }) {
   return (
-    <div className="card">
-      <p className="text-sm font-semibold text-primary">Step {Number(n)}</p>
-      <p className="mt-3 font-semibold">{title}</p>
-      <p className="mt-1 text-sm text-slate">{desc}</p>
-    </div>
+    <li className="border-t-2 border-ink pt-4">
+      <p className="text-[13px] font-medium text-slate">Step {n}</p>
+      <p className="mt-1.5 text-[15px] font-semibold text-ink sm:text-[17px]">{title}</p>
+      <p className="mt-1 text-sm leading-relaxed text-slate sm:text-[15px]">{desc}</p>
+    </li>
   );
 }
 
 function TrustCard({ icon: Icon, title, desc }: { icon: React.ElementType; title: string; desc: string }) {
   return (
-    <div className="card !p-5">
-      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-        <Icon size={20} />
-      </div>
-      <p className="mt-3 font-semibold">{title}</p>
-      <p className="mt-1 text-sm text-slate">{desc}</p>
+    <div>
+      <Icon size={22} strokeWidth={1.75} className="text-ink" />
+      <p className="mt-3 text-[15px] font-semibold text-ink sm:mt-4 sm:text-[17px]">{title}</p>
+      <p className="mt-1 text-sm leading-relaxed text-slate sm:text-[15px]">{desc}</p>
     </div>
   );
 }
 
-function ServiceCard({ icon, title, desc, href }: { icon: React.ReactNode; title: string; desc: string; href: string }) {
+function ServiceCard({ icon: Icon, title, desc, href, cta }: { icon: React.ElementType; title: string; desc: string; href: string; cta: string }) {
   return (
-    <Link href={href} className="card card-hover flex items-start gap-4 !p-5">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">{icon}</span>
-      <span>
-        <span className="block font-semibold text-ink">{title}</span>
-        <span className="mt-0.5 block text-sm text-slate">{desc}</span>
+    <Link href={href} className="group flex items-start gap-4 bg-white p-5 transition-colors hover:bg-mist sm:flex-col sm:gap-0 sm:p-7">
+      <Icon size={22} strokeWidth={1.75} className="mt-0.5 shrink-0 text-ink sm:mt-0" />
+      <span className="flex min-w-0 flex-1 flex-col sm:mt-4">
+        <span className="text-[16px] font-semibold text-ink sm:text-[17px]">{title}</span>
+        <span className="mt-1 flex-1 text-sm leading-relaxed text-slate sm:text-[15px]">{desc}</span>
+        <span className="mt-4 hidden items-center gap-1 text-sm font-semibold text-primary sm:inline-flex">
+          {cta} <ArrowRight size={15} strokeWidth={2} className="transition-transform group-hover:translate-x-0.5" />
+        </span>
       </span>
+      <ArrowRight size={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-ink/35 sm:hidden" />
     </Link>
   );
 }
-

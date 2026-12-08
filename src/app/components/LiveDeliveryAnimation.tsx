@@ -12,22 +12,21 @@ export default function LiveDeliveryAnimation() {
   const [active, setActive] = useState<(typeof NETWORKS)[number]>(NETWORKS[0]);
 
   return (
-    <div className="rounded-2xl border border-ink/10 bg-white p-6 sm:p-8">
+    <div className="rounded-xl border border-border bg-white p-5 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-sm font-medium text-slate">Delivered in real time</p>
-          <h3 className="mt-1 text-xl font-bold">Watch it work</h3>
+          <p className="text-[13px] font-medium text-slate">How delivery works</p>
+          <h3 className="mt-0.5 text-lg font-semibold">From payment to phone</h3>
         </div>
-        <div className="flex gap-2">
+        <div className="inline-flex rounded-lg border border-border p-0.5">
           {NETWORKS.map((n) => (
             <button
               key={n.key}
               onClick={() => setActive(n)}
-              className="rounded-full border px-3.5 py-1.5 text-xs font-semibold transition"
+              className="rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors"
               style={{
-                borderColor: active.key === n.key ? n.color : "rgba(15,23,42,0.12)",
                 backgroundColor: active.key === n.key ? n.color : "transparent",
-                color: active.key === n.key ? (n.dark ? "#0F172A" : "#FFFFFF") : "#64748B",
+                color: active.key === n.key ? (n.dark ? "#15171C" : "#FFFFFF") : "#5B616E",
               }}
             >
               {n.label}
@@ -36,12 +35,12 @@ export default function LiveDeliveryAnimation() {
         </div>
       </div>
 
-      <svg viewBox="0 0 640 200" className="mt-6 w-full" role="img" aria-label={`Data being delivered to a ${active.label} number`}>
+      <svg viewBox="0 0 640 200" className="mt-6 max-h-48 w-full text-ink" role="img" aria-label={`Data being delivered to a ${active.label} number`}>
         {/* Tower */}
         <g transform="translate(50,60)">
-          <path d="M0 80 L20 0 L40 80" stroke="#0F172A" strokeWidth="3" fill="none" strokeLinejoin="round" />
-          <line x1="6" y1="55" x2="34" y2="55" stroke="#0F172A" strokeWidth="3" />
-          <line x1="12" y1="30" x2="28" y2="30" stroke="#0F172A" strokeWidth="3" />
+          <path d="M0 80 L20 0 L40 80" stroke="currentColor" strokeWidth="3" fill="none" strokeLinejoin="round" />
+          <line x1="6" y1="55" x2="34" y2="55" stroke="currentColor" strokeWidth="3" />
+          <line x1="12" y1="30" x2="28" y2="30" stroke="currentColor" strokeWidth="3" />
           {/* pulsing signal arcs */}
           {[18, 30, 42].map((r, i) => (
             <path
@@ -60,7 +59,7 @@ export default function LiveDeliveryAnimation() {
         </g>
 
         {/* Dashed path */}
-        <line x1="110" y1="100" x2="500" y2="100" stroke="#E2E8F0" strokeWidth="2" strokeDasharray="6 8" />
+        <line x1="110" y1="100" x2="500" y2="100" stroke="#D3D7DE" strokeWidth="2" strokeDasharray="6 8" />
 
         {/* Traveling packets */}
         {[0, 1, 2, 3].map((i) => (
@@ -78,8 +77,8 @@ export default function LiveDeliveryAnimation() {
 
         {/* Phone */}
         <g transform="translate(500,50)">
-          <rect x="0" y="0" width="60" height="100" rx="10" fill="none" stroke="#0F172A" strokeWidth="3" />
-          <line x1="20" y1="88" x2="40" y2="88" stroke="#0F172A" strokeWidth="3" strokeLinecap="round" />
+          <rect x="0" y="0" width="60" height="100" rx="10" fill="none" stroke="currentColor" strokeWidth="3" />
+          <line x1="20" y1="88" x2="40" y2="88" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
           <g style={{ animation: "checkPop 3s ease-in-out infinite" }}>
             <circle cx="30" cy="45" r="16" fill={active.color} opacity="0.15" />
             <path d="M22 45l6 6 12-13" stroke={active.color} strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
@@ -87,8 +86,8 @@ export default function LiveDeliveryAnimation() {
         </g>
       </svg>
 
-      <p className="mt-4 text-center text-sm text-slate">
-        Every order on {active.label} follows this same path — payment confirmed, bundle sent, done.
+      <p className="mt-4 text-center text-[13px] text-slate">
+        Every {active.label} order follows this path: payment confirmed, bundle sent, data on the phone.
       </p>
 
       <style jsx>{`
@@ -135,6 +134,9 @@ export default function LiveDeliveryAnimation() {
             opacity: 0.3;
             transform: scale(0.9);
           }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          circle, path, g { animation: none !important; }
         }
       `}</style>
     </div>

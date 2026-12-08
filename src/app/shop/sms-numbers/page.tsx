@@ -23,7 +23,7 @@ function CountdownRing({ secondsLeft, totalSeconds }: { secondsLeft: number; tot
           style={{ transition: "stroke-dashoffset 1s linear, stroke 0.3s" }}
         />
       </svg>
-      <span className="absolute text-sm font-bold text-ink">{secondsLeft}</span>
+      <span className="absolute text-sm font-semibold text-ink">{secondsLeft}</span>
     </div>
   );
 }
@@ -56,14 +56,14 @@ function WalletCard({ balance, onDeposited }: { balance: number | null; onDeposi
   return (
     <div className="card mb-6">
       <div className="flex items-center justify-between">
-        <span className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-ink/60">
+        <span className="inline-flex items-center gap-2 text-sm font-medium text-ink">
           <Wallet size={16} /> SMS wallet balance
         </span>
         <button onClick={() => setOpen((o) => !o)} className="btn-secondary inline-flex items-center gap-1.5 !py-1.5 !text-xs">
           <Plus size={13} /> Top up
         </button>
       </div>
-      <p className="mt-2 text-2xl font-bold text-primary">{balance === null ? <Loader2 size={20} className="animate-spin" /> : `GH₵ ${balance.toFixed(2)}`}</p>
+      <p className="mt-2 text-2xl font-semibold text-primary">{balance === null ? <Loader2 size={20} className="animate-spin" /> : `GH₵ ${balance.toFixed(2)}`}</p>
       <p className="mt-1 text-xs text-slate">Orders are paid from this balance. If a number fails or no code arrives, you&rsquo;re refunded here automatically.</p>
 
       {open && (
@@ -76,7 +76,7 @@ function WalletCard({ balance, onDeposited }: { balance: number | null; onDeposi
               {starting ? <Loader2 size={13} className="animate-spin" /> : "Deposit"}
             </button>
           </div>
-          {error && <p className="mt-2 text-xs text-ghRed">{error}</p>}
+          {error && <p className="mt-2 text-xs text-danger">{error}</p>}
         </div>
       )}
     </div>
@@ -150,21 +150,21 @@ function RevealPanel({ reference }: { reference: string }) {
   if (status === "failed") {
     return (
       <div className="card mt-8 flex flex-col items-center gap-2 !p-8 text-center">
-        <XCircle size={28} className="text-ghRed" />
+        <XCircle size={28} className="text-danger" />
         <p className="font-semibold text-ink">Couldn&rsquo;t rent a number</p>
         <p className="text-sm text-slate">{data?.message || "This order has been refunded to your wallet."}</p>
       </div>
     );
   }
   if (status === "error") {
-    return <p className="mt-8 text-sm text-ghRed">Something went wrong checking this order. Refresh to try again.</p>;
+    return <p className="mt-8 text-sm text-danger">Something went wrong checking this order. Refresh to try again.</p>;
   }
 
   const expired = status === "expired";
   const received = status === "received";
 
   return (
-    <div className="mt-8 overflow-hidden rounded-2xl border border-primary/15 bg-white shadow-sm">
+    <div className="mt-8 overflow-hidden rounded-xl border border-primary/15 bg-white shadow-sm">
       <div className="flex items-center justify-between gap-3 border-b border-ink/5 bg-gradient-to-r from-primary/5 to-transparent px-5 py-4">
         <span className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
           <Smartphone size={16} className="text-primary" /> {data?.serviceName} · {data?.countryName}
@@ -173,19 +173,19 @@ function RevealPanel({ reference }: { reference: string }) {
       </div>
 
       <div className="px-5 py-6 text-center">
-        <p className="text-xs uppercase tracking-wide text-slate">Your number</p>
-        <p className="mt-1 font-mono text-2xl font-bold text-ink">{data?.phoneNumber || "—"}</p>
+        <p className="text-[13px] text-slate">Your number</p>
+        <p className="mt-1 font-mono text-2xl font-semibold text-ink">{data?.phoneNumber || "—"}</p>
 
         {expired ? (
           <div className="mt-5 flex flex-col items-center gap-2">
             <PhoneOff size={26} className="text-slate" />
             <p className="text-sm font-semibold text-ink">Rental window closed</p>
-            <p className="text-xs text-slate">{data?.message || "No code arrived in time — refunded to your wallet."}</p>
+            <p className="text-xs text-slate">{data?.message || "No code arrived in time. Refunded to your wallet."}</p>
           </div>
         ) : received ? (
           <div className="mt-5">
-            <p className="text-xs uppercase tracking-wide text-slate">Verification code</p>
-            <p className="mt-1 font-mono text-3xl font-bold tracking-widest text-primary">{data.smsCode}</p>
+            <p className="text-[13px] text-slate">Verification code</p>
+            <p className="mt-1 font-mono text-3xl font-semibold tracking-widest text-primary">{data.smsCode}</p>
             <div className="mt-4 flex items-center justify-center gap-2">
               <button
                 onClick={() => { navigator.clipboard.writeText(data.smsCode || ""); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
@@ -203,7 +203,7 @@ function RevealPanel({ reference }: { reference: string }) {
                 {resending ? "Requesting…" : "Request again"}
               </button>
             </div>
-            {resendError && <p className="mt-2 text-xs text-ghRed">{resendError}</p>}
+            {resendError && <p className="mt-2 text-xs text-danger">{resendError}</p>}
             {data.fullSms && <p className="mt-3 text-xs text-slate">Full message: {data.fullSms}</p>}
           </div>
         ) : (
@@ -259,7 +259,7 @@ function ServiceSearch({
         />
       </div>
       {open && (
-        <div className="absolute z-10 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-ink/10 bg-white shadow-lg">
+        <div className="absolute z-10 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-border bg-white shadow-lg">
           {results.length === 0 ? (
             <p className="px-3 py-3 text-sm text-slate">No matching services.</p>
           ) : (
@@ -374,7 +374,7 @@ function SmsNumbersInner() {
     return (
       <div className="mx-auto max-w-md px-5 py-10">
         <p className="text-sm font-medium text-slate">SMS Numbers</p>
-        <h1 className="mt-1 text-2xl font-bold">Your rented number</h1>
+        <h1 className="mt-1 text-2xl font-semibold">Your rented number</h1>
         <RevealPanel reference={ref} />
       </div>
     );
@@ -384,7 +384,7 @@ function SmsNumbersInner() {
     return (
       <div className="mx-auto max-w-md px-5 py-20 text-center">
         <Smartphone className="mx-auto text-primary" size={36} />
-        <h1 className="mt-4 text-2xl font-bold">Sign in to rent a number</h1>
+        <h1 className="mt-4 text-2xl font-semibold">Sign in to rent a number</h1>
         <p className="mt-2 text-slate">Create a free RanCel DataHub account or log in to rent an SMS-verification number.</p>
         <a href="/register" className="btn-primary mt-5 inline-block">Sign up free</a>
         <a href="/login" className="mt-2 block text-sm text-primary hover:underline">I already have an account</a>
@@ -393,10 +393,10 @@ function SmsNumbersInner() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-5 py-10">
+    <div className="mx-auto max-w-2xl px-5 py-10 sm:py-14">
       <p className="text-sm font-medium text-slate">SMS Numbers</p>
-      <h1 className="mt-1 text-3xl font-bold">Rent a number, get your code</h1>
-      <p className="mt-2 text-slate">Pick a service and country — pay, and your number and verification code show up live.</p>
+      <h1 className="mt-1 text-3xl font-semibold">Rent a number, get your code</h1>
+      <p className="mt-2 text-slate">Pick a service and country, pay, and your number and verification code show up live.</p>
 
       {confirmingDeposit && (
         <div className="mt-4 inline-flex items-center gap-2 rounded-lg bg-mist px-3 py-2 text-sm text-slate">
@@ -421,12 +421,12 @@ function SmsNumbersInner() {
 
           <div className="mt-4 flex items-center justify-between rounded-lg bg-mist p-3">
             <span className="text-sm font-medium">Price</span>
-            <span className="text-lg font-bold text-primary">
+            <span className="text-lg font-semibold text-primary">
               {pricing ? <Loader2 size={16} className="animate-spin" /> : price !== null ? `GH₵ ${price.toFixed(2)}` : "—"}
             </span>
           </div>
 
-          {error && <p className="mt-3 text-sm text-ghRed">{error}</p>}
+          {error && <p className="mt-3 text-sm text-danger">{error}</p>}
           <button onClick={submit} disabled={submitting || price === null} className="btn-primary mt-4 inline-flex w-full items-center justify-center gap-2 disabled:opacity-50">
             {submitting && <Loader2 size={16} className="animate-spin" />}
             {submitting ? "Starting…" : "Rent this number"}
@@ -436,7 +436,7 @@ function SmsNumbersInner() {
 
       {orders.length > 0 && (
         <div className="mt-10">
-          <h2 className="text-lg font-bold">My SMS number orders</h2>
+          <h2 className="text-lg font-semibold">My SMS number orders</h2>
           <div className="mt-3 space-y-2">
             {orders.map((o) => (
               <a key={o.id} href={`/shop/sms-numbers?ref=${o.paystackReference}`} className="card flex items-center justify-between !p-4 text-sm hover:bg-mist/50">

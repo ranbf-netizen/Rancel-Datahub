@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { X, Loader2, Check, ShieldCheck } from "lucide-react";
+import { X, Loader2, Check, ShieldCheck, ChevronRight } from "lucide-react";
 import { BundleGridSkeleton } from "../components/Skeleton";
 import UnsupportedSimNotice from "../components/UnsupportedSimNotice";
 
@@ -27,20 +27,6 @@ const NETWORK_DOT: Record<string, string> = {
   TELECEL: "bg-telecel",
   AIRTELTIGO_ISHARE: "bg-airteltigo",
   AIRTELTIGO_BIGTIME: "bg-airteltigo",
-};
-
-const NETWORK_ACTIVE_CHIP: Record<string, string> = {
-  MTN: "!border-mtn !bg-mtn !text-ink",
-  TELECEL: "!border-telecel !bg-telecel !text-white",
-  AIRTELTIGO_ISHARE: "!border-airteltigo !bg-airteltigo !text-white",
-  AIRTELTIGO_BIGTIME: "!border-airteltigo !bg-airteltigo !text-white",
-};
-
-const NETWORK_BUY_BUTTON: Record<string, string> = {
-  MTN: "!bg-mtn !text-ink hover:!bg-mtn/90",
-  TELECEL: "!bg-telecel !text-white hover:!bg-telecel/90",
-  AIRTELTIGO_ISHARE: "!bg-airteltigo !text-white hover:!bg-airteltigo/90",
-  AIRTELTIGO_BIGTIME: "!bg-airteltigo !text-white hover:!bg-airteltigo/90",
 };
 
 type SortKey = "price-asc" | "price-desc" | "size-asc" | "size-desc";
@@ -138,47 +124,26 @@ export default function DataPage() {
       window.location.href = data.authorizationUrl;
       return;
     }
-    setStatus(data.error || "Order created — payment setup is pending (Paystack keys not added yet).");
+    setStatus(data.error || "Order created. Payment setup is pending (Paystack keys not added yet).");
   }
 
   const visibleNetworks = Object.keys(NETWORK_LABELS).filter(
     (key) => networksPresent.length === 0 || networksPresent.includes(key)
   );
-  const step = selected ? 3 : 2;
 
   return (
-    <div className="mx-auto max-w-5xl px-5 py-10 sm:py-12">
-      <p className="eyebrow">Buy Data</p>
-      <h1 className="page-title">Pick a network, pick a bundle, done.</h1>
+    <div className="container-page py-10 sm:py-14">
+      <p className="eyebrow">Buy data</p>
+      <h1 className="page-title">Buy a data bundle</h1>
       <p className="page-lead">
-        Real prices, no hidden fees. Pay per order with MoMo or card, no account or wallet needed.
+        The price you see is the price you pay. Pay with Mobile Money or card, no account needed.
       </p>
 
-      {/* Progress: 1 network, 2 bundle, 3 pay */}
-      <ol className="mt-6 flex items-center gap-2 text-xs font-semibold sm:text-sm" aria-label="Steps">
-        {["Network", "Bundle", "Pay"].map((label, i) => {
-          const n = i + 1;
-          const done = n < step;
-          const active = n === step;
-          return (
-            <li key={label} className="flex items-center gap-2">
-              <span
-                className={`flex h-7 w-7 items-center justify-center rounded-full text-xs ${
-                  done ? "bg-primary text-white" : active ? "bg-ink text-white" : "bg-ink/[0.06] text-ink/50"
-                }`}
-              >
-                {done ? <Check size={14} /> : n}
-              </span>
-              <span className={active || done ? "text-ink" : "text-ink/50"}>{label}</span>
-              {n < 3 && <span className="mx-1 h-px w-6 bg-ink/15 sm:w-10" aria-hidden="true" />}
-            </li>
-          );
-        })}
-      </ol>
-
-      {/* Step 1: network, big tap targets */}
-      <h2 className="mt-8 text-base font-semibold text-ink">1. Choose your network</h2>
-      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {/* Step 1: network */}
+      <h2 className="mt-10 flex items-center gap-2.5 text-[15px] font-semibold text-ink">
+        <StepNumber n={1} done={!!network} /> Network
+      </h2>
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {visibleNetworks.map((key) => {
           const active = network === key;
           return (
@@ -186,40 +151,40 @@ export default function DataPage() {
               key={key}
               onClick={() => { setNetwork(key); setSelected(null); }}
               aria-pressed={active}
-              className={`flex min-h-[56px] items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm font-semibold transition-colors ${
-                active
-                  ? `${NETWORK_ACTIVE_CHIP[key]}`
-                  : "border-ink/15 bg-white text-ink hover:border-ink/30"
+              className={`flex min-h-[52px] items-center gap-3 rounded-lg border bg-white px-4 py-3 text-left text-sm font-medium transition-colors ${
+                active ? "border-ink text-ink ring-1 ring-ink" : "border-[#D3D7DE] text-ink/80 hover:border-[#B9BEC7]"
               }`}
             >
-              <span className={`h-3 w-3 shrink-0 rounded-full ${active ? "bg-current opacity-80" : NETWORK_DOT[key]}`} />
+              <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${NETWORK_DOT[key]}`} />
               <span className="leading-tight">{NETWORK_LABELS[key]}</span>
-              {active && <Check size={16} className="ml-auto shrink-0" />}
+              {active && <Check size={16} strokeWidth={2.25} className="ml-auto shrink-0" />}
             </button>
           );
         })}
       </div>
 
       {/* Step 2: bundle */}
-      <div className="mt-10 flex flex-wrap items-end justify-between gap-3">
-        <h2 className="text-base font-semibold text-ink">2. Choose a bundle</h2>
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="flex items-center gap-2.5 text-[15px] font-semibold text-ink">
+          <StepNumber n={2} done={!!selected} /> Bundle
+        </h2>
         <select
           value={sort}
           onChange={(e) => setSort(e.target.value as SortKey)}
           aria-label="Sort bundles"
-          className="field !w-auto !py-2 !text-sm"
+          className="field !w-auto !py-1.5 !pr-8 !text-sm"
         >
           <option value="size-asc">Smallest first</option>
           <option value="size-desc">Largest first</option>
           <option value="price-asc">Cheapest first</option>
-          <option value="price-desc">Priciest first</option>
+          <option value="price-desc">Most expensive first</option>
         </select>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-        {loading && <BundleGridSkeleton count={6} />}
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
+        {loading && <BundleGridSkeleton count={8} />}
         {!loading && filtered.length === 0 && (
-          <p className="col-span-full rounded-xl border border-ink/10 p-6 text-center text-sm text-slate">
+          <p className="col-span-full rounded-xl border border-border p-6 text-center text-sm text-slate">
             No bundles available for this network right now. Check back soon.
           </p>
         )}
@@ -227,27 +192,24 @@ export default function DataPage() {
           <button
             key={b.id}
             onClick={() => { setSelected(b); setStatus(null); }}
-            className={`card card-hover group relative overflow-hidden !p-4 text-left sm:!p-5 ${
-              selected?.id === b.id ? "ring-2 ring-primary" : ""
+            className={`group flex flex-col rounded-xl border bg-white p-4 text-left transition-colors sm:p-5 ${
+              selected?.id === b.id ? "border-primary ring-1 ring-primary" : "border-border hover:border-[#B9BEC7]"
             }`}
           >
-            {/* network-colored accent bar */}
-            <span className={`absolute inset-x-0 top-0 h-1 ${NETWORK_DOT[b.network] || "bg-primary"}`} aria-hidden="true" />
-
-            <div className="relative flex items-start justify-between gap-2">
-              <p className="text-3xl font-semibold leading-none tracking-tight text-ink">
-                {b.dataSizeGb}<span className="ml-0.5 text-lg font-semibold text-slate">GB</span>
+            <div className="flex w-full items-start justify-between gap-2">
+              <p className="text-[28px] font-semibold leading-none tracking-[-0.02em] text-ink">
+                {b.dataSizeGb}<span className="ml-0.5 text-base font-medium text-slate">GB</span>
               </p>
-              {b.id === bestValueId && <span className="badge-value">Best Value</span>}
+              {b.id === bestValueId && <span className="badge-value">Best value</span>}
               {b.id === popularId && b.id !== bestValueId && <span className="badge-popular">Popular</span>}
             </div>
-
-            <p className="relative mt-3 text-lg font-semibold text-ink">GH₵ {b.sellingPrice.toFixed(2)}</p>
-            <p className="relative mt-0.5 text-xs text-slate">{b.validityDays} days validity</p>
-
-            <span className={`btn-primary relative mt-4 flex w-full text-center !py-3 !text-sm ${NETWORK_BUY_BUTTON[b.network] || ""}`}>
-              Buy
-            </span>
+            <p className="mt-1.5 text-[13px] text-slate">{b.validityDays} days validity</p>
+            <div className="mt-5 flex w-full items-center justify-between border-t border-border pt-3">
+              <span className="price text-[15px] font-semibold text-ink">GH₵{b.sellingPrice.toFixed(2)}</span>
+              <span className="inline-flex items-center gap-0.5 text-sm font-semibold text-primary">
+                Buy <ChevronRight size={15} strokeWidth={2.25} className="transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </div>
           </button>
         ))}
       </div>
@@ -261,7 +223,7 @@ export default function DataPage() {
           <form
             onSubmit={handleBuy}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-t-2xl bg-white p-6 pb-8 shadow-xl sm:rounded-xl sm:pb-6"
+            className="w-full max-w-md rounded-t-2xl bg-white p-6 pb-8 shadow-[0_-8px_32px_rgba(0,0,0,0.12)] sm:rounded-xl sm:pb-6 sm:shadow-[0_16px_48px_rgba(0,0,0,0.18)]"
           >
             <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-ink/15 sm:hidden" aria-hidden="true" />
             <div className="flex items-start justify-between gap-3">
@@ -275,7 +237,7 @@ export default function DataPage() {
                 type="button"
                 onClick={() => setSelected(null)}
                 aria-label="Close"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink/[0.05] text-ink/70 hover:bg-ink/[0.09]"
+                className="-mr-2 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ink/60 hover:bg-ink/[0.05]"
               >
                 <X size={18} />
               </button>
@@ -284,7 +246,7 @@ export default function DataPage() {
             <label className="label mt-5" htmlFor="beneficiary">Number to receive the data</label>
             <input
               id="beneficiary"
-              className="field !py-4 !text-lg tracking-wide"
+              className="field !py-3.5 !text-lg tracking-wide"
               placeholder="024 XXX XXXX"
               inputMode="numeric"
               autoComplete="tel"
@@ -294,19 +256,19 @@ export default function DataPage() {
               required
               autoFocus
             />
-            <p className="mt-1.5 text-xs text-slate">Double-check the number. Data can&rsquo;t be moved once sent.</p>
+            <p className="help">Double-check the number. Data can&rsquo;t be moved once sent.</p>
 
-            <div className="mt-5 flex items-center justify-between border-t border-ink/10 pt-4 text-sm">
+            <div className="mt-5 flex items-center justify-between border-t border-border pt-4 text-sm">
               <span className="text-slate">Total</span>
-              <span className="text-lg font-semibold">GH₵ {selected.sellingPrice.toFixed(2)}</span>
+              <span className="price text-lg font-semibold">GH₵{selected.sellingPrice.toFixed(2)}</span>
             </div>
 
-            {status && <p className="mt-3 text-sm text-ghRed">{status}</p>}
+            {status && <p className="mt-3 text-sm text-[#C2261B]" role="alert">{status}</p>}
             <button className="btn-primary mt-5 inline-flex w-full items-center justify-center gap-2 !py-3 !text-base" disabled={buying}>
-              {buying ? <><Loader2 size={18} className="animate-spin" /> Starting checkout…</> : <>Pay GH₵ {selected.sellingPrice.toFixed(2)}</>}
+              {buying ? <><Loader2 size={18} className="animate-spin" /> Starting checkout…</> : <>Pay GH₵{selected.sellingPrice.toFixed(2)}</>}
             </button>
             <p className="mt-3 inline-flex w-full items-center justify-center gap-1.5 text-xs text-slate">
-              <ShieldCheck size={13} className="text-primary" /> Secure payment by Paystack · MoMo or card
+              <ShieldCheck size={13} /> Paid securely through Paystack, with MoMo or card
             </p>
           </form>
         </div>
@@ -316,5 +278,13 @@ export default function DataPage() {
         <UnsupportedSimNotice />
       </div>
     </div>
+  );
+}
+
+function StepNumber({ n, done }: { n: number; done: boolean }) {
+  return (
+    <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${done ? "bg-ink text-white" : "border border-[#D3D7DE] text-slate"}`}>
+      {n}
+    </span>
   );
 }

@@ -64,7 +64,7 @@ export default function AdminAnnouncementsPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Updates</h1>
+      <h1 className="text-2xl font-semibold">Updates</h1>
       <p className="mt-1 text-sm text-slate">
         Post updates for customers to see — maintenance notices, new features, service issues.
         Active updates show on the public Updates page.
@@ -79,7 +79,7 @@ export default function AdminAnnouncementsPage() {
           <label className="label">Message</label>
           <textarea value={body} onChange={(e) => setBody(e.target.value)} className="field h-28" required />
         </div>
-        {error && <p className="text-sm text-ghRed">{error}</p>}
+        {error && <p className="text-sm text-danger">{error}</p>}
         <button className="btn-primary w-full" disabled={posting}>
           {posting ? "Posting…" : "Post Update"}
         </button>
@@ -103,7 +103,7 @@ export default function AdminAnnouncementsPage() {
                   {a.active ? "Hide" : "Show"}
                 </button>
                 <button
-                  className="rounded-md border border-ghRed/30 px-3 py-1 text-xs font-medium text-ghRed hover:bg-ghRed/5"
+                  className="rounded-md border border-danger/30 px-3 py-1 text-xs font-medium text-danger hover:bg-danger/5"
                   onClick={() => remove(a.id)}
                 >
                   Delete

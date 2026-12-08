@@ -20,7 +20,7 @@ export default function AnnouncementBanner() {
   if (!latest) return null;
 
   return (
-    <div className="border-b border-primary/20 bg-[#EAF1FE]">
+    <div className="border-b border-border bg-mist">
       <style>{`
         @keyframes rdh-ann-marquee {
           from { transform: translateX(0); }

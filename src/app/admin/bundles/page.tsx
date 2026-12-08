@@ -67,7 +67,7 @@ export default function AdminBundlesPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Data Bundles</h1>
+      <h1 className="text-2xl font-semibold">Data Bundles</h1>
       {/*<p className="mt-1 text-sm text-slate">
         Cledanet doesn't provide a live catalog, so bundles are added manually here based on
         their current sizes and rates.
@@ -117,7 +117,7 @@ export default function AdminBundlesPage() {
             className="field"
           />
         </div>
-        {error && <p className="mt-2 text-sm text-ghRed">{error}</p>}
+        {error && <p className="mt-2 text-sm text-danger">{error}</p>}
         <button className="btn-primary mt-3" disabled={adding}>
           {adding ? "Adding…" : "Add Bundle"}
         </button>
@@ -126,7 +126,7 @@ export default function AdminBundlesPage() {
       <div className="mt-8 overflow-x-auto">
       <table className="w-full min-w-[760px] text-sm">
         <thead>
-          <tr className="border-b border-ink/10 text-left text-xs uppercase text-slate">
+          <tr className="border-b border-border text-left text-[13px] text-slate">
             <th className="py-2">Network</th>
             <th>Size</th>
             <th>Cost</th>
@@ -178,7 +178,7 @@ export default function AdminBundlesPage() {
               </td>
               <td>
                 <button
-                  className="rounded-md border border-ghRed/30 px-2 py-1 text-xs text-ghRed hover:bg-ghRed/5"
+                  className="rounded-md border border-danger/30 px-2 py-1 text-xs text-danger hover:bg-danger/5"
                   onClick={() => removeBundle(b.id)}
                 >
                   Delete

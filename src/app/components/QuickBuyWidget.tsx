@@ -58,25 +58,26 @@ export default function QuickBuyWidget() {
   }
 
   return (
-    <div className="rounded-xl bg-white p-5 shadow-[0_8px_24px_rgba(0,0,0,0.18)] sm:p-6">
-                <h2 className="text-lg font-semibold text-ink">Quick buy</h2>
-        <p className="mt-0.5 text-sm text-slate">Get data in under a minute.</p>
+    <div className="rounded-xl bg-white p-5 shadow-[0_16px_40px_rgba(0,0,0,0.22)] sm:p-6">
+        <h2 className="text-lg font-semibold text-ink">Quick buy</h2>
+        <p className="mt-0.5 text-sm text-slate">Pick a network and bundle, then pay with MoMo or card.</p>
 
         {/* Network selector */}
         <div className="mt-5">
-          <p className="mb-2 text-sm font-medium text-ink/80">Choose network</p>
+          <p className="label">Network</p>
           <div className="grid grid-cols-2 gap-2">
             {NETWORKS.map((n) => (
               <button
                 key={n.key}
                 onClick={() => selectNetwork(n.key)}
-                className={`flex min-h-[44px] items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
+                aria-pressed={network === n.key}
+                className={`flex min-h-[44px] items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-sm font-medium transition-colors ${
                   network === n.key
-                    ? "border-primary bg-primary/[0.06] text-primary"
-                    : "border-ink/15 text-ink/75 hover:bg-ink/[0.03]"
+                    ? "border-ink bg-white text-ink ring-1 ring-ink"
+                    : "border-[#D3D7DE] text-ink/75 hover:border-[#B9BEC7]"
                 }`}
               >
-                <span className={`h-2 w-2 rounded-full ${n.dot}`} />
+                <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${n.dot}`} />
                 {n.label}
               </button>
             ))}
@@ -85,23 +86,25 @@ export default function QuickBuyWidget() {
 
         {/* Bundle selector */}
         <div className="mt-5">
-          <p className="mb-2 text-sm font-medium text-ink/80">Choose bundle</p>
-          <div className="flex flex-wrap gap-2">
-            {loadingBundles && [0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-10 w-16" />)}
+          <p className="label">Bundle</p>
+          <div className="grid grid-cols-3 gap-2">
+            {loadingBundles && [0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-[52px]" />)}
             {!loadingBundles && bundlesForNetwork.length === 0 && (
-              <p className="text-xs text-slate">No bundles available for this network right now.</p>
+              <p className="col-span-3 text-[13px] text-slate">No bundles available for this network right now.</p>
             )}
             {bundlesForNetwork.map((b) => (
               <button
                 key={b.id}
                 onClick={() => setBundleId(b.id)}
-                className={`min-h-[40px] rounded-lg border px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                aria-pressed={bundleId === b.id}
+                className={`rounded-lg border px-2 py-1.5 text-center transition-colors ${
                   bundleId === b.id
-                    ? "border-primary bg-primary text-white"
-                    : "border-ink/15 text-ink/75 hover:bg-ink/[0.03]"
+                    ? "border-primary bg-primary/[0.06] ring-1 ring-primary"
+                    : "border-[#D3D7DE] hover:border-[#B9BEC7]"
                 }`}
               >
-                {b.dataSizeGb}GB
+                <span className="block text-sm font-semibold text-ink">{b.dataSizeGb}GB</span>
+                <span className="price block text-xs text-slate">GH₵{b.sellingPrice.toFixed(2)}</span>
               </button>
             ))}
           </div>
@@ -109,34 +112,28 @@ export default function QuickBuyWidget() {
 
         {/* Phone input */}
         <div className="mt-5">
-          <p className="mb-2 text-sm font-medium text-ink/80">Recipient number</p>
+          <label htmlFor="qb-phone" className="label">Recipient number</label>
           <input
+            id="qb-phone"
+            type="tel"
+            autoComplete="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value.replace(/[^\d]/g, ""))}
             placeholder="024 XXX XXXX"
             maxLength={10}
             inputMode="numeric"
-            className="field !py-3 !text-base"
+            className="field !text-base"
           />
           {touched && !phoneValid && (
-            <p className="mt-1 text-xs text-ghRed">Enter a valid 10-digit Ghana number, e.g. 0241234567.</p>
+            <p className="mt-1.5 text-[13px] text-[#C2261B]">Enter a valid 10-digit Ghana number, e.g. 0241234567.</p>
           )}
         </div>
 
-        {/* Order summary preview */}
-        {selected && (
-          <div className="mt-5 rounded-lg border border-ink/10 p-4 text-sm text-ink/70">
-            <div className="flex justify-between"><span>Bundle</span><span className="font-semibold text-ink">{selected.dataSizeGb}GB</span></div>
-            <div className="mt-1 flex justify-between"><span>Price</span><span className="font-semibold text-ink">GH₵ {selected.sellingPrice.toFixed(2)}</span></div>
-            <div className="mt-1 flex justify-between"><span>Delivery</span><span className="text-ink">Fast delivery</span></div>
-          </div>
-        )}
-
         <button
           onClick={handleContinue}
-          className="btn-primary mt-5 w-full !py-3"
+          className="btn-primary mt-5 w-full !py-3 !text-[15px]"
         >
-          Continue to Payment
+          {selected ? <>Continue <span className="price font-normal opacity-80">· GH₵{selected.sellingPrice.toFixed(2)}</span></> : "Continue to payment"}
         </button>
       </div>
   );

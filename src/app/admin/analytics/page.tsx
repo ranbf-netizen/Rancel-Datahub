@@ -34,11 +34,11 @@ export default function AdminAnalytics() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Analytics</h1>
+      <h1 className="text-2xl font-semibold">Analytics</h1>
       <p className="mt-1 text-sm text-slate">Visits, product interest, checkouts, sales, and where customers come from.</p>
 
       {/* Date range bar */}
-      <div className="mt-4 inline-flex rounded-lg border border-ink/10 p-1">
+      <div className="mt-4 inline-flex rounded-lg border border-border p-1">
         {RANGES.map((r) => (
           <button key={r.days} onClick={() => setDays(r.days)} className={`rounded-md px-4 py-1.5 text-sm font-medium ${days === r.days ? "bg-primary text-white" : "text-ink/70 hover:bg-mist"}`}>{r.label}</button>
         ))}
@@ -57,7 +57,7 @@ export default function AdminAnalytics() {
           </div>
 
           <div className="mt-6 card">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-ink/60">Where customers come from</h2>
+            <h2 className="text-sm font-medium text-ink">Where customers come from</h2>
             {stats.sources.length === 0 ? (
               <p className="mt-3 text-sm text-slate">No visit data yet for this period.</p>
             ) : (
@@ -90,8 +90,8 @@ function Metric({ icon, label, value, accent }: { icon: React.ReactNode; label: 
   return (
     <div className="card">
       <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">{icon}</span>
-      <p className="mt-2 text-xs uppercase tracking-wide text-slate">{label}</p>
-      <p className={`mt-0.5 text-xl font-bold ${accent ? "text-primary" : ""}`}>{value}</p>
+      <p className="mt-2 text-[13px] text-slate">{label}</p>
+      <p className={`mt-0.5 text-xl font-semibold ${accent ? "text-primary" : ""}`}>{value}</p>
     </div>
   );
 }

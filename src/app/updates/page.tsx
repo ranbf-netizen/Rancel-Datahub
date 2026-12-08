@@ -21,16 +21,16 @@ export default function UpdatesPage() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-2xl px-5 py-16">
+    <div className="mx-auto max-w-2xl px-5 py-10 sm:py-14">
       <p className="text-sm font-medium text-slate">Updates</p>
-      <h1 className="mt-2 text-3xl font-bold sm:text-4xl">What's new</h1>
+      <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">What's new</h1>
       <p className="mt-2 text-slate">Service updates, maintenance notices, and new features.</p>
 
       <div className="mt-8 space-y-4">
         {loading && <p className="text-sm text-slate">Loading…</p>}
         {!loading && announcements.length === 0 && (
           <p className="rounded-xl border border-dashed border-ink/15 p-6 text-sm text-slate">
-            No updates right now — check back later.
+            No updates right now. Check back later.
           </p>
         )}
         {announcements.map((a) => (

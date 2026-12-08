@@ -72,7 +72,7 @@ export default function AdminPinsPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Results Checker PINs</h1>
+      <h1 className="text-2xl font-semibold">Results Checker PINs</h1>
       <p className="mt-2 text-sm text-ink/60">
         Upload the batch of PINs you bought in bulk — either an Excel/CSV file (column A: serial
         number, column B: PIN) or paste the pairs manually below.
@@ -111,7 +111,7 @@ export default function AdminPinsPage() {
             className="block w-full text-sm text-ink/70 file:mr-3 file:rounded-md file:border-0 file:bg-moss file:px-4 file:py-2 file:text-sm file:font-semibold file:text-paper hover:file:bg-[#173d2e]"
           />
           {fileName && <p className="mt-1 text-xs text-ink/50">Loaded: {fileName}</p>}
-          {parseError && <p className="mt-1 text-xs text-red-600">{parseError}</p>}
+          {parseError && <p className="mt-1 text-xs text-danger">{parseError}</p>}
         </div>
 
         <div>

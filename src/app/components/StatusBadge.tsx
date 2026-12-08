@@ -14,25 +14,26 @@ export function statusTone(status: string): "good" | "warn" | "bad" | "muted" {
 }
 
 const TONE: Record<string, string> = {
-  good: "bg-emerald-500/10 text-emerald-700",
-  warn: "bg-amber-500/15 text-amber-700",
-  bad: "bg-ghRed/10 text-ghRed",
-  muted: "bg-ink/[0.06] text-ink/60",
+  good: "bg-success/10 text-success",
+  warn: "bg-[#FDF3E1] text-warning",
+  bad: "bg-danger/10 text-danger",
+  muted: "bg-ink/[0.06] text-ink/65",
 };
 const DOT: Record<string, string> = {
-  good: "bg-emerald-500",
-  warn: "bg-amber-500",
-  bad: "bg-ghRed",
+  good: "bg-success",
+  warn: "bg-[#D97706]",
+  bad: "bg-danger",
   muted: "bg-ink/30",
 };
 
 export default function StatusBadge({ status, label, tone }: { status?: string; label?: string; tone?: "good" | "warn" | "bad" | "muted" }) {
   const t = tone || statusTone(status || "");
-  const text = label ?? (status ? status.replace(/_/g, " ") : "—");
+  const raw = (label ?? (status ? status.replace(/_/g, " ") : "-")).toLowerCase();
+  const text = raw.charAt(0).toUpperCase() + raw.slice(1);
   return (
-    <span className={`status-badge inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize ${TONE[t]}`}>
+    <span className={`status-badge inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-0.5 text-[12px] font-medium ${TONE[t]}`}>
       <span className={`h-1.5 w-1.5 rounded-full ${DOT[t]}`} aria-hidden="true" />
-      {text.toLowerCase()}
+      {text}
     </span>
   );
 }

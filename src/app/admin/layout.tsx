@@ -9,7 +9,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   return (
-    <div className="dash mx-auto flex max-w-6xl flex-col gap-6 px-5 py-8 md:flex-row md:gap-8 md:py-10">
+    <div className="dash container-page flex flex-col gap-6 py-6 md:flex-row md:gap-10 md:py-10">
       <AdminNav />
       <div className="min-w-0 flex-1">{children}</div>
     </div>

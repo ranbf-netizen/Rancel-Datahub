@@ -43,7 +43,7 @@ export default function AdminShopOrders() {
     <div>
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Shop Orders</h1>
+          <h1 className="text-2xl font-semibold">Shop Orders</h1>
           {/*<p className="mt-1 text-sm text-slate">Digital product orders. Manual/activation orders show the customer&rsquo;s WhatsApp so you can fulfil them.</p>*/}
         </div>
         <button onClick={load} className="btn-secondary inline-flex items-center gap-2 !py-2 !text-sm">
@@ -57,11 +57,11 @@ export default function AdminShopOrders() {
       </label>
 
       <div className="card mt-4 p-0">
-        <div className="border-b border-ink/10 px-5 py-3"><h2 className="font-semibold">Orders</h2></div>
+        <div className="border-b border-border px-5 py-3"><h2 className="font-semibold">Orders</h2></div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-sm">
             <thead>
-              <tr className="border-b border-ink/10 text-left text-xs uppercase text-slate">
+              <tr className="border-b border-border text-left text-[13px] text-slate">
                 <th className="px-5 py-3">Date</th><th>Product</th><th>Option</th><th>Delivery</th><th>Email</th><th>WhatsApp</th><th>Amount</th><th>Payment</th>
               </tr>
             </thead>
@@ -97,7 +97,7 @@ export default function AdminShopOrders() {
 
 function Pager({ page, totalPages, onChange, count }: { page: number; totalPages: number; onChange: (p: number) => void; count: number }) {
   return (
-    <div className="flex items-center justify-between border-t border-ink/10 px-5 py-3 text-sm">
+    <div className="flex items-center justify-between border-t border-border px-5 py-3 text-sm">
       <span className="text-slate">{count} order{count === 1 ? "" : "s"}</span>
       <div className="flex items-center gap-3">
         <span className="text-slate">Page {page} of {totalPages}</span>

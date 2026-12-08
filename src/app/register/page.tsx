@@ -3,10 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Loader2, Eye, EyeOff, UserPlus } from "lucide-react";
+import { Loader2, Eye, EyeOff } from "lucide-react";
 import { checkEmail } from "@/lib/validateEmail";
-
-const CREAM = "#FAF3E0";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -58,24 +56,23 @@ export default function RegisterPage() {
     router.refresh();
   }
 
-  const inputClass =
-    "w-full rounded-lg border border-ink/15 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/40 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30";
-  const labelClass = "mb-1.5 block text-sm font-medium text-ink/80";
+  const inputClass = "field";
+  const labelClass = "label";
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-[#F0F2F5] px-5 py-16">
-      <div className="relative z-10 w-full max-w-sm rounded-xl border border-ink/10 bg-white p-8 shadow-[0_2px_12px_rgba(0,0,0,0.08)]">
-        <h1 className="text-2xl font-semibold text-ink">Create account</h1>
-        <p className="mt-1 text-sm text-ink/60">Join RanCel DataHub</p>
+    <div className="flex min-h-[calc(100vh-3.5rem)] items-start justify-center bg-mist px-5 py-12 sm:items-center sm:py-16 lg:min-h-[calc(100vh-4rem)]">
+      <div className="w-full max-w-[400px] rounded-xl border border-border bg-white p-6 sm:p-8">
+        <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-ink">Create account</h1>
+        <p className="mt-1 text-[15px] text-slate">Join RanCel DataHub</p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label className={labelClass}>Full name</label>
-            <input className={inputClass} style={{ backgroundColor: CREAM }} value={form.name} onChange={(e) => update("name", e.target.value)} required />
+            <label htmlFor="reg-name" className={labelClass}>Full name</label>
+            <input id="reg-name" autoComplete="name" className={inputClass} value={form.name} onChange={(e) => update("name", e.target.value)} required />
           </div>
           <div>
-            <label className={labelClass}>Email</label>
-            <input className={inputClass} style={{ backgroundColor: CREAM }} type="email" value={form.email} onChange={(e) => update("email", e.target.value)} required />
+            <label htmlFor="reg-email" className={labelClass}>Email</label>
+            <input id="reg-email" autoComplete="email" className={inputClass} type="email" value={form.email} onChange={(e) => update("email", e.target.value)} required />
             {emailSuggestion && (
               <p className="mt-1.5 text-xs text-amber-700">
                 Did you mean{" "}
@@ -87,15 +84,17 @@ export default function RegisterPage() {
             )}
           </div>
           <div>
-            <label className={labelClass}>Phone number</label>
-            <input className={inputClass} style={{ backgroundColor: CREAM }} value={form.phone} onChange={(e) => update("phone", e.target.value)} placeholder="0241234567" required />
+            <label htmlFor="reg-phone" className={labelClass}>Phone number</label>
+            <input id="reg-phone" type="tel" inputMode="numeric" autoComplete="tel" className={inputClass} value={form.phone} onChange={(e) => update("phone", e.target.value)} placeholder="0241234567" required />
           </div>
           <div>
-            <label className={labelClass}>Password</label>
+            <label htmlFor="reg-pw" className={labelClass}>Password</label>
             <div className="relative">
               <input
+                id="reg-pw"
+                autoComplete="new-password"
                 className={inputClass + " pr-11"}
-                style={{ backgroundColor: CREAM }}
+               
                 type={showPw ? "text" : "password"}
                 value={form.password}
                 onChange={(e) => update("password", e.target.value)}
@@ -113,13 +112,13 @@ export default function RegisterPage() {
               </button>
             </div>
           </div>
-          {error && <p className="text-sm text-red-600">{error}</p>}
-          <button className="btn-primary inline-flex w-full items-center justify-center gap-2" disabled={loading}>
-  {loading ? <Loader2 size={18} className="animate-spin" /> : <><UserPlus size={16} /> Sign up</>}
+          {error && <p className="rounded-lg border border-[#F3C6C2] bg-[#FDF3F2] px-3 py-2 text-sm text-[#B42318]" role="alert">{error}</p>}
+          <button className="btn-primary w-full !py-3" disabled={loading}>
+  {loading ? <Loader2 size={18} className="animate-spin" /> : <>Create account</>}
 </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-ink/60">
+        <p className="mt-6 border-t border-border pt-5 text-center text-sm text-slate">
           Already have an account?{" "}
           <Link href="/login" className="font-medium text-primary hover:underline">Log in</Link>
         </p>

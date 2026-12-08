@@ -13,7 +13,7 @@ import Footer from "./components/Footer";
 import AnnouncementBanner from "./components/AnnouncementBanner";
 import ChromeGate, { StorefrontBar } from "./components/ChromeGate";
 import VisitTracker from "./components/VisitTracker";
-import { LogIn, UserRoundPlus } from "lucide-react";
+import NavLink from "./components/NavLink";
 import FloatingJoinButton from "./components/FloatingJoinButton";
 import ThemeToggle from "./components/ThemeToggle";
 
@@ -27,12 +27,6 @@ const inter = localFont({
   weight: "100 900",
   display: "swap",
   variable: "--font-inter",
-});
-const spaceGrotesk = localFont({
-  src: "./fonts/SpaceGrotesk-latin-var.woff2",
-  weight: "300 700",
-  display: "swap",
-  variable: "--font-space-grotesk",
 });
 
 export const dynamic = "force-dynamic";
@@ -66,7 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const session = getSession();
 
   return (
-    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`} suppressHydrationWarning>
+    <html lang="en" className={inter.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
@@ -74,49 +68,45 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Suspense fallback={null}><VisitTracker /></Suspense>
         <Suspense fallback={null}>
         <ChromeGate>
-        <header className="sticky top-0 z-40 border-b border-ink/[0.06] bg-white">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
-            <Link href="/" className="flex items-center gap-2 text-xl font-bold text-ink">
-              <Image src="/logo.svg" alt="RanCel DataHub" width={36} height={36} className="h-9 w-9" priority />
+        <header className="sticky top-0 z-40 border-b border-border bg-white">
+          <div className="container-page flex h-14 items-center justify-between gap-6 lg:h-16">
+            <Link href="/" className="flex shrink-0 items-center gap-2.5 text-[17px] font-semibold tracking-[-0.01em] text-ink">
+              <Image src="/logo.svg" alt="" width={30} height={30} className="h-[30px] w-[30px]" priority />
               <span>RanCel <span className="text-primary">DataHub</span></span>
             </Link>
 
-                        {/* Desktop nav */}
-            <nav className="hidden items-center gap-5 text-sm font-medium text-ink/80 lg:flex">
-              <Link href="/data" className="hover:text-primary">Buy Data</Link>
-              <Link href="/shop" className="hover:text-primary">Shop</Link>
-              <Link href="/tools" className="hover:text-primary">AI Tools</Link>
-              <Link href="/track" className="hover:text-primary">Track</Link>
-
-              {/* More dropdown for the rest */}
+            {/* Desktop nav */}
+            <nav aria-label="Main" className="hidden flex-1 items-center gap-7 pl-4 lg:flex">
+              <NavLink href="/data">Buy data</NavLink>
+              <NavLink href="/shop">Shop</NavLink>
+              <NavLink href="/tools">AI tools</NavLink>
+              <NavLink href="/track">Track order</NavLink>
               <MoreMenu />
+            </nav>
 
-              {/* divider between browse links and account actions */}
-              <span className="h-5 w-px bg-ink/15" />
+            <div className="hidden items-center gap-5 lg:flex">
               <ThemeToggle className="!h-9 !w-9" />
-
               {session ? (
                 <>
-                  <Link href="/orders" className="hover:text-primary">My Orders</Link>
-                  <Link href="/agent" className="hover:text-primary">Dashboard</Link>
-                  {session.role === "ADMIN" && (
-                    <Link href="/admin" className="hover:text-primary">Admin</Link>
-                  )}
+                  <NavLink href="/orders">My orders</NavLink>
+                  <NavLink href="/agent">Dashboard</NavLink>
+                  {session.role === "ADMIN" && <NavLink href="/admin">Admin</NavLink>}
                   <LogoutButton />
                 </>
               ) : (
                 <>
-                  <Link href="/login" className="inline-flex items-center gap-1.5 hover:text-primary">
-                    <LogIn size={15} /> Log in
+                  <Link href="/login" className="text-sm font-medium text-ink/80 transition-colors hover:text-ink">
+                    Log in
                   </Link>
-                  <Link href="/register" className="btn-primary inline-flex items-center gap-1.5 !px-4 !py-2">
-                    <UserRoundPlus size={15} /> Sign up
+                  <Link href="/register" className="btn-primary !px-4 !py-2">
+                    Sign up
                   </Link>
                 </>
               )}
-            </nav>
+            </div>
+
             {/* Mobile: theme switch + menu */}
-            <div className="flex items-center gap-2 lg:hidden">
+            <div className="-mr-2 flex items-center lg:hidden">
               <ThemeToggle />
               <MobileNav session={session} />
             </div>
@@ -129,7 +119,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Suspense fallback={null}>
         <StorefrontBar />
         </Suspense>
-        <main>{children}</main>
+        <main className="min-h-[60vh]">{children}</main>
         <Suspense fallback={null}>
         <ChromeGate>
                 <Footer />

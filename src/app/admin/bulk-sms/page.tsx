@@ -32,7 +32,7 @@ export default function AdminBulkSms() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Bulk SMS</h1>
+      <h1 className="text-2xl font-semibold">Bulk SMS</h1>
       <p className="mt-1 text-sm text-slate">Send a message to all your customers (registered users + guest order numbers, deduplicated).</p>
 
       <div className="card mt-6 max-w-xl">

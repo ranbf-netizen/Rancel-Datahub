@@ -134,7 +134,7 @@ export default function CodeAccountsPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-ink">Code Accounts</h1>
+      <h1 className="text-2xl font-semibold text-ink">Code Accounts</h1>
       <p className="mt-1 text-sm text-slate">
         Each account is one real login you resell (e.g. &ldquo;Netflix #1&rdquo;). Sign-in codes
         arrive by email at its inbound address and are handed to buyers one at a time.
@@ -188,7 +188,7 @@ export default function CodeAccountsPage() {
           </div>
         )}
 
-        {error && <p className="mt-3 text-sm font-medium text-ghRed">{error}</p>}
+        {error && <p className="mt-3 text-sm font-medium text-danger">{error}</p>}
 
         {products.length > 0 && (
           <button onClick={create} disabled={saving} className="btn-primary mt-4 gap-2">
@@ -227,7 +227,7 @@ export default function CodeAccountsPage() {
                   <div className="mt-3 text-xs">
                     <p className="font-semibold text-ink/70">Recent emails received</p>
                     {!acc.emails || acc.emails.length === 0 ? (
-                      <p className="mt-1 text-ghRed">
+                      <p className="mt-1 text-danger">
                         None yet. If buyers are requesting codes, emails aren&rsquo;t reaching the site. Check the Cloudflare worker&rsquo;s logs.
                       </p>
                     ) : (
@@ -241,7 +241,7 @@ export default function CodeAccountsPage() {
                                 code found{e.claimedBySessionId ? " · given to a buyer" : " · not given out"}
                               </span>
                             ) : (
-                              <span className="font-semibold text-ghRed">no code found in email</span>
+                              <span className="font-semibold text-danger">no code found in email</span>
                             )}
                           </li>
                         ))}
@@ -253,7 +253,7 @@ export default function CodeAccountsPage() {
                   <button onClick={() => toggleActive(acc)} className="btn-secondary gap-2 px-4 py-2">
                     {acc.active ? <><Pause size={14} /> Pause</> : <><Play size={14} /> Resume</>}
                   </button>
-                  <button onClick={() => remove(acc)} className="rounded-xl border border-ghRed/20 bg-ghRed/5 p-2.5 text-ghRed hover:bg-ghRed/10" aria-label="Delete">
+                  <button onClick={() => remove(acc)} className="rounded-xl border border-danger/20 bg-danger/5 p-2.5 text-danger hover:bg-danger/10" aria-label="Delete">
                     <Trash2 size={16} />
                   </button>
                 </div>

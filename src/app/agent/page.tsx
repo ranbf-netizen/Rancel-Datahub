@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import FloatingJoinButton from "../components/FloatingJoinButton";
 import StatusBadge from "../components/StatusBadge";
-import { DashboardSkeleton } from "../components/Skeleton";
-import { Wallet, Coins, ShoppingCart, TrendingUp } from "lucide-react";
+import { DashboardSkeleton, Skeleton } from "../components/Skeleton";
 
 
 type Profile = {
@@ -82,7 +81,7 @@ export default function AgentDashboard() {
   if (notApplied) {
     return (
       <div className="mx-auto max-w-lg px-5 py-20 text-center">
-        <h1 className="text-2xl font-bold">You haven&rsquo;t applied yet</h1>
+        <h1 className="text-2xl font-semibold">You haven&rsquo;t applied yet</h1>
         <p className="mt-3 text-slate">Head to the Agents page to apply for a RanCel Agent account.</p>
         <a href="/agents" className="btn-primary mt-6 inline-flex">Become an Agent</a>
       </div>
@@ -97,7 +96,7 @@ export default function AgentDashboard() {
     };
     return (
       <div className="mx-auto max-w-lg px-5 py-20 text-center">
-        <h1 className="text-2xl font-bold">Agent status: {profile.status}</h1>
+        <h1 className="text-2xl font-semibold">Agent status: {profile.status}</h1>
         <p className="mt-3 text-slate">{messages[profile.status]}</p>
       </div>
     );
@@ -110,29 +109,40 @@ export default function AgentDashboard() {
   const txSlice = transactions.slice((txPage - 1) * PER_PAGE, txPage * PER_PAGE);
 
   return (
-    <div className="dash mx-auto max-w-5xl px-5 py-10">
+    <div className="dash container-page py-10 sm:py-12">
       <p className="eyebrow">Agent</p>
       <h1 className="page-title">Your dashboard</h1>
       <p className="page-lead">Your balances, sales and earnings at a glance.</p>
 
       {/* Wallet + stats */}
-      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard icon={Wallet} label="Top-up wallet (for orders)" value={`GH₵ ${profile!.walletBalance.toFixed(2)}`} highlight />
-        <StatCard icon={Coins} label="Earnings (withdrawable)" value={`GH₵ ${(profile!.earningsBalance ?? 0).toFixed(2)}`} highlight />
-        <StatCard icon={ShoppingCart} label="Today's sales" value={String(stats?.todaySalesCount ?? 0)} />
-        <StatCard icon={TrendingUp} label="Total profit" value={`GH₵ ${(stats?.totalProfit ?? 0).toFixed(2)}`} />
+      <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border lg:grid-cols-4">
+        <StatCard label="Wallet (for orders)" value={`GH₵ ${profile!.walletBalance.toFixed(2)}`} />
+        <StatCard label="Earnings (withdrawable)" value={`GH₵ ${(profile!.earningsBalance ?? 0).toFixed(2)}`} />
+        <StatCard label="Today's sales" value={String(stats?.todaySalesCount ?? 0)} />
+        <StatCard label="Total profit" value={`GH₵ ${(stats?.totalProfit ?? 0).toFixed(2)}`} />
       </div>
 
       {/* Quick actions */}
-      <div className="mt-4 flex flex-nowrap gap-3 overflow-x-auto pb-2">
-        <button onClick={() => setPanel(panel === "topup" ? null : "topup")} className="btn-primary shrink-0 whitespace-nowrap">Top Up Wallet</button>
-        <button onClick={() => setPanel(panel === "prices" ? null : "prices")} className="btn-primary shrink-0 whitespace-nowrap">Price List</button>
-        <button onClick={() => setPanel(panel === "digital" ? null : "digital")} className="btn-primary shrink-0 whitespace-nowrap">Sell Shop Products</button>
-        <button onClick={() => setPanel(panel === "afa" ? null : "afa")} className="btn-secondary shrink-0 whitespace-nowrap">Create AFA Offer</button>
-        <button onClick={() => setPanel(panel === "withdraw" ? null : "withdraw")} className="btn-secondary shrink-0 whitespace-nowrap">Withdraw</button>
-        <button onClick={() => setPanel(panel === "payout" ? null : "payout")} className="btn-secondary shrink-0 whitespace-nowrap">Payout Settings</button>
-        <button onClick={() => setPanel(panel === "store" ? null : "store")} className="btn-secondary shrink-0 whitespace-nowrap">My Store</button>
-        <button onClick={() => setPanel(panel === "api" ? null : "api")} className="btn-secondary shrink-0 whitespace-nowrap">API Access</button>
+      <div className="-mx-5 mt-4 flex flex-nowrap gap-2 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
+        {([
+          ["topup", "Top up wallet"],
+          ["prices", "Price list"],
+          ["digital", "Sell shop products"],
+          ["store", "My store"],
+          ["withdraw", "Withdraw"],
+          ["afa", "Create AFA offer"],
+          ["payout", "Payout settings"],
+          ["api", "API access"],
+        ] as const).map(([key, label], i) => (
+          <button
+            key={key}
+            onClick={() => setPanel(panel === key ? null : key)}
+            aria-pressed={panel === key}
+            className={`${i === 0 ? "btn-primary" : "btn-secondary"} shrink-0 whitespace-nowrap !px-4 !py-2 ${panel === key && i !== 0 ? "!border-ink !bg-ink/[0.04]" : ""}`}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
       {panel === "prices" && <PriceListPanel bundles={bundles} discountPercent={profile!.discountPercent} />}
@@ -145,15 +155,15 @@ export default function AgentDashboard() {
       {panel === "api" && <ApiKeyPanel />}
 
       {/* AFA Services */}
-      <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">AFA Services</h2>
-        <div className="inline-flex items-center gap-2 rounded-xl border border-primary/25 bg-primary/5 px-4 py-2">
-          <span className="text-xs font-medium uppercase tracking-wide text-slate">Current AFA Price</span>
-          <span className="text-lg font-bold text-primary">GH₵ {afaPrice.toFixed(2)}</span>
+      <div className="mt-12 flex flex-wrap items-baseline justify-between gap-3">
+        <h2 className="text-[17px] font-semibold">AFA services</h2>
+        <div className="inline-flex items-baseline gap-2 text-sm">
+          <span className="text-slate">Current AFA price</span>
+          <span className="price font-semibold text-ink">GH₵ {afaPrice.toFixed(2)}</span>
         </div>
       </div>
 
-      <div className="card mt-4 overflow-x-auto !p-2">
+      <div className="mt-3 overflow-x-auto rounded-xl border border-border bg-white">
         <table className="w-full min-w-[640px] text-sm">
           <thead>
             <tr>
@@ -173,14 +183,14 @@ export default function AgentDashboard() {
             ))}
           </tbody>
         </table>
-        {afaOffers.length === 0 && <p className="px-3 py-4 text-sm text-slate">No AFA offers yet.</p>}
+        {afaOffers.length === 0 && <p className="px-4 py-6 text-sm text-slate">No AFA offers yet.</p>}
       </div>
       <Pager page={afaPage} totalPages={Math.max(1, Math.ceil(afaOffers.length / PER_PAGE))} onChange={setAfaPage} count={afaOffers.length} />
 
       {/* Store sales */}
-      <h2 className="mt-10 text-lg font-semibold">Store Sales</h2>
-      <p className="text-xs text-slate">Orders customers placed through your store link. Commission is added to your earnings once an order is delivered.</p>
-      <div className="card mt-3 overflow-x-auto !p-2">
+      <h2 className="mt-12 text-[17px] font-semibold">Store sales</h2>
+      <p className="mt-1 text-[13px] text-slate">Orders customers placed through your store link. Commission is added to your earnings once an order is delivered.</p>
+      <div className="mt-3 overflow-x-auto rounded-xl border border-border bg-white">
         <table className="w-full min-w-[620px] text-sm">
           <thead>
             <tr>
@@ -199,21 +209,21 @@ export default function AgentDashboard() {
                   <td className="whitespace-nowrap">{o.dataSizeGb}GB {o.network}</td>
                   <td>{o.beneficiaryNumber}</td>
                   <td>GH₵ {o.amount.toFixed(2)}</td>
-                  <td className="text-primary">GH₵ {o.commission.toFixed(2)}</td>
+                  <td className="font-medium text-success">GH₵ {o.commission.toFixed(2)}</td>
                   <td><StatusBadge status={unpaid ? "PENDING" : o.fulfillmentStatus} label={statusLabel} /></td>
                 </tr>
               );
             })}
           </tbody>
         </table>
-        {storeOrders.length === 0 && <p className="px-3 py-4 text-sm text-slate">No store sales yet. Share your store link to start earning commission.</p>}
+        {storeOrders.length === 0 && <p className="px-4 py-6 text-sm text-slate">No store sales yet. Share your store link to start earning commission.</p>}
       </div>
       <Pager page={salesPage} totalPages={Math.max(1, Math.ceil(storeOrders.length / PER_PAGE))} onChange={setSalesPage} count={storeOrders.length} />
 
       {/* Shop product sales through the store link */}
-      <h2 className="mt-10 text-lg font-semibold">Shop Product Sales</h2>
-      <p className="text-xs text-slate">Shop products customers bought through your links. Your profit is added to your earnings as soon as they pay.</p>
-      <div className="card mt-3 overflow-x-auto !p-2">
+      <h2 className="mt-12 text-[17px] font-semibold">Shop product sales</h2>
+      <p className="mt-1 text-[13px] text-slate">Shop products customers bought through your links. Your profit is added to your earnings as soon as they pay.</p>
+      <div className="mt-3 overflow-x-auto rounded-xl border border-border bg-white">
         <table className="w-full min-w-[520px] text-sm">
           <thead>
             <tr>
@@ -228,20 +238,20 @@ export default function AgentDashboard() {
                   <td className="py-2 whitespace-nowrap">{new Date(o.createdAt).toLocaleString()}</td>
                   <td>{o.title}</td>
                   <td>GH₵ {o.amount.toFixed(2)}</td>
-                  <td className="text-primary">GH₵ {o.profit.toFixed(2)}</td>
+                  <td className="font-medium text-success">GH₵ {o.profit.toFixed(2)}</td>
                   <td><StatusBadge tone={paid ? "good" : "warn"} label={paid ? "Paid" : "Awaiting payment"} /></td>
                 </tr>
               );
             })}
           </tbody>
         </table>
-        {digitalOrders.length === 0 && <p className="px-3 py-4 text-sm text-slate">No shop product sales yet. Tap &ldquo;Sell Shop Products&rdquo; to set your prices and get your store link.</p>}
+        {digitalOrders.length === 0 && <p className="px-4 py-6 text-sm text-slate">No shop product sales yet. Tap &ldquo;Sell shop products&rdquo; to set your prices and get your store link.</p>}
       </div>
       <Pager page={digitalPage} totalPages={Math.max(1, Math.ceil(digitalOrders.length / PER_PAGE))} onChange={setDigitalPage} count={digitalOrders.length} />
 
       {/* Recent sales */}
-      <h2 className="mt-10 text-lg font-semibold">Recent Sales</h2>
-      <div className="card mt-3 overflow-x-auto !p-2">
+      <h2 className="mt-12 text-[17px] font-semibold">Recent sales</h2>
+      <div className="mt-3 overflow-x-auto rounded-xl border border-border bg-white">
         <table className="w-full min-w-[560px] text-sm">
           <thead>
             <tr>
@@ -254,31 +264,31 @@ export default function AgentDashboard() {
                 <td className="py-2">{s.beneficiaryNumber}</td>
                 <td>GH₵ {s.resellerCost.toFixed(2)}</td>
                 <td>GH₵ {s.customerPrice.toFixed(2)}</td>
-                <td className="text-primary">GH₵ {s.profit.toFixed(2)}</td>
+                <td className="font-medium text-success">GH₵ {s.profit.toFixed(2)}</td>
                 <td><StatusBadge status={s.status} /></td>
               </tr>
             ))}
           </tbody>
         </table>
-        {sales.length === 0 && <p className="px-3 py-4 text-sm text-slate">No sales yet.</p>}
+        {sales.length === 0 && <p className="px-4 py-6 text-sm text-slate">No sales yet.</p>}
       </div>
       <Pager page={recentSalesPage} totalPages={Math.max(1, Math.ceil(sales.length / PER_PAGE))} onChange={setRecentSalesPage} count={sales.length} />
 
       {/* Recent transactions */}
-      <h2 className="mt-10 text-lg font-semibold">Recent Transactions</h2>
-      <div className="mt-3 space-y-2">
+      <h2 className="mt-12 text-[17px] font-semibold">Recent transactions</h2>
+      <div className="list-panel mt-3">
         {txSlice.map((t) => (
-          <div key={t.id} className="card flex items-center justify-between text-sm">
+          <div key={t.id} className="flex items-center justify-between gap-4 px-5 py-3.5 text-sm">
             <div>
               <p className="font-medium">{t.description || t.type}</p>
               <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate">{new Date(t.createdAt).toLocaleString()} <StatusBadge status={t.status} /></p>
             </div>
-            <span className={t.amount >= 0 ? "text-primary font-semibold" : "text-ghRed font-semibold"}>
+            <span className={`price whitespace-nowrap font-semibold ${t.amount >= 0 ? "text-success" : "text-danger"}`}>
               {t.amount >= 0 ? "+" : ""}GH₵ {t.amount.toFixed(2)}
             </span>
           </div>
         ))}
-        {transactions.length === 0 && <p className="text-sm text-slate">No transactions yet.</p>}
+        {transactions.length === 0 && <p className="px-5 py-6 text-sm text-slate">No transactions yet.</p>}
       </div>
             <Pager page={txPage} totalPages={Math.max(1, Math.ceil(transactions.length / PER_PAGE))} onChange={setTxPage} count={transactions.length} />
 
@@ -307,18 +317,16 @@ function Pager({ page, totalPages, onChange, count }: { page: number; totalPages
   );
 }
 
-function StatCard({ label, value, highlight, icon: Icon }: { label: string; value: string; highlight?: boolean; icon?: React.ElementType }) {
+function StatCard({ label, value, sub, loading }: { label: string; value: string; sub?: string; loading?: boolean }) {
   return (
-    <div className="card !p-5">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium text-slate">{label}</p>
-        {Icon && (
-          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${highlight ? "bg-primary/10 text-primary" : "bg-ink/[0.05] text-ink/60"}`}>
-            <Icon size={16} />
-          </span>
-        )}
-      </div>
-      <p className={`mt-2 text-xl font-bold tracking-tight sm:text-2xl ${highlight ? "text-primary" : ""}`}>{value}</p>
+    <div className="bg-white p-4 sm:p-5">
+      <p className="text-[13px] text-slate">{label}</p>
+      {loading ? (
+        <Skeleton className="mt-2 h-7 w-28" />
+      ) : (
+        <p className="price mt-1 whitespace-nowrap text-[20px] font-semibold tracking-[-0.01em] text-ink sm:text-[24px]">{value}</p>
+      )}
+      {sub && !loading && <p className="mt-0.5 text-[12.5px] text-slate">{sub}</p>}
     </div>
   );
 }
@@ -341,7 +349,7 @@ function PriceListPanel({ bundles, discountPercent }: { bundles: Bundle[]; disco
         As an approved agent you get every data bundle at a special agent rate. The prices below
         are exactly what is taken from your wallet for each bundle.
       </p>
-      <div className="card mt-4 overflow-x-auto !p-2">
+      <div className="mt-3 overflow-x-auto rounded-xl border border-border bg-white">
         <table className="w-full min-w-[420px] text-sm">
           <thead>
             <tr>
@@ -361,7 +369,7 @@ function PriceListPanel({ bundles, discountPercent }: { bundles: Bundle[]; disco
             ))}
           </tbody>
         </table>
-        {sorted.length === 0 && <p className="px-3 py-4 text-sm text-slate">No bundles available yet.</p>}
+        {sorted.length === 0 && <p className="px-4 py-6 text-sm text-slate">No bundles available yet.</p>}
       </div>
     </div>
   );
@@ -439,8 +447,8 @@ function WithdrawPanel({ balance, onDone }: { balance: number; onDone: () => voi
       <p className="text-sm font-semibold">Withdraw earnings</p>
       <p className="text-xs text-slate">Available to withdraw: GH₵ {balance.toFixed(2)} · Minimum GH₵ 10</p>
       <input value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Amount (GH₵)" type="number" step="0.01" className="field" required />
-      <p className="text-xs text-slate">We'll settle this to you manually — usually within 24 hours.</p>
-      {error && <p className="text-sm text-ghRed">{error}</p>}
+      <p className="text-xs text-slate">We'll settle this to you manually, usually within 24 hours.</p>
+      {error && <p className="text-sm text-danger">{error}</p>}
       <button className="btn-primary w-full" disabled={loading}>{loading ? "Requesting…" : "Request Withdrawal"}</button>
     </form>
   );
@@ -544,7 +552,7 @@ function PayoutSettingsPanel() {
               className={`rounded-xl border p-2 text-center text-xs ${
                 network === item.value
                   ? "border-primary bg-primary/5"
-                  : "border-ink/10"
+                  : "border-border"
               }`}
             >
               <img
@@ -574,7 +582,7 @@ function PayoutSettingsPanel() {
         />
       </div>
 
-      {error && <p className="text-sm text-ghRed">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
       {message && <p className="text-sm text-primary">{message}</p>}
 
       <button
@@ -619,7 +627,7 @@ function AfaPanel({ price, onDone }: { price: number; onDone: () => void }) {
 
   return (
     <form onSubmit={submit} className="card mt-4 max-w-lg space-y-3">
-      <p className="text-sm font-semibold">Create AFA Offer — GH₵ {price.toFixed(2)}</p>
+      <p className="text-sm font-semibold">Create AFA offer · GH₵{price.toFixed(2)}</p>
       <div className="grid grid-cols-2 gap-3">
         <input value={form.fullName} onChange={(e) => update("fullName", e.target.value)} placeholder="Customer full name" className="field col-span-2" required />
         <input value={form.phoneNumber} onChange={(e) => update("phoneNumber", e.target.value.replace(/[^\d]/g, ""))} placeholder="Phone number" maxLength={10} className="field" required />
@@ -630,8 +638,8 @@ function AfaPanel({ price, onDone }: { price: number; onDone: () => void }) {
         <input value={form.region} onChange={(e) => update("region", e.target.value)} placeholder="Region" className="field" required />
         <input value={form.cropProduce} onChange={(e) => update("cropProduce", e.target.value)} placeholder="Crop/produce (optional)" className="field" />
       </div>
-      {error && <p className="text-sm text-ghRed">{error}</p>}
-      <button className="btn-primary w-full" disabled={loading}>{loading ? "Submitting…" : `Create Offer — GH₵ ${price.toFixed(2)}`}</button>
+      {error && <p className="text-sm text-danger">{error}</p>}
+      <button className="btn-primary w-full" disabled={loading}>{loading ? "Submitting…" : `Create offer · GH₵${price.toFixed(2)}`}</button>
     </form>
   );
 }
@@ -694,7 +702,7 @@ function StorePanel() {
         Your commission rate: <span className="font-semibold text-ink">4.7%</span> on every sale through your store.
       </div>
 
-      {err && <p className="mt-3 text-sm text-ghRed">{err}</p>}
+      {err && <p className="mt-3 text-sm text-danger">{err}</p>}
       {msg && <p className="mt-3 text-sm text-primary">{msg}</p>}
 
       <button className="btn-primary mt-4 w-full" disabled={loading}>
@@ -759,7 +767,7 @@ function ApiKeyPanel() {
       <h3 className="text-lg font-semibold">API Access</h3>
       <p className="mt-1 text-sm text-slate">
         Use your API key to sell data bundles from your own website or app. You&rsquo;re billed from
-        your top-up wallet at reseller cost — set your own selling price to your customers.
+        your top-up wallet at reseller cost. Set your own selling price to your customers.
       </p>
 
       {loading ? (
@@ -776,13 +784,13 @@ function ApiKeyPanel() {
               {copied ? "Copied" : "Copy"}
             </button>
           </div>
-          <p className="mt-2 text-xs text-ghRed">Keep this secret — anyone with it can place orders billed to your wallet.</p>
+          <p className="mt-2 text-xs text-danger">Keep this secret. Anyone with it can place orders billed to your wallet.</p>
 
           <div className="mt-4 flex gap-2">
             <button onClick={generate} disabled={working} className="btn-secondary !py-2 !text-sm disabled:opacity-50">
               {working ? "Working…" : "Regenerate"}
             </button>
-            <button onClick={revoke} disabled={working} className="rounded-xl border border-ghRed/30 px-4 py-2 text-sm font-semibold text-ghRed hover:bg-ghRed/5 disabled:opacity-50">
+            <button onClick={revoke} disabled={working} className="rounded-xl border border-danger/30 px-4 py-2 text-sm font-semibold text-danger hover:bg-danger/5 disabled:opacity-50">
               Revoke
             </button>
           </div>
@@ -829,9 +837,9 @@ function TopUpPanel() {
       <p className="text-sm font-semibold">Top up your wallet</p>
       <p className="text-xs text-slate">Fund your top-up wallet via Paystack (mobile money or card). This balance pays for your orders.</p>
       <input value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Amount (GH₵)" type="number" step="0.01" min="1" className="field" required />
-      {error && <p className="text-sm text-ghRed">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
       <button className="btn-primary inline-flex w-full items-center justify-center gap-2" disabled={loading}>
-        {loading ? "Starting payment…" : "Continue to Payment"}
+        {loading ? "Starting payment…" : "Continue to payment"}
       </button>
     </form>
   );
@@ -861,7 +869,7 @@ function DigitalProductsPanel({ onOpenStore }: { onOpenStore: () => void }) {
   }
   useEffect(load, []);
 
-  if (error) return <div className="card mt-4 text-sm text-ghRed">{error}</div>;
+  if (error) return <div className="card mt-4 text-sm text-danger">{error}</div>;
   if (!products) return <div className="card mt-4 text-sm text-slate">Loading…</div>;
 
   return (
@@ -939,11 +947,11 @@ function ResellRow({ p, onSaved }: { p: ResellProduct; onSaved: () => void }) {
   }
 
   return (
-    <div className="rounded-lg border border-ink/10 p-3">
+    <div className="rounded-lg border border-border p-3">
       <div className="flex items-start gap-3">
         {p.coverUrl && <img src={p.coverUrl} alt="" className="h-12 w-12 shrink-0 rounded object-cover" />}
         <div className="min-w-0 flex-1">
-          <p className="font-medium">{p.title}{p.outOfStock && <span className="ml-2 text-xs text-ghRed">Out of stock</span>}</p>
+          <p className="font-medium">{p.title}{p.outOfStock && <span className="ml-2 text-xs text-danger">Out of stock</span>}</p>
           <p className="text-xs text-slate">
             Your cost GH₵ {p.resellerPrice.toFixed(2)} · Shop price GH₵ {p.shopPrice.toFixed(2)}
             {p.hasOptions ? " · Has packages: you earn the same profit on each" : ""}
@@ -956,9 +964,9 @@ function ResellRow({ p, onSaved }: { p: ResellProduct; onSaved: () => void }) {
           <input type="number" step="0.01" min={p.resellerPrice} value={price} onChange={(e) => setPrice(e.target.value)} className="field mt-1 !w-28" />
         </label>
         <button type="button" onClick={save} disabled={saving} className="btn-primary !py-2 text-sm">{saving ? "Saving…" : "Save"}</button>
-        <span className={`text-sm font-semibold ${profit >= 0 ? "text-primary" : "text-ghRed"}`}>Profit GH₵ {profit.toFixed(2)}</span>
+        <span className={`text-sm font-semibold ${profit >= 0 ? "text-primary" : "text-danger"}`}>Profit GH₵ {profit.toFixed(2)}</span>
       </div>
-      {msg && <p className={`mt-2 text-xs ${msg === "Saved." ? "text-primary" : "text-ghRed"}`}>{msg}</p>}
+      {msg && <p className={`mt-2 text-xs ${msg === "Saved." ? "text-primary" : "text-danger"}`}>{msg}</p>}
     </div>
   );
 }

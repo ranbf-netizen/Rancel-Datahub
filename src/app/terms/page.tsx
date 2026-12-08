@@ -7,10 +7,10 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="mx-auto max-w-2xl px-5 py-16">
+    <div className="mx-auto max-w-2xl px-5 py-10 sm:py-14">
       <p className="text-sm font-medium text-slate">Legal</p>
-      <h1 className="mt-2 text-3xl font-bold">Terms & Conditions</h1>
-      <p className="mt-4 rounded-xl border border-ghRed/20 bg-ghRed/5 p-4 text-sm text-ink/70">
+      <h1 className="mt-2 text-3xl font-semibold">Terms & Conditions</h1>
+      <p className="mt-4 rounded-xl border border-danger/20 bg-danger/5 p-4 text-sm text-ink/70">
         This is placeholder text, not a reviewed legal document. Replace this page with real terms
         — ideally reviewed by a lawyer — before relying on it with real customers.
       </p>

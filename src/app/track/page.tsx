@@ -1,5 +1,6 @@
 "use client";
 
+import StatusBadge from "../components/StatusBadge";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Check, Loader2 } from "lucide-react";
@@ -67,7 +68,7 @@ function TrackPageInner() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-2xl px-5 py-16">
+    <div className="mx-auto max-w-2xl px-5 py-10 sm:py-14">
       <p className="eyebrow">Track your order</p>
       <h1 className="page-title">Where's my order?</h1>
       <p className="mt-2 text-slate">
@@ -86,12 +87,12 @@ function TrackPageInner() {
         />
         <button className="btn-primary inline-flex items-center justify-center gap-2 sm:w-auto" disabled={loading}>
           {loading && <Loader2 size={16} className="animate-spin" />}
-          {loading ? "Searching…" : "Track Order"}
+          {loading ? "Searching…" : "Track order"}
         </button>
       </form>
 
       {error && (
-        <p className="mt-4 rounded-xl border border-ghRed/20 bg-ghRed/5 p-4 text-sm text-ink/70">{error}</p>
+        <p className="mt-4 rounded-xl border border-danger/20 bg-danger/5 p-4 text-sm text-ink/70">{error}</p>
       )}
 
       {single && <OrderDetail result={single} />}
@@ -132,12 +133,7 @@ function StatusPill({ result }: { result: Result }) {
       : result.type === "data"
       ? result.fulfillmentStatus
       : "PAID";
-  const color =
-    label === "DELIVERED" ? "bg-primary/10 text-primary" :
-    label === "FAILED" ? "bg-ghRed/10 text-ghRed" :
-    label === "PAID" ? "bg-primary/10 text-primary" :
-    "bg-mist text-slate";
-  return <span className={`rounded-full px-3 py-1 text-xs font-medium ${color}`}>{label}</span>;
+  return <StatusBadge status={label} />;
 }
 
 function OrderDetail({ result }: { result: Result }) {
@@ -170,7 +166,7 @@ function OrderDetail({ result }: { result: Result }) {
       <p className="mt-1 text-xs text-slate">Ref: {result.reference}</p>
 
       {failed ? (
-        <p className="mt-6 rounded-xl border border-ghRed/20 bg-ghRed/5 p-4 text-sm">
+        <p className="mt-6 rounded-xl border border-danger/20 bg-danger/5 p-4 text-sm">
           This order didn't go through. If you were charged, contact support via WhatsApp with your
           reference above and we'll sort out a refund.
         </p>
@@ -179,8 +175,8 @@ function OrderDetail({ result }: { result: Result }) {
           {steps.map((s, i) => (
             <div key={s.key} className="flex items-center gap-3 text-sm">
               <span
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                  s.done ? "bg-primary text-white" : "border border-ink/15 text-ink/30"
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
+                  s.done ? "bg-success text-white" : "border border-[#D3D7DE] text-ink/40"
                 }`}
               >
                 {s.done ? <Check size={14} /> : i + 1}
@@ -192,7 +188,7 @@ function OrderDetail({ result }: { result: Result }) {
       )}
 
       {result.type === "pin" && result.pin && (
-        <div className="mt-6 rounded-xl bg-primary/5 p-4 font-mono text-sm">
+        <div className="mt-6 rounded-lg border border-border bg-mist p-4 font-mono text-sm">
           Serial: {result.pin.serialNumber} · PIN: {result.pin.pinCode}
         </div>
       )}

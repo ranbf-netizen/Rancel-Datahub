@@ -2,7 +2,7 @@
 
 import { LogOut } from "lucide-react";
 
-export default function LogoutButton() {
+export default function LogoutButton({ className = "" }: { className?: string }) {
   async function handleLogout() {
     try {
       await fetch("/api/auth/logout", { method: "POST", cache: "no-store" });
@@ -12,7 +12,10 @@ export default function LogoutButton() {
   }
 
   return (
-    <button onClick={handleLogout} className="btn-secondary inline-flex items-center gap-1.5 !px-4 !py-2">
+    <button
+      onClick={handleLogout}
+      className={className || "inline-flex items-center gap-1.5 text-sm text-ink/65 transition-colors hover:text-ink"}
+    >
       <LogOut size={15} /> Log out
     </button>
   );

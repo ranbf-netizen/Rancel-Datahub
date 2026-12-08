@@ -57,7 +57,7 @@ export default function AdminAgentsPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Agents</h1>
+      <h1 className="text-2xl font-semibold">Agents</h1>
 
       {withdrawals.length > 0 && (
         <>
@@ -85,7 +85,7 @@ export default function AdminAgentsPage() {
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[680px] text-sm">
           <thead>
-            <tr className="border-b border-ink/10 text-left text-xs uppercase text-slate">
+            <tr className="border-b border-border text-left text-[13px] text-slate">
               <th className="py-2">Name</th><th>Phone</th><th>Wallet</th><th>Earnings</th><th>Discount %</th><th>Status</th><th></th>
             </tr>
           </thead>

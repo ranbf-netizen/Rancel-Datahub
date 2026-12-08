@@ -70,16 +70,16 @@ export default function AfaPage() {
       window.location.href = data.authorizationUrl;
       return;
     }
-    setStatus(data.error || "Registration saved — payment setup is pending (Paystack keys not added yet).");
+    setStatus(data.error || "Registration saved. Payment setup is pending (Paystack keys not added yet).");
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-5 py-12">
-      <p className="eyebrow">AFA Registration</p>
+    <div className="mx-auto max-w-3xl px-5 py-10 sm:py-14">
+      <p className="eyebrow">AFA registration</p>
       <h1 className="page-title">Register for AFA</h1>
       <p className="mt-2 text-slate">
         Fill in your details below to register. Your registration is submitted the moment your
-        payment is confirmed — no account needed.
+        payment is confirmed. No account needed.
         {price !== null && (
           <> {" "}Registration fee: <span className="font-semibold text-ink">GH₵ {price.toFixed(2)}</span>.</>
         )}
@@ -171,22 +171,22 @@ export default function AfaPage() {
             <label className="label">Crop / produce <span className="text-slate">(optional)</span></label>
             <input
               className="field"
-              placeholder="e.g. Cocoa, Maize — leave blank if not applicable"
+              placeholder="e.g. Cocoa, maize (leave blank if not applicable)"
               value={form.cropProduce}
               onChange={(e) => set("cropProduce", e.target.value)}
             />
           </div>
         </div>
 
-        {status && <p className="mt-4 text-sm text-ghRed">{status}</p>}
+        {status && <p className="mt-4 text-sm text-danger">{status}</p>}
 
         <button className="btn-primary mt-6 inline-flex w-full items-center justify-center gap-2" disabled={loading || !requiredFilled}>
           {loading && <Loader2 size={16} className="animate-spin" />}
           {loading
             ? "Starting checkout…"
             : price !== null
-              ? `Continue to Payment — GH₵ ${price.toFixed(2)}`
-              : "Continue to Payment"}
+              ? `Continue to payment · GH₵${price.toFixed(2)}`
+              : "Continue to payment"}
         </button>
         <p className="mt-2 text-center text-xs text-slate">
           You can track your registration afterwards at /track using your phone number.

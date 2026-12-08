@@ -50,7 +50,7 @@ export default function UpdatePopup() {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`relative w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl transition-all duration-300 ${
+        className={`relative w-full max-w-md overflow-hidden rounded-xl bg-white shadow-xl transition-all duration-300 ${
           show ? "translate-y-0 scale-100 opacity-100" : "translate-y-4 scale-95 opacity-0"
         }`}
       >
@@ -58,7 +58,7 @@ export default function UpdatePopup() {
         <div className="h-24 bg-gradient-to-br from-primary to-ink" />
 
         {/* Floating icon */}
-        <div className="absolute left-6 top-14 flex h-16 w-16 items-center justify-center rounded-2xl border-4 border-white bg-primary text-white shadow-lg">
+        <div className="absolute left-6 top-14 flex h-16 w-16 items-center justify-center rounded-xl border-4 border-white bg-primary text-white shadow-lg">
           <Megaphone size={26} />
         </div>
 
@@ -73,7 +73,7 @@ export default function UpdatePopup() {
 
         <div className="px-6 pb-6 pt-10">
           <p className="text-sm font-medium text-slate">Latest update</p>
-          <h2 className="mt-1 text-xl font-bold text-ink">{latest.title}</h2>
+          <h2 className="mt-1 text-xl font-semibold text-ink">{latest.title}</h2>
           <p className="mt-2 text-sm leading-relaxed text-ink/70">{latest.body}</p>
 
                     <a

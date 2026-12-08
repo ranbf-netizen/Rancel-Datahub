@@ -35,14 +35,14 @@ export default function CreditsBar() {
   }
 
   return (
-    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink/10 bg-mist p-4">
+    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-mist p-4">
       <p className="inline-flex items-center gap-2 text-sm font-medium text-ink">
         <Coins size={18} className="text-primary" />
-        You have <span className="font-bold">{state.credits}</span> credit{state.credits === 1 ? "" : "s"}
+        You have <span className="font-semibold">{state.credits}</span> credit{state.credits === 1 ? "" : "s"}
       </p>
       <button onClick={buy} disabled={buying} className="btn-primary inline-flex items-center gap-2 !py-2 !text-sm disabled:opacity-50">
         {buying && <Loader2 size={14} className="animate-spin" />}
-        {buying ? "Starting…" : "Top up — 10 credits for GH₵ 5"}
+        {buying ? "Starting…" : "Top up: 10 credits for GH₵5"}
       </button>
     </div>
   );

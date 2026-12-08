@@ -53,7 +53,7 @@ function CountdownRing({
           style={{ transition: "stroke-dashoffset 1s linear, stroke 0.3s" }}
         />
       </svg>
-      <span className="absolute text-sm font-bold text-ink">{secondsLeft}</span>
+      <span className="absolute text-sm font-semibold text-ink">{secondsLeft}</span>
     </div>
   );
 }
@@ -234,7 +234,7 @@ function DownloadInner() {
       {state === "pending" && (
         <>
           <Loader2 size={32} className="mx-auto animate-spin text-primary" />
-          <h1 className="mt-4 text-xl font-bold">Confirming payment…</h1>
+          <h1 className="mt-4 text-xl font-semibold">Confirming payment…</h1>
           <p className="mt-2 text-sm text-slate">This can take a few seconds. Click below to refresh.</p>
           <button onClick={() => loadPurchase()} className="btn-primary mt-4">Refresh</button>
         </>
@@ -243,7 +243,7 @@ function DownloadInner() {
       {state === "paid" && item && (
         <>
           <CheckCircle2 size={40} className="mx-auto text-primary" />
-          <h1 className="mt-4 text-xl font-bold">Payment confirmed!</h1>
+          <h1 className="mt-4 text-xl font-semibold">Payment confirmed!</h1>
           <p className="mt-1 text-slate">Your purchase: <span className="font-semibold text-ink">{item.title}</span></p>
 
           {item.deliveryType === "REVEAL" ? (
@@ -258,12 +258,12 @@ function DownloadInner() {
             <div className="mt-5 text-left">
               {/* WAITING FOR TURN */}
               {item.phase === "waiting_turn" && (
-                <div className="rounded-2xl border border-ink/10 bg-mist/60 p-5 text-center">
+                <div className="rounded-xl border border-border bg-mist/60 p-5 text-center">
                   <Loader2 size={26} className="mx-auto animate-spin text-primary" />
                   <p className="mt-3 text-sm font-semibold text-ink">You&rsquo;re in the queue</p>
                   <p className="mt-1 text-sm leading-relaxed text-slate">
                     Someone is signing in right now. You&rsquo;re position{" "}
-                    <span className="font-bold text-ink">{item.positionInQueue ?? "—"}</span>. Your
+                    <span className="font-semibold text-ink">{item.positionInQueue ?? "—"}</span>. Your
                     turn will start automatically, usually within a minute or two. Keep this page open.
                   </p>
                 </div>
@@ -271,16 +271,16 @@ function DownloadInner() {
 
               {/* YOUR TURN - go request the code */}
               {item.phase === "active" && (
-                <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5">
+                <div className="rounded-xl border border-primary/20 bg-primary/5 p-5">
                   <div className="flex items-start gap-3">
                     <div className="mt-0.5 rounded-full bg-primary/10 p-2"><MailOpen size={18} className="text-primary" /></div>
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-primary">It&rsquo;s your turn — sign in now</p>
+                      <p className="text-sm font-semibold text-primary">It&rsquo;s your turn. Sign in now</p>
                       <p className="mt-1 text-sm leading-relaxed text-slate">
                         Open the service, sign in with the email below, and tap &ldquo;send code&rdquo;.
                         The code will appear here automatically as soon as it arrives.
                       </p>
-                      <p className="mt-2 break-all text-sm font-bold text-ink">{item.loginEmail || "Login email not configured"}</p>
+                      <p className="mt-2 break-all text-sm font-semibold text-ink">{item.loginEmail || "Login email not configured"}</p>
                     </div>
                   </div>
                   <div className="mt-4 inline-flex items-center gap-2 text-xs text-slate">
@@ -292,7 +292,7 @@ function DownloadInner() {
 
               {/* CODE REVEALED */}
               {item.phase === "revealed" && item.revealContent && (
-                <div className="overflow-hidden rounded-2xl border border-primary/15 bg-white shadow-sm">
+                <div className="overflow-hidden rounded-xl border border-primary/15 bg-white shadow-sm">
                   <div className="flex items-center justify-between gap-3 border-b border-ink/5 bg-gradient-to-r from-primary/5 to-transparent px-4 py-3">
                     <span className="inline-flex items-center gap-2 text-sm font-semibold text-ink"><MailOpen size={16} className="text-primary" /> Your sign-in code</span>
                     {secondsLeft !== null && <CountdownRing secondsLeft={secondsLeft} totalSeconds={totalSeconds} />}
@@ -300,15 +300,15 @@ function DownloadInner() {
                   <div className="px-4 py-5 text-center">
                     {item.revealInstruction && <p className="mb-3 text-sm leading-relaxed text-slate">{item.revealInstruction}</p>}
                     <div className="rounded-xl bg-mist px-4 py-5">
-                      <p className="font-mono text-3xl font-bold tracking-[0.2em] text-ink">{item.revealContent}</p>
+                      <p className="font-mono text-3xl font-semibold tracking-[0.2em] text-ink">{item.revealContent}</p>
                     </div>
                   </div>
                   <div className="flex items-center justify-between gap-2 border-t border-ink/5 bg-mist/60 px-4 py-2.5">
                     <span className="inline-flex items-center gap-1.5 text-xs text-slate">
                       <Clock size={12} />
-                      {secondsLeft !== null && secondsLeft <= 10 ? "Closing fast — grab this now" : "This code will disappear automatically"}
+                      {secondsLeft !== null && secondsLeft <= 10 ? "Closing soon. Use it now" : "This code will disappear automatically"}
                     </span>
-                    <button onClick={copyContent} className="inline-flex items-center gap-1.5 rounded-lg border border-ink/10 bg-white px-2.5 py-1 text-xs font-medium text-ink hover:bg-mist">
+                    <button onClick={copyContent} className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-2.5 py-1 text-xs font-medium text-ink hover:bg-mist">
                       {copied ? <Check size={13} className="text-ghGreen" /> : <Copy size={13} />} {copied ? "Copied" : "Copy"}
                     </button>
                   </div>
@@ -317,11 +317,11 @@ function DownloadInner() {
 
               {/* TURN EXPIRED - retry or final */}
               {item.phase === "expired" && (
-                <div className="rounded-2xl border border-ghRed/20 bg-ghRed/5 p-5">
+                <div className="rounded-xl border border-danger/20 bg-danger/5 p-5">
                   <div className="flex items-start gap-3">
-                    <TriangleAlert size={20} className="mt-0.5 shrink-0 text-ghRed" />
+                    <TriangleAlert size={20} className="mt-0.5 shrink-0 text-danger" />
                     <div>
-                      <p className="text-sm font-bold text-ghRed">No code arrived in time</p>
+                      <p className="text-sm font-semibold text-danger">No code arrived in time</p>
                       <p className="mt-2 text-sm leading-relaxed text-slate">
                         Your turn ended before a code came through. You can rejoin the queue and try again.
                       </p>
@@ -329,7 +329,7 @@ function DownloadInner() {
                         <p className="mt-2 text-xs leading-relaxed text-slate">
                           {item.attemptsRemaining > 0
                             ? `${item.attemptsRemaining} attempt${item.attemptsRemaining === 1 ? "" : "s"} remaining.`
-                            : "No attempts remaining — this order has been flagged for review. Please contact support with your payment reference."}
+                            : "No attempts remaining. This order has been flagged for review. Please contact support with your payment reference."}
                         </p>
                       )}
                     </div>
@@ -345,7 +345,7 @@ function DownloadInner() {
 
               {/* NO ACCOUNT CONFIGURED */}
               {item.phase === "no_account" && (
-                <div className="rounded-2xl border border-ink/10 bg-mist/60 p-5">
+                <div className="rounded-xl border border-border bg-mist/60 p-5">
                   <p className="text-sm font-semibold text-ink">Almost there</p>
                   <p className="mt-2 text-sm leading-relaxed text-slate">
                     Your payment was successful, but this product has no account available right now.
@@ -358,27 +358,27 @@ function DownloadInner() {
             <div className="mt-5 text-left">
               {/* READY / FIRST VISIT - start the check BEFORE requesting the code */}
               {(item.phase === "ready" || !item.phase) && (
-                <div className="rounded-2xl border border-ink/10 bg-mist/60 p-5">
+                <div className="rounded-xl border border-border bg-mist/60 p-5">
                   <div className="flex items-start gap-3">
                     <div className="mt-0.5 rounded-full bg-primary/10 p-2"><Mail size={18} className="text-primary" /></div>
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-ink">Use this Gmail to sign in</p>
                       <p className="mt-1 text-sm leading-relaxed text-slate">Use the Gmail below when signing in and request the verification code.</p>
-                      <p className="mt-2 break-all text-sm font-bold text-ink">{item.gmailAddress || "Gmail address not configured"}</p>
+                      <p className="mt-2 break-all text-sm font-semibold text-ink">{item.gmailAddress || "Gmail address not configured"}</p>
                     </div>
                   </div>
 
-                  <div className="mt-4 rounded-xl border border-ghRed/20 bg-ghRed/5 p-4">
+                  <div className="mt-4 rounded-xl border border-danger/20 bg-danger/5 p-4">
                     <div className="flex items-start gap-3">
-                      <TriangleAlert size={19} className="mt-0.5 shrink-0 text-ghRed" />
+                      <TriangleAlert size={19} className="mt-0.5 shrink-0 text-danger" />
                       <div>
-                        <p className="text-sm font-bold text-ghRed">IMPORTANT — order matters</p>
+                        <p className="text-sm font-semibold text-danger">Important: the order matters</p>
                         <p className="mt-1 text-sm leading-relaxed text-ink">
-                          Tap <span className="font-bold">&ldquo;Start check&rdquo;</span> below <span className="font-bold">FIRST</span>.
+                          Tap <span className="font-semibold">&ldquo;Start check&rdquo;</span> below <span className="font-semibold">FIRST</span>.
                           Only after that, go request your Netflix sign-in code.
                         </p>
                         <p className="mt-2 text-xs leading-relaxed text-slate">
-                          Requesting the code before starting the check means we&rsquo;ll miss it — we only look for codes that arrive after you start.
+                          Requesting the code before starting the check means we&rsquo;ll miss it. We only look for codes that arrive after you start.
                         </p>
                       </div>
                     </div>
@@ -390,14 +390,14 @@ function DownloadInner() {
                     className="btn-primary mt-4 inline-flex w-full items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {checkingCode ? <Loader2 size={16} className="animate-spin" /> : <MailOpen size={16} />}
-                    {checkingCode ? "Starting…" : "Start check — then request your code"}
+                    {checkingCode ? "Starting…" : "Start check, then request your code"}
                   </button>
                 </div>
               )}
 
               {/* WAITING - the check has started, now tell them to go request it */}
               {item.phase === "waiting" && (
-                <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5 text-center">
+                <div className="rounded-xl border border-primary/20 bg-primary/5 p-5 text-center">
                   <Loader2 size={26} className="mx-auto animate-spin text-primary" />
                   <p className="mt-3 text-sm font-semibold text-ink">Now go request your sign-in code</p>
                   <p className="mt-1 text-sm leading-relaxed text-slate">
@@ -412,7 +412,7 @@ function DownloadInner() {
 
               {/* CODE FOUND */}
               {item.phase === "revealed" && item.revealContent && (
-                <div className="overflow-hidden rounded-2xl border border-primary/15 bg-white shadow-sm">
+                <div className="overflow-hidden rounded-xl border border-primary/15 bg-white shadow-sm">
                   <div className="flex items-center justify-between gap-3 border-b border-ink/5 bg-gradient-to-r from-primary/5 to-transparent px-4 py-3">
                     <span className="inline-flex items-center gap-2 text-sm font-semibold text-ink"><MailOpen size={16} className="text-primary" /> Verification code</span>
                     {secondsLeft !== null && <CountdownRing secondsLeft={secondsLeft} totalSeconds={totalSeconds} />}
@@ -420,15 +420,15 @@ function DownloadInner() {
                   <div className="px-4 py-5 text-center">
                     {item.revealInstruction && <p className="mb-3 text-sm leading-relaxed text-slate">{item.revealInstruction}</p>}
                     <div className="rounded-xl bg-mist px-4 py-5">
-                      <p className="font-mono text-3xl font-bold tracking-[0.2em] text-ink">{item.revealContent}</p>
+                      <p className="font-mono text-3xl font-semibold tracking-[0.2em] text-ink">{item.revealContent}</p>
                     </div>
                   </div>
                   <div className="flex items-center justify-between gap-2 border-t border-ink/5 bg-mist/60 px-4 py-2.5">
                     <span className="inline-flex items-center gap-1.5 text-xs text-slate">
                       <Clock size={12} />
-                      {secondsLeft !== null && secondsLeft <= 10 ? "Closing fast — grab this now" : "This code will disappear automatically"}
+                      {secondsLeft !== null && secondsLeft <= 10 ? "Closing soon. Use it now" : "This code will disappear automatically"}
                     </span>
-                    <button onClick={copyContent} className="inline-flex items-center gap-1.5 rounded-lg border border-ink/10 bg-white px-2.5 py-1 text-xs font-medium text-ink hover:bg-mist">
+                    <button onClick={copyContent} className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-2.5 py-1 text-xs font-medium text-ink hover:bg-mist">
                       {copied ? <Check size={13} className="text-ghGreen" /> : <Copy size={13} />} {copied ? "Copied" : "Copy"}
                     </button>
                   </div>
@@ -437,11 +437,11 @@ function DownloadInner() {
 
               {/* CODE NOT FOUND - retry still available */}
               {item.phase === "not_found" && (
-                <div className="rounded-2xl border border-ghRed/20 bg-ghRed/5 p-5">
+                <div className="rounded-xl border border-danger/20 bg-danger/5 p-5">
                   <div className="flex items-start gap-3">
-                    <TriangleAlert size={20} className="mt-0.5 shrink-0 text-ghRed" />
+                    <TriangleAlert size={20} className="mt-0.5 shrink-0 text-danger" />
                     <div>
-                      <p className="text-sm font-bold text-ghRed">No code arrived in time</p>
+                      <p className="text-sm font-semibold text-danger">No code arrived in time</p>
                       <p className="mt-2 text-sm leading-relaxed text-slate">
                         Make sure you actually requested the code with {item.gmailAddress || "the Gmail above"} after starting the check.
                       </p>
@@ -463,11 +463,11 @@ function DownloadInner() {
 
               {/* NOT FOUND, OUT OF ATTEMPTS - terminal */}
               {item.phase === "not_found_final" && (
-                <div className="rounded-2xl border border-ghRed/20 bg-ghRed/5 p-5">
+                <div className="rounded-xl border border-danger/20 bg-danger/5 p-5">
                   <div className="flex items-start gap-3">
-                    <TriangleAlert size={20} className="mt-0.5 shrink-0 text-ghRed" />
+                    <TriangleAlert size={20} className="mt-0.5 shrink-0 text-danger" />
                     <div>
-                      <p className="text-sm font-bold text-ghRed">Code could not be retrieved</p>
+                      <p className="text-sm font-semibold text-danger">Code could not be retrieved</p>
                       <p className="mt-2 text-sm leading-relaxed text-slate">All available checks for this purchase have been used.</p>
                       <p className="mt-2 text-xs leading-relaxed text-slate">Please contact support with your payment reference so the order can be checked.</p>
                     </div>
@@ -477,7 +477,7 @@ function DownloadInner() {
 
               {/* EXPIRED */}
               {item.phase === "expired" && (
-                <div className="rounded-2xl border border-ink/10 bg-mist/60 p-5">
+                <div className="rounded-xl border border-border bg-mist/60 p-5">
                   <div className="flex items-start gap-3">
                     <Clock size={20} className="mt-0.5 shrink-0 text-slate" />
                     <div>
@@ -491,10 +491,10 @@ function DownloadInner() {
           ) : (
             <>
               {item.accessNote && (
-                <p className="mt-5 text-sm font-bold text-ink">{item.accessNote}</p>
+                <p className="mt-5 text-sm font-semibold text-ink">{item.accessNote}</p>
               )}
               {["MANUAL", "MANUAL_FULFILMENT", "MANUAL_FULFILLMENT"].includes(item.deliveryType) ? (
-                <div className="mt-5 rounded-2xl border border-ink/10 bg-mist/60 px-5 py-8 text-center">
+                <div className="mt-5 rounded-xl border border-border bg-mist/60 px-5 py-8 text-center">
                   <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10"><ClipboardList size={24} className="text-primary" /></div>
                   <h2 className="mt-4 text-base font-semibold text-ink">Order received</h2>
                   <p className="mt-2 text-sm leading-relaxed text-slate">Your payment was successful. This product requires manual fulfilment, so we&rsquo;ll process your order and provide the delivery details separately.</p>
@@ -512,7 +512,7 @@ function DownloadInner() {
 
       {state === "error" && (
         <>
-          <h1 className="text-xl font-bold">Something went wrong</h1>
+          <h1 className="text-xl font-semibold">Something went wrong</h1>
           <p className="mt-2 text-sm text-slate">{errorMessage || "We couldn't load your purchase."}</p>
           <button onClick={() => loadPurchase()} className="btn-primary mt-4">Try again</button>
         </>

@@ -50,7 +50,7 @@ export default function AdminWithdrawals() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Agent Withdrawals</h1>
+      <h1 className="text-2xl font-semibold">Agent Withdrawals</h1>
 
       {pending.length > 0 && (
         <p className="mt-4 rounded-lg bg-amber-500/10 px-3 py-2 text-sm font-medium text-amber-700">
@@ -62,7 +62,7 @@ export default function AdminWithdrawals() {
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[900px] text-sm">
           <thead>
-            <tr className="border-b border-ink/10 text-left text-xs uppercase text-slate">
+            <tr className="border-b border-border text-left text-[13px] text-slate">
               <th className="py-2">Requested</th>
 <th>Agent</th>
 <th>Account Phone</th>

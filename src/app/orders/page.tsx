@@ -39,42 +39,43 @@ export default function OrdersPage() {
   }, [ref]);
 
   return (
-    <div className="mx-auto max-w-3xl px-5 py-12">
-      <h1 className="text-3xl font-bold">My Orders</h1>
+    <div className="mx-auto max-w-3xl px-5 py-10 sm:py-14">
+      <p className="eyebrow">Account</p>
+      <h1 className="page-title">My orders</h1>
       {verifying && (
         <p className="mt-3 text-sm text-ink/60">Confirming your payment with Paystack…</p>
       )}
 
-      <h2 className="mt-8 text-lg font-semibold">Data Bundles</h2>
-      <div className="mt-3 space-y-3">
+      <h2 className="mt-10 text-[17px] font-semibold">Data bundles</h2>
+      <div className="list-panel mt-3">
         {dataOrders.map((o) => (
-          <div key={o.id} className="card flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between text-sm">
+          <div key={o.id} className="flex flex-col gap-2 px-5 py-4 text-sm sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-medium">{o.bundle.dataSizeGb}GB · {o.bundle.network.toUpperCase()} → {o.beneficiaryNumber}</p>
-              <p className="text-ink/50">GH₵ {o.amount.toFixed(2)} · {new Date(o.createdAt).toLocaleString()}</p>
+              <p className="price mt-0.5 text-slate">GH₵{o.amount.toFixed(2)} · {new Date(o.createdAt).toLocaleString()}</p>
             </div>
             <StatusBadge payment={o.paymentStatus} fulfillment={o.fulfillmentStatus} />
           </div>
         ))}
-        {dataOrders.length === 0 && <p className="text-sm text-ink/50">No data orders yet.</p>}
+        {dataOrders.length === 0 && <p className="px-5 py-8 text-center text-sm text-slate">No data orders yet. <a href="/data" className="font-medium text-primary hover:underline">Buy data</a></p>}
       </div>
 
-      <h2 className="mt-10 text-lg font-semibold">Results Checker PINs</h2>
-      <div className="mt-3 space-y-3">
+      <h2 className="mt-10 text-[17px] font-semibold">Results checker PINs</h2>
+      <div className="list-panel mt-3">
         {pinOrders.map((o) => (
-          <div key={o.id} className="card text-sm">
+          <div key={o.id} className="px-5 py-4 text-sm">
             <div className="flex items-center justify-between">
-              <p className="font-medium">{[o.examType, o.year].filter(Boolean).join(" ") || "Results Checker"}</p>
+              <p className="font-medium">{[o.examType, o.year].filter(Boolean).join(" ") || "Results checker"}</p>
               <Badge status={o.paymentStatus} />
             </div>
             {o.pin && o.paymentStatus === "PAID" && (
-              <div className="mt-2 rounded-md bg-emerald-500/10 p-3 font-mono text-sm">
+              <div className="mt-2 rounded-lg border border-border bg-mist p-3 font-mono text-sm">
                 Serial: {o.pin.serialNumber} · PIN: {o.pin.pinCode}
               </div>
             )}
           </div>
         ))}
-        {pinOrders.length === 0 && <p className="text-sm text-ink/50">No PIN orders yet.</p>}
+        {pinOrders.length === 0 && <p className="px-5 py-8 text-center text-sm text-slate">No PIN orders yet.</p>}
       </div>
     </div>
   );

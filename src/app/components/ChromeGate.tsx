@@ -34,10 +34,10 @@ export function StorefrontBar() {
   const storeHome = slug ? `/store/${slug}` : "/";
 
   return (
-    <header className="border-b border-ink/10 bg-paper/95 backdrop-blur">
+    <header className="border-b border-border bg-paper/95 backdrop-blur">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
         {/* Brand — links back to the store */}
-        <Link href={storeHome} className="shrink-0 text-base font-bold text-ink sm:text-xl">
+        <Link href={storeHome} className="shrink-0 text-base font-semibold text-ink sm:text-xl">
           RanCel <span className="text-primary">DataHub</span>
         </Link>
         {/* Nav — scrolls on mobile, shorter labels */}

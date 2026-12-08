@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function FAQPage() {
   return (
-    <div className="mx-auto max-w-2xl px-5 py-16">
+    <div className="mx-auto max-w-2xl px-5 py-10 sm:py-14">
       <p className="eyebrow">FAQ</p>
       <h1 className="page-title">Frequently asked questions</h1>
       <div className="mt-6">

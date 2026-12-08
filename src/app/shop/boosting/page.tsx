@@ -89,7 +89,7 @@ export default function BoostingPage() {
     return (
       <div className="mx-auto max-w-md px-5 py-20 text-center">
         <Rocket className="mx-auto text-primary" size={36} />
-        <h1 className="mt-4 text-2xl font-bold">Sign in to boost</h1>
+        <h1 className="mt-4 text-2xl font-semibold">Sign in to boost</h1>
         <p className="mt-2 text-slate">Create a free RanCel DataHub account or log in to order social media boosting and track your orders.</p>
         <a href="/register" className="btn-primary mt-5 inline-block">Sign up free</a>
         <a href="/login" className="mt-2 block text-sm text-primary hover:underline">I already have an account</a>
@@ -98,10 +98,10 @@ export default function BoostingPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-5 py-10">
-      <p className="eyebrow">Social Media Boosting</p>
+    <div className="mx-auto max-w-3xl px-5 py-10 sm:py-14">
+      <p className="eyebrow">Social media boosting</p>
       <h1 className="page-title">Grow your socials</h1>
-      <p className="mt-2 text-slate">Followers, likes, views and more — delivered automatically after payment.</p>
+      <p className="mt-2 text-slate">Followers, likes, views and more, delivered automatically after payment.</p>
 
       {loading && <p className="mt-8 inline-flex items-center gap-2 text-slate"><Loader2 size={16} className="animate-spin" /> Loading services…</p>}
 
@@ -134,14 +134,14 @@ export default function BoostingPage() {
 
           <label className="label mt-4">Quantity</label>
           <input className="field" type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
-          {selected && <p className="mt-1 text-xs text-slate">Min: {selected.min} — Max: {selected.max}</p>}
+          {selected && <p className="mt-1 text-xs text-slate">Min {selected.min} · Max {selected.max}</p>}
 
           <div className="mt-4 flex items-center justify-between rounded-lg bg-mist p-3">
             <span className="text-sm font-medium">Charge</span>
-            <span className="text-lg font-bold text-primary">GH₵ {charge.toFixed(2)}</span>
+            <span className="text-lg font-semibold text-primary">GH₵ {charge.toFixed(2)}</span>
           </div>
 
-          {error && <p className="mt-3 text-sm text-ghRed">{error}</p>}
+          {error && <p className="mt-3 text-sm text-danger">{error}</p>}
           <button onClick={submit} disabled={submitting} className="btn-primary mt-4 inline-flex w-full items-center justify-center gap-2 disabled:opacity-50">
             {submitting && <Loader2 size={16} className="animate-spin" />}
             {submitting ? "Starting…" : "Submit Order"}
@@ -156,7 +156,7 @@ export default function BoostingPage() {
       {/* My orders */}
       {orders.length > 0 && (
         <div className="mt-10">
-          <h2 className="text-lg font-bold">My boosting orders</h2>
+          <h2 className="text-lg font-semibold">My boosting orders</h2>
           <div className="mt-3 space-y-2">
             {orders.map((o) => (
               <div key={o.id} className="card flex items-center justify-between !p-4 text-sm">

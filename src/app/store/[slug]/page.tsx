@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { X, Loader2, Zap, ShieldCheck, MessageCircle, BadgeCheck, Info } from "lucide-react";
+import { X, Loader2, Zap, ShieldCheck, MessageCircle, BadgeCheck, Info, ChevronRight } from "lucide-react";
 import { BundleGridSkeleton } from "../../components/Skeleton";
 
 type Bundle = {
@@ -24,20 +24,6 @@ const NETWORK_DOT: Record<string, string> = {
   TELECEL: "bg-telecel",
   AIRTELTIGO_ISHARE: "bg-airteltigo",
   AIRTELTIGO_BIGTIME: "bg-airteltigo",
-};
-
-const NETWORK_ACTIVE_CHIP: Record<string, string> = {
-  MTN: "!border-transparent !bg-mtn !text-ink",
-  TELECEL: "!border-transparent !bg-telecel !text-white",
-  AIRTELTIGO_ISHARE: "!border-transparent !bg-airteltigo !text-white",
-  AIRTELTIGO_BIGTIME: "!border-transparent !bg-airteltigo !text-white",
-};
-
-const NETWORK_BUY_BUTTON: Record<string, string> = {
-  MTN: "!bg-mtn !text-ink hover:!bg-mtn/90",
-  TELECEL: "!bg-telecel !text-white hover:!bg-telecel/90",
-  AIRTELTIGO_ISHARE: "!bg-airteltigo !text-white hover:!bg-airteltigo/90",
-  AIRTELTIGO_BIGTIME: "!bg-airteltigo !text-white hover:!bg-airteltigo/90",
 };
 
 type ShopItem = { id: string; title: string; coverUrl?: string | null; category?: string | null; price: number; outOfStock: boolean };
@@ -143,7 +129,7 @@ export default function StorePage({ params }: { params: { slug: string } }) {
   if (notFound) {
     return (
       <div className="mx-auto max-w-md px-5 py-20 text-center">
-        <h1 className="text-2xl font-bold">Store not found</h1>
+        <h1 className="text-2xl font-semibold">Store not found</h1>
         <p className="mt-2 text-slate">This storefront link doesn&rsquo;t exist or is no longer active.</p>
       </div>
     );
@@ -157,7 +143,7 @@ export default function StorePage({ params }: { params: { slug: string } }) {
     <div className="min-h-screen bg-paper">
       {/* Announcement bar — title fixed, body scrolls */}
       {announcement && (
-        <div className="border-b border-primary/20 bg-[#EAF1FE]">
+        <div className="border-b border-border bg-mist">
           <style>{`
             @keyframes rdh-store-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
             .rdh-store-track { animation: rdh-store-marquee 25s linear infinite; }
@@ -175,12 +161,12 @@ export default function StorePage({ params }: { params: { slug: string } }) {
       )}
 
       {/* Store header */}
-      <header className="border-b border-ink/10 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-4">
+      <header className="border-b border-border bg-white">
+        <div className="container-page flex items-center justify-between gap-4 py-3.5">
           <div className="flex items-center gap-2">
             <img src="/logo.svg" alt="Store" className="h-9 w-9" />
             <div>
-              <p className="text-lg font-bold leading-none text-ink">{storeName || "Data Store"}</p>
+              <p className="text-lg font-semibold leading-none text-ink">{storeName || "Data Store"}</p>
               <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-slate">
                 <BadgeCheck size={12} className="text-primary" /> Powered by RanCel DataHub
               </p>
@@ -198,15 +184,15 @@ export default function StorePage({ params }: { params: { slug: string } }) {
       </header>
 
             {/* Trust badges */}
-      <div className="border-b border-ink/10 bg-mist">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-6 gap-y-2 px-5 py-3 text-xs font-medium text-ink/70">
-          <span className="inline-flex items-center gap-1.5"><Zap size={14} className="text-primary" /> Instant delivery</span>
-          <span className="inline-flex items-center gap-1.5"><ShieldCheck size={14} className="text-primary" /> Secure payment</span>
-          <span className="inline-flex items-center gap-1.5"><MessageCircle size={14} className="text-primary" /> WhatsApp support</span>
+      <div className="border-b border-border bg-mist">
+        <div className="container-page flex flex-wrap items-center justify-center gap-x-6 gap-y-2 py-2.5 text-[13px] text-ink/70">
+          <span className="inline-flex items-center gap-1.5"><Zap size={14} strokeWidth={2} className="text-ink/50" /> Instant delivery</span>
+          <span className="inline-flex items-center gap-1.5"><ShieldCheck size={14} strokeWidth={2} className="text-ink/50" /> Secure payment</span>
+          <span className="inline-flex items-center gap-1.5"><MessageCircle size={14} strokeWidth={2} className="text-ink/50" /> WhatsApp support</span>
         </div>
       </div>
 
-      <div className="mx-auto max-w-5xl px-5 py-10">
+      <div className="container-page py-10 sm:py-14">
         {/* Store tabs: data bundles and shop products live on the same link */}
         {products.length > 0 && (
           <div className="mb-8 inline-flex rounded-lg bg-ink/[0.06] p-1">
@@ -225,13 +211,13 @@ export default function StorePage({ params }: { params: { slug: string } }) {
 
         {view === "data" && (
         <>
-        <p className="eyebrow">Buy Data</p>
+        <p className="eyebrow">Buy data</p>
         <h1 className="page-title">Fast, affordable data</h1>
 
         <div className="notice mt-5">
-        <Info size={18} className="mt-0.5 shrink-0 text-primary" />
+        <Info size={18} className="mt-0.5 shrink-0 text-ink/50" />
         <p>
-            Pick a network, pick a bundle, and pay securely — delivered straight to the number you enter.
+            Pick a network, pick a bundle, and pay securely. Data goes straight to the number you enter.
             <span className="font-medium"> No account needed.</span>
           </p>
         </div>
@@ -244,9 +230,9 @@ export default function StorePage({ params }: { params: { slug: string } }) {
               <button
                 key={key}
                 onClick={() => { setNetwork(key); setSelected(null); }}
-                className={`chip flex shrink-0 items-center gap-2 ${network === key ? NETWORK_ACTIVE_CHIP[key] : ""}`}
+                className={`chip flex shrink-0 items-center gap-2 ${network === key ? "!border-ink text-ink ring-1 ring-ink" : ""}`}
               >
-                <span className={`h-2 w-2 rounded-full ${network === key ? "bg-current" : NETWORK_DOT[key]}`} />
+                <span className={`h-2 w-2 rounded-full ${NETWORK_DOT[key]}`} />
                 {label}
               </button>
             ))}
@@ -269,43 +255,35 @@ export default function StorePage({ params }: { params: { slug: string } }) {
       </div>
 
         {/* Bundle cards */}
-        <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
           {loading && <BundleGridSkeleton count={6} />}
           {!loading && filtered.length === 0 && (
-            <p className="col-span-full rounded-2xl bg-ink/[0.03] p-6 text-center text-sm text-slate">
-              No bundles available for this network right now — check back soon.
+            <p className="col-span-full rounded-xl border border-border p-6 text-center text-sm text-slate">
+              No bundles available for this network right now. Check back soon.
             </p>
           )}
                     {filtered.map((b) => (
             <button
               key={b.id}
               onClick={() => setSelected(b)}
-              className={`card card-hover group relative overflow-hidden !p-4 text-left sm:!p-5 ${
-                selected?.id === b.id ? "ring-2 ring-primary" : ""
+              className={`group flex flex-col rounded-xl border bg-white p-4 text-left transition-colors sm:p-5 ${
+                selected?.id === b.id ? "border-primary ring-1 ring-primary" : "border-border hover:border-[#B9BEC7]"
               }`}
             >
-
-              {/* network-colored accent bar */}
-              <span className={`absolute inset-x-0 top-0 h-1 ${NETWORK_DOT[b.network] || "bg-primary"}`} aria-hidden="true" />
-
-              {/* content above the dots */}
-              <div className="relative flex items-start justify-between">
-                <div>
-                  <p className="text-3xl font-bold leading-none text-ink">
-                    {b.dataSizeGb}<span className="ml-0.5 text-lg font-semibold text-slate">GB</span>
-                  </p>
-                  <p className="mt-1 text-xs text-slate">{NETWORK_LABELS[b.network]}</p>
-                </div>
-                {b.id === bestValueId && <span className="badge-value">Best Value</span>}
+              <div className="flex w-full items-start justify-between gap-2">
+                <p className="text-[28px] font-semibold leading-none tracking-[-0.02em] text-ink">
+                  {b.dataSizeGb}<span className="ml-0.5 text-base font-medium text-slate">GB</span>
+                </p>
+                {b.id === bestValueId && <span className="badge-value">Best value</span>}
                 {b.id === popularId && b.id !== bestValueId && <span className="badge-popular">Popular</span>}
               </div>
-
-              <p className="relative mt-3 text-xl font-bold text-primary">GH₵ {b.price.toFixed(2)}</p>
-              <p className="relative mt-0.5 text-xs text-slate">{b.validityDays} days validity</p>
-
-              <span className={`btn-primary relative mt-4 flex w-full text-center !py-2.5 !text-xs ${NETWORK_BUY_BUTTON[b.network] || ""}`}>
-                Buy Now
-              </span>
+              <p className="mt-1.5 text-[13px] text-slate">{NETWORK_LABELS[b.network]} · {b.validityDays} days</p>
+              <div className="mt-5 flex w-full items-center justify-between border-t border-border pt-3">
+                <span className="price text-[15px] font-semibold text-ink">GH₵{b.price.toFixed(2)}</span>
+                <span className="inline-flex items-center gap-0.5 text-sm font-semibold text-primary">
+                  Buy <ChevronRight size={15} strokeWidth={2.25} />
+                </span>
+              </div>
             </button>
           ))}
         </div>
@@ -319,8 +297,8 @@ export default function StorePage({ params }: { params: { slug: string } }) {
       </div>
 
       {/* Footer */}
-      <footer className="mt-10 border-t border-ink/10 bg-white">
-        <div className="mx-auto max-w-5xl px-5 py-8 text-center text-xs text-slate">
+      <footer className="mt-10 border-t border-border bg-white">
+        <div className="container-page py-8 text-center text-xs text-slate">
           <p className="font-semibold text-ink">{storeName || "Data Store"}</p>
           <p className="mt-1">Instant data delivery for MTN, Telecel &amp; AirtelTigo.</p>
           <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-primary hover:underline">
@@ -339,7 +317,7 @@ export default function StorePage({ params }: { params: { slug: string } }) {
             <div className="flex items-start justify-between">
               <div>
                 <h2 className="text-lg font-semibold">
-                  {selected.dataSizeGb}GB · {NETWORK_LABELS[selected.network]} — GH₵ {selected.price.toFixed(2)}
+                  {selected.dataSizeGb}GB · {NETWORK_LABELS[selected.network]} · GH₵{selected.price.toFixed(2)}
                 </h2>
                 <p className="mt-1 text-xs text-slate">Valid for {selected.validityDays} days · Fast delivery</p>
               </div>
@@ -357,7 +335,7 @@ export default function StorePage({ params }: { params: { slug: string } }) {
               required
               autoFocus
             />
-            {status && <p className="mt-3 text-sm text-ghRed">{status}</p>}
+            {status && <p className="mt-3 text-sm text-danger">{status}</p>}
                         <button className="btn-primary mt-4 inline-flex w-full items-center justify-center gap-2" disabled={buying}>
               {buying && <Loader2 size={16} className="animate-spin" />}
               {buying ? "Starting checkout…" : `Pay GH₵ ${selected.price.toFixed(2)}`}
@@ -444,16 +422,16 @@ function ShopSection({ products, slug, storeName }: { products: ShopItem[]; slug
             href={`/shop/${p.id}?store=${encodeURIComponent(slug)}`}
             className="card card-hover group flex flex-col overflow-hidden !p-0"
           >
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F1F3F6]">
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-mist">
               {p.coverUrl ? (
                 <img src={p.coverUrl} alt="" className="h-full w-full object-cover " />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-4xl font-bold text-primary/30">
+                <div className="flex h-full w-full items-center justify-center text-4xl font-semibold text-primary/30">
                   {p.title.slice(0, 1)}
                 </div>
               )}
               {p.outOfStock && (
-                <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-ghRed backdrop-blur">
+                <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-danger backdrop-blur">
                   Sold out
                 </span>
               )}
@@ -462,7 +440,7 @@ function ShopSection({ products, slug, storeName }: { products: ShopItem[]; slug
               {p.category && <p className="text-xs text-slate">{p.category}</p>}
               <p className="mt-1 line-clamp-2 text-[15px] font-semibold leading-snug text-ink">{p.title}</p>
               <div className="mt-auto flex items-center justify-between gap-2 pt-4">
-                <p className="whitespace-nowrap text-base font-bold tracking-tight text-ink sm:text-lg">GH₵ {p.price.toFixed(2)}</p>
+                <p className="whitespace-nowrap text-base font-semibold tracking-tight text-ink sm:text-lg">GH₵ {p.price.toFixed(2)}</p>
                 <span
                   className={`hidden rounded-md px-3 py-1.5 text-xs font-semibold transition sm:inline-block ${
                     p.outOfStock ? "bg-ink/[0.05] text-ink/40" : "bg-primary text-white group-hover:bg-primary/90"
@@ -477,7 +455,7 @@ function ShopSection({ products, slug, storeName }: { products: ShopItem[]; slug
       </div>
       {list.length === 0 && <p className="mt-10 text-center text-sm text-slate">No products match your search.</p>}
 
-      <div className="mt-12 grid gap-4 rounded-2xl bg-ink/[0.03] p-6 text-sm sm:grid-cols-3">
+      <div className="mt-12 grid gap-4 rounded-xl bg-ink/[0.03] p-6 text-sm sm:grid-cols-3">
         <div className="flex items-start gap-3"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-primary" /><p><span className="font-semibold">Secure payment</span><br /><span className="text-slate">Pay with MoMo or card through Paystack.</span></p></div>
         <div className="flex items-start gap-3"><Zap size={18} className="mt-0.5 shrink-0 text-primary" /><p><span className="font-semibold">Fast delivery</span><br /><span className="text-slate">Most orders arrive right after payment.</span></p></div>
         <div className="flex items-start gap-3"><MessageCircle size={18} className="mt-0.5 shrink-0 text-primary" /><p><span className="font-semibold">Real support</span><br /><span className="text-slate">Chat with the store owner on WhatsApp.</span></p></div>

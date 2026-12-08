@@ -16,9 +16,9 @@ type Product = {
 type Related = { id: string; title: string; price: number; coverUrl?: string; platform?: string; productType: string };
 
 const FAQS = [
-  { q: "How is this product delivered?", a: "After your payment is confirmed, you receive your product on the confirmation page — instantly for instant-delivery items, or as described in the instructions." },
+  { q: "How is this product delivered?", a: "After your payment is confirmed, you receive your product on the confirmation page: instantly for instant-delivery items, or as described in the instructions." },
   { q: "What information do I need to provide?", a: "Just a valid email address for your order and updates. Provide only the information requested in the order form." },
-  { q: "How do I track my order?", a: "Keep your payment reference from checkout — you can use it to track your order status." },
+  { q: "How do I track my order?", a: "Keep your payment reference from checkout. You can use it to track your order status." },
   { q: "When does fulfilment start?", a: "Fulfilment begins as soon as your payment is verified by our system." },
 ];
 
@@ -132,7 +132,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
   if (notFound) {
     return (
       <div className="mx-auto max-w-md px-5 py-20 text-center">
-        <h1 className="text-2xl font-bold">Product not found</h1>
+        <h1 className="text-2xl font-semibold">Product not found</h1>
         <Link href="/shop" className="mt-4 inline-block text-primary hover:underline">← Back to shop</Link>
       </div>
     );
@@ -143,7 +143,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-5 py-8">
+    <div className="container-page py-10 sm:py-14">
       {store ? (
         <Link href={`/store/${store.slug}?tab=shop`} className="inline-flex items-center gap-1 text-sm text-primary hover:underline"><ArrowLeft size={15} /> Back to {store.name}&rsquo;s store</Link>
       ) : (
@@ -159,15 +159,15 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
               : <div className="flex h-full w-full items-center justify-center text-slate">No image</div>}
           </div>
           <div className="mt-4 flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+            <p className="text-[13px] font-medium text-slate">
               {product.productType === "BOOSTING" ? (product.platform || product.category || "Digital") : (product.category || "Digital")}
             </p>
-            {product.productType === "BOOSTING" && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase text-primary">Boosting</span>}
+            {product.productType === "BOOSTING" && <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold text-primary">Boosting</span>}
           </div>
           <h1 className="page-title">{product.title}</h1>
           {product.description && <p className="mt-2 text-sm text-slate">{product.description}</p>}
 
-          <div className="mt-4 divide-y divide-ink/5 rounded-xl border border-ink/10 text-sm">
+          <div className="mt-4 divide-y divide-ink/5 rounded-xl border border-border text-sm">
             <Row label="Price" value={`GH₵ ${product.price.toFixed(2)}`} strong />
             <Row label="How you'll receive it" value={receiveLabel(product)} />
             <Row label="Stock" value={product.outOfStock ? "Out of stock" : product.stock == null ? "Available" : `${product.stock} available`} />
@@ -185,7 +185,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
         {/* Right: order form */}
         <div className="card">
           <p className="eyebrow">Order details</p>
-          <h2 className="mt-1 text-2xl font-bold">Complete your order</h2>
+          <h2 className="mt-1 text-2xl font-semibold">Complete your order</h2>
           <p className="mt-1 text-sm text-slate">Provide the details needed to process your order.</p>
 
           {product.instructions && (
@@ -212,7 +212,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
                     key={m}
                     type="button"
                     onClick={() => setDeliveryMethod(m)}
-                    className={`rounded-xl border px-3 py-2.5 text-sm font-medium transition ${deliveryMethod === m ? "border-primary bg-primary/5 text-primary" : "border-ink/10 hover:border-primary/30"}`}
+                    className={`rounded-xl border px-3 py-2.5 text-sm font-medium transition ${deliveryMethod === m ? "border-primary bg-primary/5 text-primary" : "border-border hover:border-primary/30"}`}
                   >
                     {deliveryMethodLabel(m)}
                   </button>
@@ -227,7 +227,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
               <label className="label mt-4">Choose a package</label>
               <select className="field" value={chosenOption} onChange={(e) => setChosenOption(e.target.value)}>
                 {options.map((o) => (
-                  <option key={o.name} value={o.name}>{o.name} — GH₵ {o.price.toFixed(2)}</option>
+                  <option key={o.name} value={o.name}>{o.name} · GH₵{o.price.toFixed(2)}</option>
                 ))}
               </select>
             </>
@@ -247,11 +247,11 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
           <label className="label mt-4">Note (optional)</label>
           <textarea className="field" rows={2} placeholder="Any final instruction for us." value={note} onChange={(e) => setNote(e.target.value)} />
 
-          {error && <p className="mt-3 text-sm text-ghRed">{error}</p>}
+          {error && <p className="mt-3 text-sm text-danger">{error}</p>}
 
           <button onClick={buy} disabled={buying || product.outOfStock} className="btn-primary mt-4 inline-flex w-full items-center justify-center gap-2 disabled:opacity-50">
             {buying && <Loader2 size={16} className="animate-spin" />}
-            {product.outOfStock ? "Out of stock" : buying ? "Starting payment…" : `Continue to payment — GH₵ ${effectivePrice.toFixed(2)}`}
+            {product.outOfStock ? "Out of stock" : buying ? "Starting payment…" : `Continue to payment · GH₵${effectivePrice.toFixed(2)}`}
           </button>
 
           {/* Order on WhatsApp — for customers who prefer to order directly */}
@@ -260,7 +260,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
               href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hi, I want to order: ${product.title} (GH₵ ${product.price.toFixed(2)})${note ? `\nNote: ${note}` : ""}`)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3 flex w-full items-center gap-3 rounded-xl border border-ink/10 px-4 py-3 text-left transition hover:bg-mist"
+              className="mt-3 flex w-full items-center gap-3 rounded-xl border border-border px-4 py-3 text-left transition hover:bg-mist"
             >
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#25D366] text-white">
                 <MessageCircle size={18} />
@@ -277,8 +277,8 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
       {/* Info tabs */}
       <div className="card mt-8">
         <p className="eyebrow">Product information</p>
-        <h2 className="mt-1 text-xl font-bold">Everything you need before you order</h2>
-        <div className="mt-4 flex flex-wrap gap-2 border-b border-ink/10 pb-3">
+        <h2 className="mt-1 text-xl font-semibold">Everything you need before you order</h2>
+        <div className="mt-4 flex flex-wrap gap-2 border-b border-border pb-3">
           {([["about", "About"], ["how", "How it works"], ["req", "Requirements"]] as const).map(([k, label]) => (
             <button key={k} onClick={() => setTab(k)} className={`chip ${tab === k ? "chip-active" : ""}`}>{label}</button>
           ))}
@@ -305,7 +305,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
       {/* FAQ */}
       <div className="mt-8">
         <p className="eyebrow">Questions customers ask</p>
-        <h2 className="mt-1 text-xl font-bold">Frequently asked questions</h2>
+        <h2 className="mt-1 text-xl font-semibold">Frequently asked questions</h2>
         <div className="mt-4 space-y-2">
           {FAQS.map((f, i) => (
             <div key={i} className="card !p-0">
@@ -322,7 +322,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
       {related.length > 0 && (
         <div className="mt-8">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold">Related products</h2>
+            <h2 className="text-xl font-semibold">Related products</h2>
             <Link href="/shop" className="text-sm text-primary hover:underline">View store</Link>
           </div>
           <div className="mt-4 flex gap-4 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -332,7 +332,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
                   {r.coverUrl ? <img src={r.coverUrl} alt={r.title} loading="lazy" decoding="async" className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center text-slate">No image</div>}
                 </div>
                 <p className="mt-2 font-semibold text-ink">{r.title}</p>
-                <p className="mt-0.5 font-bold text-primary">GH₵ {r.price.toFixed(2)}</p>
+                <p className="mt-0.5 font-semibold text-primary">GH₵ {r.price.toFixed(2)}</p>
                 <span className="mt-1 block text-sm text-primary">View product →</span>
               </Link>
             ))}
@@ -347,7 +347,7 @@ function Row({ label, value, strong }: { label: string; value: string; strong?: 
   return (
     <div className="flex items-center justify-between px-4 py-2.5">
       <span className="text-slate">{label}</span>
-      <span className={strong ? "font-bold text-ink" : "font-medium text-ink"}>{value}</span>
+      <span className={strong ? "font-semibold text-ink" : "font-medium text-ink"}>{value}</span>
     </div>
   );
 }

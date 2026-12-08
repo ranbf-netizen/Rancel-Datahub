@@ -2,18 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  Loader2,
-  Download,
-  TrendingUp,
-  Zap,
-  Star,
-  ArrowRight,
-  Clock,
-} from "lucide-react";
+import { Download, TrendingUp, Zap, ArrowRight, Clock, Search } from "lucide-react";
 import { ProductGridSkeleton } from "../components/Skeleton";
-import BoostingGraphic from "../components/BoostingGraphic";
-import SmsNumbersGraphic from "../components/SmsNumbersGraphic";
 
 type ProductOption = {
   name?: string;
@@ -136,145 +126,92 @@ export default function ShopPage() {
     return (
       <Link
         href={`/shop/${p.id}`}
-        className={`card card-hover group relative flex h-full flex-col overflow-hidden !p-0 text-left ${
+        className={`group relative flex h-full w-full flex-col overflow-hidden rounded-xl border border-border bg-white text-left transition-colors hover:border-[#B9BEC7] ${
           isOutOfStock ? "opacity-60" : ""
         }`}
       >
         {p.featured && (
-          <span className="absolute left-3 top-3 z-10 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-ink shadow">
+          <span className="absolute left-2.5 top-2.5 z-10 rounded-md bg-white px-1.5 py-0.5 text-[11px] font-semibold text-ink shadow-[0_1px_2px_rgba(0,0,0,0.12)]">
             Featured
           </span>
         )}
 
-        <div className="aspect-square w-full shrink-0 overflow-hidden bg-[#F1F3F6]">
+        <div className="aspect-[4/3] w-full shrink-0 overflow-hidden border-b border-border bg-mist">
           {p.coverUrl ? (
-            <img
-              src={p.coverUrl}
-              alt={p.title}
-              className="h-full w-full object-cover "
-            />
+            <img src={p.coverUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
           ) : (
-            <div className="flex h-full w-full items-center justify-center text-slate">
-              {boosting ? (
-                <TrendingUp size={30} />
-              ) : (
-                <Download size={30} />
-              )}
+            <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-ink/30">
+              {boosting ? <TrendingUp size={26} strokeWidth={1.5} /> : <Download size={26} strokeWidth={1.5} />}
+              {p.category && <span className="text-[12px] font-medium text-slate">{p.category}</span>}
             </div>
           )}
         </div>
 
-        <div className="flex flex-1 flex-col p-4">
-        <p className="line-clamp-2 text-[15px] font-semibold leading-snug text-ink">{p.title}</p>
+        <div className="flex flex-1 flex-col p-3.5 sm:p-4">
+          <p className="line-clamp-2 text-sm font-medium leading-snug text-ink sm:text-[15px]">{p.title}</p>
+          <p className="price mt-1.5 text-[15px] font-semibold text-ink">GH₵{p.price.toFixed(2)}</p>
 
-        <p className="mt-1 text-base font-bold tracking-tight text-ink">
-          GH₵ {p.price.toFixed(2)}
-        </p>
-
-        {isOutOfStock ? (
-          <p className="mt-0.5 text-xs font-semibold text-ghRed">
-            Out of stock
-          </p>
-        ) : displayStock !== null ? (
-          <p className="mt-0.5 text-xs font-semibold text-slate">
-            {displayStock} in stock
-          </p>
-        ) : boosting ? (
-          <p className="mt-0.5 text-xs text-slate">
-            {p.quantity || "Options available"}
-          </p>
-        ) : null}
-
-        {p.instantDelivery && (
-          <p className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-primary">
-            <Zap size={12} />
-            Instant delivery
-          </p>
-        )}
-
-        {p.deliveryEstimate && p.deliveryEstimate !== "Instant" && (
-          <p className="mt-1 inline-flex items-center gap-1 text-xs text-slate">
-            <Clock size={12} />
-            {p.deliveryEstimate}
-          </p>
-        )}
-
-        <span className="mt-auto flex items-center justify-between pt-3 text-sm font-medium text-primary">
-          View product
-          <ArrowRight size={16} />
-        </span>
+          <div className="mt-auto pt-2 text-[12.5px]">
+            {isOutOfStock ? (
+              <p className="font-medium text-[#C2261B]">Out of stock</p>
+            ) : p.instantDelivery ? (
+              <p className="inline-flex items-center gap-1 font-medium text-[#0F7B45]">
+                <Zap size={12} strokeWidth={2.25} /> Instant delivery
+              </p>
+            ) : p.deliveryEstimate && p.deliveryEstimate !== "Instant" ? (
+              <p className="inline-flex items-center gap-1 text-slate">
+                <Clock size={12} /> {p.deliveryEstimate}
+              </p>
+            ) : boosting ? (
+              <p className="text-slate">{p.quantity || "Options available"}</p>
+            ) : displayStock !== null ? (
+              <p className="text-slate">{displayStock} in stock</p>
+            ) : null}
+          </div>
         </div>
       </Link>
     );
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-5 py-10 sm:py-12">
-      <p className="eyebrow">Shop</p>
-      <h1 className="page-title">Digital products &amp; boosting</h1>
-      <p className="page-lead">
-        Subscriptions, accounts, templates and social media boosting. Pay securely and get most orders straight after payment.
-      </p>
-      <div className="mb-6 mt-6">
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search products…"
-          className="field !rounded-full !px-5 !py-3"
-        />
+    <div className="container-page py-10 sm:py-14">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p className="eyebrow">Shop</p>
+          <h1 className="page-title">Digital products and boosting</h1>
+          <p className="page-lead">
+            Subscriptions, accounts, templates and social media boosting. Most orders are delivered
+            right after payment.
+          </p>
+        </div>
+        <label className="relative block w-full lg:w-80">
+          <span className="sr-only">Search products</span>
+          <Search size={17} strokeWidth={1.75} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/40" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search products"
+            className="field !pl-10"
+          />
+        </label>
       </div>
 
-      {/* Social Media Boosting + SMS Numbers - one row, square-ish cards so they sit side by side on mobile too */}
-      <div className="mb-6 grid grid-cols-2 gap-3">
-        <Link
-          href="/shop/boosting"
-          className="card card-hover flex flex-col overflow-hidden !p-0"
-        >
-          <div className="aspect-square w-full">
-            <BoostingGraphic />
-          </div>
+      {/* Boosting shortcut */}
+      <Link
+        href="/shop/boosting"
+        className="group mt-8 flex items-center gap-4 rounded-xl border border-border bg-white p-4 transition-colors hover:border-[#B9BEC7] sm:p-5"
+      >
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-mist text-ink">
+          <TrendingUp size={20} strokeWidth={1.75} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-semibold text-ink">Social media boosting</span>
+          <span className="block text-[13px] text-slate">Followers, likes and views for Instagram, TikTok, YouTube and more</span>
+        </span>
+        <ArrowRight size={18} strokeWidth={1.75} className="shrink-0 text-ink/35 transition-colors group-hover:text-ink" />
+      </Link>
 
-          <div className="p-3">
-            <p className="text-xs font-medium text-slate">
-              Boosting
-            </p>
-
-            <p className="mt-0.5 text-sm font-semibold leading-snug text-ink">
-              Followers, likes &amp; views
-            </p>
-
-            <p className="mt-0.5 text-xs text-slate">
-              Tap to browse →
-            </p>
-          </div>
-        </Link>
-
-        {/*
-<Link
-  href="/shop/sms-numbers"
-  className="card hover-lift flex flex-col overflow-hidden !p-0"
->
-  <div className="aspect-square w-full overflow-hidden">
-    <SmsNumbersGraphic />
-  </div>
-
-  <div className="p-3">
-    <p className="text-xs font-medium text-slate">
-      SMS Numbers
-    </p>
-
-    <p className="mt-0.5 text-sm font-semibold leading-snug text-ink">
-      Rent a verification number
-    </p>
-
-    <p className="mt-0.5 text-xs text-slate">
-      Tap to browse →
-    </p>
-  </div>
-</Link>
-*/}
-      </div>
-
+      <div className="mt-8" />
       <div className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {categories.map((c) => (
           <button
@@ -290,23 +227,20 @@ export default function ShopPage() {
       </div>
 
       {loading && (
-        <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
           <ProductGridSkeleton count={8} />
         </div>
       )}
 
       {!loading && featured.length > 0 && (
         <section className="mt-8">
-          <h2 className="flex items-center gap-2 text-lg font-bold">
-            <Star size={18} className="text-mtn" />
-            Top picks
-          </h2>
+          <h2 className="text-lg font-semibold">Featured</h2>
 
-          <div className="mt-4 flex items-stretch gap-4 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="-mx-5 mt-4 flex snap-x items-stretch gap-3 overflow-x-auto px-5 pb-3 sm:mx-0 sm:gap-4 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {featured.map((p) => (
               <div
                 key={p.id}
-                className="flex w-[70%] shrink-0 snap-start sm:w-[45%] lg:w-[23%]"
+                className="flex w-[62%] shrink-0 snap-start sm:w-[40%] lg:w-[calc(25%-12px)]"
               >
                 <ProductCard p={p} />
               </div>
@@ -318,7 +252,7 @@ export default function ShopPage() {
       {!loading && (
         <section className="mt-10">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold">All products</h2>
+            <h2 className="text-lg font-semibold">All products</h2>
 
             <span className="text-sm text-slate">
               {filtered.length} result
@@ -327,9 +261,9 @@ export default function ShopPage() {
           </div>
 
           {filtered.length === 0 ? (
-            <p className="mt-6 text-slate">No products found.</p>
+            <p className="mt-6 rounded-xl border border-border p-8 text-center text-sm text-slate">No products match your search.</p>
           ) : (
-            <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
               {filtered.map((p) => (
                 <ProductCard key={p.id} p={p} />
               ))}

@@ -60,7 +60,7 @@ export default function AdminAfaPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">AFA Registrations</h1>
+      <h1 className="text-2xl font-semibold">AFA Registrations</h1>
 
       <form onSubmit={savePrice} className="card mt-6 max-w-sm">
         <p className="text-sm font-semibold">AFA Price</p>
@@ -83,7 +83,7 @@ export default function AdminAfaPage() {
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[760px] text-sm">
           <thead>
-            <tr className="border-b border-ink/10 text-left text-xs uppercase text-slate">
+            <tr className="border-b border-border text-left text-[13px] text-slate">
               <th className="py-2">Customer</th><th>Phone</th><th>Source</th><th>Amount</th><th>Payment</th><th>Supplier status</th><th>Issue</th>
             </tr>
           </thead>
@@ -96,7 +96,7 @@ export default function AdminAfaPage() {
                 <td>GH₵ {o.amount.toFixed(2)}</td>
                 <td>{o.paymentStatus}</td>
                 <td>{o.supplierStatus || "—"}</td>
-                <td className="max-w-[200px] whitespace-normal break-words text-xs text-ghRed">{o.failureReason || "—"}</td>
+                <td className="max-w-[200px] whitespace-normal break-words text-xs text-danger">{o.failureReason || "—"}</td>
               </tr>
             ))}
           </tbody>

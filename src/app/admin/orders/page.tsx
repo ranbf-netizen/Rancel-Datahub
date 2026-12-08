@@ -83,7 +83,7 @@ export default function AdminOrdersPage() {
     <div>
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Orders</h1>
+          <h1 className="text-2xl font-semibold">Orders</h1>
           <p className="mt-1 text-sm text-slate">Data bundle orders, newest first.</p>
         </div>
         <button onClick={() => load()} className="btn-secondary inline-flex items-center gap-2 !py-2 !text-sm">
@@ -93,7 +93,7 @@ export default function AdminOrdersPage() {
 
       {/* Data Bundle Orders */}
       <div className="card mt-6 p-0">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 px-5 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3">
           <div className="flex flex-wrap gap-2">
             {FILTERS.map((f) => (
               <button
@@ -118,7 +118,7 @@ export default function AdminOrdersPage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[860px] text-sm">
             <thead>
-              <tr className="border-b border-ink/10 text-left text-xs uppercase text-slate">
+              <tr className="border-b border-border text-left text-[13px] text-slate">
                 <th className="px-5 py-3">Date</th><th>Customer</th><th>Bundle</th><th>Recipient</th><th>Amount</th><th>Payment</th><th>Fulfillment</th><th className="px-5">Action</th>
               </tr>
             </thead>
@@ -160,7 +160,7 @@ export default function AdminOrdersPage() {
 
 function Pager({ page, totalPages, onChange, count }: { page: number; totalPages: number; onChange: (p: number) => void; count: number }) {
   return (
-    <div className="flex items-center justify-between border-t border-ink/10 px-5 py-3 text-sm">
+    <div className="flex items-center justify-between border-t border-border px-5 py-3 text-sm">
       <span className="text-slate">{count} order{count === 1 ? "" : "s"}</span>
       <div className="flex items-center gap-3">
         <span className="text-slate">Page {page} of {totalPages}</span>

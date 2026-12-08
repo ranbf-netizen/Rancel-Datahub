@@ -2,7 +2,45 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ShieldCheck } from "lucide-react";
+
+const WHATSAPP = `https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "233593064505"}`;
+
+const COLUMNS: { title: string; links: { href: string; label: string; external?: boolean }[] }[] = [
+  {
+    title: "Buy",
+    links: [
+      { href: "/data", label: "Data bundles" },
+      { href: "/results", label: "Results checker" },
+      { href: "/shop", label: "Shop" },
+      { href: "/tools", label: "AI tools" },
+    ],
+  },
+  {
+    title: "Business",
+    links: [
+      { href: "/agents", label: "Become an agent" },
+      { href: "/afa", label: "AFA registration" },
+      { href: "/api-docs", label: "API" },
+    ],
+  },
+  {
+    title: "Help",
+    links: [
+      { href: "/track", label: "Track an order" },
+      { href: "/faq", label: "FAQ" },
+      { href: "/contact", label: "Contact" },
+      { href: WHATSAPP, label: "WhatsApp", external: true },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { href: "/about", label: "About" },
+      { href: "/privacy", label: "Privacy" },
+      { href: "/terms", label: "Terms" },
+    ],
+  },
+];
 
 export default function Footer() {
   const pathname = usePathname();
@@ -10,71 +48,46 @@ export default function Footer() {
   if (pathname === "/login" || pathname === "/register") return null;
 
   return (
-    <footer className="mt-20 border-t border-ink/[0.06] bg-[#FAFBFC]">
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-8 gap-y-10 px-5 py-14 md:grid-cols-5">
-        <div className="col-span-2 md:col-span-1">
-          <p className="text-lg font-bold text-ink">
+    <footer className="mt-16 border-t border-border bg-mist sm:mt-20">
+      <div className="container-page grid grid-cols-2 gap-x-6 gap-y-8 py-10 sm:grid-cols-4 lg:grid-cols-6 lg:py-14">
+        <div className="col-span-2">
+          <p className="text-[17px] font-semibold text-ink">
             RanCel <span className="text-primary">DataHub</span>
           </p>
-          <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink/60">Data bundles, results checkers and digital products for Ghana, delivered fast.</p>
-          <div className="mt-4 flex gap-1.5">
-            <span className="h-1.5 w-5 rounded-full bg-ghRed" />
-            <span className="h-1.5 w-5 rounded-full bg-ghGold" />
-            <span className="h-1.5 w-5 rounded-full bg-ghGreen" />
+          <p className="mt-2 max-w-[17rem] text-sm leading-relaxed text-slate">
+            Data bundles, results checkers and digital products for Ghana.
+          </p>
+          <div className="mt-4 flex gap-1" aria-hidden>
+            <span className="h-1 w-4 rounded-full bg-ghRed" />
+            <span className="h-1 w-4 rounded-full bg-ghGold" />
+            <span className="h-1 w-4 rounded-full bg-ghGreen" />
           </div>
         </div>
 
-        <div>
-          <p className="text-sm font-semibold text-ink">Product</p>
-          <ul className="mt-4 space-y-2.5 text-sm text-ink/70">
-            <li><Link href="/data" className="hover:text-primary">Buy Data</Link></li>
-            <li><Link href="/track" className="hover:text-primary">Track Order</Link></li>
-            <li><Link href="/agents" className="hover:text-primary">Become an Agent</Link></li>
-            <li><Link href="/results" className="hover:text-primary">Results Checker</Link></li>
-          </ul>
-        </div>
-
-        <div>
-          <p className="text-sm font-semibold text-ink">Company</p>
-          <ul className="mt-4 space-y-2.5 text-sm text-ink/70">
-            <li><Link href="/about" className="hover:text-primary">About</Link></li>
-            <li><Link href="/contact" className="hover:text-primary">Contact</Link></li>
-            <li><Link href="/faq" className="hover:text-primary">FAQ</Link></li>
-          </ul>
-        </div>
-
-        <div>
-          <p className="text-sm font-semibold text-ink">Legal</p>
-          <ul className="mt-4 space-y-2.5 text-sm text-ink/70">
-            <li><Link href="/privacy" className="hover:text-primary">Privacy Policy</Link></li>
-            <li><Link href="/terms" className="hover:text-primary">Terms & Conditions</Link></li>
-          </ul>
-        </div>
-
-        <div>
-          <p className="text-sm font-semibold text-ink">Support</p>
-          <ul className="mt-4 space-y-2.5 text-sm text-ink/70">
-            <li>
-              <a
-                href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "233593064505"}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-primary"
-              >
-                WhatsApp
-              </a>
-            </li>
-            <li><Link href="/faq" className="hover:text-primary">Help Center</Link></li>
-          </ul>
-        </div>
+        {COLUMNS.map((col) => (
+          <div key={col.title}>
+            <p className="text-[13px] font-medium text-ink">{col.title}</p>
+            <ul className="mt-2.5 space-y-1.5 text-sm text-slate sm:space-y-2">
+              {col.links.map((l) => (
+                <li key={l.label}>
+                  {l.external ? (
+                    <a href={l.href} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-ink">
+                      {l.label}
+                    </a>
+                  ) : (
+                    <Link href={l.href} className="transition-colors hover:text-ink">{l.label}</Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
 
-      <div className="border-t border-ink/[0.06]">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-5 py-5 text-xs text-ink/50 sm:flex-row">
-          <p>© {new Date().getFullYear()} RanCel DataHub. All rights reserved.</p>
-          <p className="inline-flex items-center gap-1.5">
-            <ShieldCheck size={13} className="text-primary" /> Payments secured by Paystack
-          </p>
+      <div className="border-t border-border">
+        <div className="container-page flex flex-col gap-1 py-5 text-[13px] text-slate sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} RanCel DataHub</p>
+          <p>Payments processed securely by Paystack</p>
         </div>
       </div>
     </footer>

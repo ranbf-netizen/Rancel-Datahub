@@ -312,7 +312,7 @@ export default function AdminDigitalProducts() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Shop Products</h1>
+      <h1 className="text-2xl font-semibold">Shop Products</h1>
 
       <p className="mt-1 text-sm text-slate">
         Add digital products and social media boosting services.
@@ -927,7 +927,7 @@ export default function AdminDigitalProducts() {
         </div>
 
         {error && (
-          <p className="text-sm text-ghRed">
+          <p className="text-sm text-danger">
             {error}
           </p>
         )}
@@ -956,7 +956,7 @@ export default function AdminDigitalProducts() {
       <div className="mt-8 overflow-x-auto">
         <table className="w-full min-w-[720px] text-sm">
           <thead>
-            <tr className="border-b border-ink/10 text-left text-xs uppercase text-slate">
+            <tr className="border-b border-border text-left text-[13px] text-slate">
               <th className="py-2">Title</th>
               <th>Type</th>
               <th>Price</th>
@@ -1024,7 +1024,7 @@ export default function AdminDigitalProducts() {
 
                   {p.stock !== null &&
                     p.stock <= 5 && (
-                      <span className="ml-1 text-[10px] font-semibold text-ghRed">
+                      <span className="ml-1 text-[10px] font-semibold text-danger">
                         {p.stock <= 0 ? "OUT" : "LOW"}
                       </span>
                     )}
@@ -1055,7 +1055,7 @@ export default function AdminDigitalProducts() {
                     <button
                       type="button"
                       onClick={() => remove(p.id)}
-                      className="inline-flex items-center gap-1 rounded-md border border-ghRed/30 px-2 py-1 text-xs text-ghRed hover:bg-ghRed/5"
+                      className="inline-flex items-center gap-1 rounded-md border border-danger/30 px-2 py-1 text-xs text-danger hover:bg-danger/5"
                     >
                       <Trash2 size={13} />
                       Delete
@@ -1245,7 +1245,7 @@ function OptionsEditor({
           <button
             type="button"
             onClick={() => removePackage(index)}
-            className="rounded-md border border-ghRed/30 px-2 py-2 text-xs text-ghRed hover:bg-ghRed/5"
+            className="rounded-md border border-danger/30 px-2 py-2 text-xs text-danger hover:bg-danger/5"
             title="Remove package"
           >
             ✕

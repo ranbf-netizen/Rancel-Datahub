@@ -3,7 +3,7 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Loader2, Eye, EyeOff, LogIn } from "lucide-react";
+import { Loader2, Eye, EyeOff } from "lucide-react";
 
 export default function LoginPage() {
   return (
@@ -12,8 +12,6 @@ export default function LoginPage() {
     </Suspense>
   );
 }
-
-const CREAM = "#FAF3E0";
 
 function LoginPageInner() {
   const router = useRouter();
@@ -45,33 +43,36 @@ function LoginPageInner() {
     router.refresh();
   }
 
-  const inputClass =
-    "w-full rounded-lg border border-ink/15 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/40 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30";
-  const labelClass = "mb-1.5 block text-sm font-medium text-ink/80";
+  const inputClass = "field";
+  const labelClass = "label";
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-[#F0F2F5] px-5 py-16">
-      <div className="relative w-full max-w-sm rounded-xl border border-ink/10 bg-white p-8 shadow-[0_2px_12px_rgba(0,0,0,0.08)]">
-        <h1 className="text-2xl font-semibold text-ink">Log in</h1>
-        <p className="mt-1 text-sm text-ink/60">Welcome back</p>
+    <div className="flex min-h-[calc(100vh-3.5rem)] items-start justify-center bg-mist px-5 py-12 sm:items-center sm:py-16 lg:min-h-[calc(100vh-4rem)]">
+      <div className="w-full max-w-[400px] rounded-xl border border-border bg-white p-6 sm:p-8">
+        <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-ink">Log in</h1>
+        <p className="mt-1 text-[15px] text-slate">Welcome back</p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label className={labelClass}>Email or phone</label>
+            <label htmlFor="login-id" className={labelClass}>Email or phone</label>
             <input
+              id="login-id"
+              autoComplete="username"
               className={inputClass}
-              style={{ backgroundColor: CREAM }}
+             
               value={emailOrPhone}
               onChange={(e) => setEmailOrPhone(e.target.value)}
               required
             />
           </div>
           <div>
-            <label className={labelClass}>Password</label>
+            <label htmlFor="login-pw" className={labelClass}>Password</label>
             <div className="relative">
               <input
+                id="login-pw"
+                autoComplete="current-password"
                 className={inputClass + " pr-11"}
-                style={{ backgroundColor: CREAM }}
+               
                 type={showPw ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -87,13 +88,13 @@ function LoginPageInner() {
               </button>
             </div>
           </div>
-          {error && <p className="text-sm text-red-600">{error}</p>}
-          <button className="btn-primary inline-flex w-full items-center justify-center gap-2" disabled={loading}>
-  {loading ? <Loader2 size={18} className="animate-spin" /> : <><LogIn size={16} /> Log in</>}
+          {error && <p className="rounded-lg border border-[#F3C6C2] bg-[#FDF3F2] px-3 py-2 text-sm text-[#B42318]" role="alert">{error}</p>}
+          <button className="btn-primary w-full !py-3" disabled={loading}>
+  {loading ? <Loader2 size={18} className="animate-spin" /> : <>Log in</>}
 </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-ink/60">
+        <p className="mt-6 border-t border-border pt-5 text-center text-sm text-slate">
           Don&rsquo;t have an account?{" "}
           <Link href="/register" className="font-medium text-primary hover:underline">Create one</Link>
         </p>

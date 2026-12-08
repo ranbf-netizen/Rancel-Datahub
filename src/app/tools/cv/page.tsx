@@ -36,7 +36,7 @@ export default function CvTool() {
       const t = line.trim();
       if (!t || /^[-=]{3,}$/.test(t)) return <div key={i} className="h-3" />;
       if (/^#{1,6}\s+/.test(t))
-        return <h2 key={i} className="mt-3 mb-1 text-base font-bold uppercase tracking-wide text-ink">{t.replace(/^#{1,6}\s+/, "")}</h2>;
+        return <h2 key={i} className="mt-3 mb-1 text-base font-semibold uppercase tracking-wide text-ink">{t.replace(/^#{1,6}\s+/, "")}</h2>;
       const html = t.replace(/^\*\s+/, "• ").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\*(.+?)\*/g, "<em>$1</em>");
       return <p key={i} className="text-sm leading-relaxed text-ink/80" dangerouslySetInnerHTML={{ __html: html }} />;
     });
@@ -65,9 +65,9 @@ export default function CvTool() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-5 py-12">
+    <div className="mx-auto max-w-2xl px-5 py-10 sm:py-14">
       <Link href="/tools" className="text-sm text-primary hover:underline">← All AI tools</Link>
-      <h1 className="mt-2 text-3xl font-bold">AI CV Assistant</h1>
+      <h1 className="mt-2 text-3xl font-semibold">AI CV Assistant</h1>
       <p className="mt-1 text-slate">Fill in your details and generate a professional CV.</p>
 
       <div className="card mt-6 space-y-4">
@@ -77,7 +77,7 @@ export default function CvTool() {
         <div><label className="label">Education</label><textarea className="field" rows={2} value={form.education} onChange={(e) => update("education", e.target.value)} /></div>
         <div><label className="label">Skills</label><textarea className="field" rows={2} value={form.skills} onChange={(e) => update("skills", e.target.value)} /></div>
 
-        {error && <p className="text-sm text-ghRed">{error}</p>}
+        {error && <p className="text-sm text-danger">{error}</p>}
 
         <button onClick={generate} disabled={loading} className="btn-primary inline-flex items-center gap-2 disabled:opacity-50">
           {loading && <Loader2 size={16} className="animate-spin" />}
@@ -88,7 +88,7 @@ export default function CvTool() {
       {cv && (
         <div className="card mt-6">
           <div className="space-y-0.5">{render(cv)}</div>
-          <div className="mt-4 flex gap-2 border-t border-ink/10 pt-3">
+          <div className="mt-4 flex gap-2 border-t border-border pt-3">
             <button onClick={downloadPdf} className="btn-primary inline-flex items-center gap-2 !py-1.5 !text-sm"><Download size={14} /> Download PDF</button>
             <button onClick={() => { navigator.clipboard.writeText(cv); setCopied(true); setTimeout(() => setCopied(false), 2000); }} className="btn-secondary inline-flex items-center gap-2 !py-1.5 !text-sm">
               {copied ? <Check size={14} /> : <Copy size={14} />}{copied ? "Copied" : "Copy text"}

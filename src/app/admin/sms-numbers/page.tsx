@@ -84,7 +84,7 @@ export default function AdminSmsNumbers() {
     <div>
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">SMS Numbers</h1>
+          <h1 className="text-2xl font-semibold">SMS Numbers</h1>
           <p className="mt-1 text-sm text-slate">Rental orders, your SMSPool balance, and pricing.</p>
         </div>
         <button onClick={load} className="btn-secondary inline-flex items-center gap-2 !py-2 !text-sm">
@@ -95,18 +95,18 @@ export default function AdminSmsNumbers() {
       <div className="mt-6 grid gap-6 sm:grid-cols-2">
         {/* Panel balance */}
         <div className="card">
-          <p className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-ink/60">
+          <p className="inline-flex items-center gap-2 text-sm font-medium text-ink">
             <Wallet size={16} /> SMSPool balance
           </p>
           {balanceError ? (
-            <p className="mt-2 text-sm text-ghRed">Couldn&rsquo;t fetch balance — {balanceError}</p>
+            <p className="mt-2 text-sm text-danger">Couldn&rsquo;t fetch balance — {balanceError}</p>
           ) : balance === null ? (
             <p className="mt-2 text-sm text-ink/50">Checking…</p>
           ) : (
             <>
-              <p className="mt-2 text-3xl font-bold">${balance.toFixed(2)}</p>
+              <p className="mt-2 text-3xl font-semibold">${balance.toFixed(2)}</p>
               {balance <= LOW_BALANCE && (
-                <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-red-600">
+                <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-danger">
                   <AlertTriangle size={14} /> Low balance — top up SMSPool or orders will fail.
                 </p>
               )}
@@ -117,7 +117,7 @@ export default function AdminSmsNumbers() {
 
         {/* Pricing settings - independent from boosting's markup */}
         <div className="card">
-          <p className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-ink/60">
+          <p className="inline-flex items-center gap-2 text-sm font-medium text-ink">
             <Smartphone size={16} /> Pricing
           </p>
           <div className="mt-3 grid grid-cols-2 gap-3">
@@ -141,11 +141,11 @@ export default function AdminSmsNumbers() {
 
       {/* Orders table */}
       <div className="card mt-6 p-0">
-        <div className="border-b border-ink/10 px-5 py-3"><h2 className="font-semibold">SMS number orders</h2></div>
+        <div className="border-b border-border px-5 py-3"><h2 className="font-semibold">SMS number orders</h2></div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-sm">
             <thead>
-              <tr className="border-b border-ink/10 text-left text-xs uppercase text-slate">
+              <tr className="border-b border-border text-left text-[13px] text-slate">
                 <th className="px-5 py-3">Date</th><th>Customer</th><th>Service</th><th>Country</th><th>Number</th><th>Code</th><th>Amount</th><th>Payment</th><th>Status</th>
               </tr>
             </thead>
@@ -175,7 +175,7 @@ export default function AdminSmsNumbers() {
         {loading && <p className="px-5 py-4 text-sm text-slate"><Loader2 size={14} className="mr-1 inline animate-spin" /> Loading…</p>}
 
         {orders.length > ORDERS_PER_PAGE && (
-          <div className="flex items-center justify-between border-t border-ink/10 px-5 py-3 text-sm">
+          <div className="flex items-center justify-between border-t border-border px-5 py-3 text-sm">
             <span className="text-slate">
               {orders.length} order{orders.length === 1 ? "" : "s"}
             </span>

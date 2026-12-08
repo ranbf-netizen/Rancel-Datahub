@@ -103,7 +103,7 @@ export default function AiTool({
   return (
     <div className="mx-auto max-w-2xl px-5 py-12">
       <Link href="/tools" className="text-sm text-primary hover:underline">← All AI tools</Link>
-      <h1 className="mt-2 text-3xl font-bold">{title}</h1>
+      <h1 className="mt-2 text-3xl font-semibold">{title}</h1>
       <p className="mt-1 text-slate">{description}</p>
       {creditsLeft !== null && (
         <p className="mt-2 inline-block rounded-full bg-mist px-3 py-1 text-xs font-medium text-ink/70">
@@ -115,9 +115,9 @@ export default function AiTool({
       {gate === "AUTH" && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 px-5" onClick={() => setGate(null)}>
           <div onClick={(e) => e.stopPropagation()} className="card w-full max-w-sm text-center">
-            <h2 className="text-lg font-bold">Create a free account</h2>
+            <h2 className="text-lg font-semibold">Create a free account</h2>
             <p className="mt-2 text-sm text-slate">
-              Sign up to use RanCel&rsquo;s AI tools — you get <span className="font-semibold text-ink">5 free credits</span> to start.
+              Sign up to use RanCel&rsquo;s AI tools. You get <span className="font-semibold text-ink">5 free credits</span> to start.
               Generate CVs, adverts, captions and more in seconds.
             </p>
             <a href="/register" className="btn-primary mt-4 block">Sign up free</a>
@@ -130,13 +130,13 @@ export default function AiTool({
       {gate === "NO_CREDITS" && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 px-5" onClick={() => setGate(null)}>
           <div onClick={(e) => e.stopPropagation()} className="card w-full max-w-sm text-center">
-            <h2 className="text-lg font-bold">You&rsquo;re out of credits</h2>
+            <h2 className="text-lg font-semibold">You&rsquo;re out of credits</h2>
             <p className="mt-2 text-sm text-slate">
               Get <span className="font-semibold text-ink">10 more credits for GH₵ 5</span> and keep generating.
             </p>
             <button onClick={buyCredits} disabled={buying} className="btn-primary mt-4 inline-flex w-full items-center justify-center gap-2">
               {buying && <Loader2 size={16} className="animate-spin" />}
-              {buying ? "Starting…" : "Buy 10 credits — GH₵ 5"}
+              {buying ? "Starting…" : "Buy 10 credits · GH₵5"}
             </button>
           </div>
         </div>
@@ -158,7 +158,7 @@ export default function AiTool({
           </div>
         ))}
 
-        {error && <p className="text-sm text-ghRed">{error}</p>}
+        {error && <p className="text-sm text-danger">{error}</p>}
 
         <button onClick={generate} disabled={loading} className="btn-primary inline-flex items-center gap-2 disabled:opacity-50">
           {loading && <Loader2 size={16} className="animate-spin" />}

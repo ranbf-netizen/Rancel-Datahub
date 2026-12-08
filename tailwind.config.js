@@ -7,12 +7,13 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        ink: "#0F172A",     // solid charcoal-navy, primary text + dark section bg
+        // Neutral, slightly warm-cool greys. One accent blue. See globals.css.
+        ink: "#15171C",     // primary text + the dark hero/section background
         paper: "#FFFFFF",   // page background
-        primary: "#2563EB", // single solid brand blue - buttons, links, active states
-        mist: "#F1F5F9",    // light section/card background
-        slate: "#64748B",   // muted secondary text
-        border: "#E2E8F0",  // standard border color
+        primary: "#1F5BD8", // brand blue: primary buttons, links, selected states
+        mist: "#F4F5F7",    // quiet section / inset background
+        slate: "#5B616E",   // secondary text (AA on white and on mist)
+        border: "#E3E5E9",  // hairlines
 
         // Real network brand colors, used deliberately (network dots, tabs, accents)
         mtn: "#FFCC08",
@@ -20,13 +21,18 @@ module.exports = {
         airteltigo: "#0033A0",
 
         // Ghana flag accent - used sparingly (footer only)
+        // Status colours: only for state (errors, success, warnings)
+        danger: "#C2261B",
+        success: "#0F7B45",
+        warning: "#B45309",
+
         ghRed: "#CE1126",
         ghGold: "#FCD116",
         ghGreen: "#006B3F",
       },
+      maxWidth: { page: "72rem" },
       fontFamily: {
-        display: ["var(--font-space-grotesk)", "'Space Grotesk'", "sans-serif"],
-        body: ["var(--font-inter)", "'Inter'", "sans-serif"],
+        body: ["var(--font-inter)", "Inter", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
       },
     },
   },
