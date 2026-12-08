@@ -2,9 +2,6 @@
 
 import { useEffect, useState } from "react";
 import FloatingJoinButton from "../components/FloatingJoinButton";
-import StatusBadge from "../components/StatusBadge";
-import { DashboardSkeleton } from "../components/Skeleton";
-import { Wallet, Coins, ShoppingCart, TrendingUp } from "lucide-react";
 
 
 type Profile = {
@@ -77,7 +74,7 @@ export default function AgentDashboard() {
 
   useEffect(load, []);
 
-  if (loading) return <DashboardSkeleton />;
+  if (loading) return <div className="mx-auto max-w-5xl px-5 py-16 text-sm text-slate">Loading…</div>;
 
   if (notApplied) {
     return (
@@ -110,17 +107,15 @@ export default function AgentDashboard() {
   const txSlice = transactions.slice((txPage - 1) * PER_PAGE, txPage * PER_PAGE);
 
   return (
-    <div className="dash mx-auto max-w-5xl px-5 py-10">
-      <p className="eyebrow">Agent</p>
-      <h1 className="page-title">Your dashboard</h1>
-      <p className="page-lead">Your balances, sales and earnings at a glance.</p>
+    <div className="mx-auto max-w-5xl px-5 py-10">
+      <h1 className="text-2xl font-bold">Agent Dashboard</h1>
 
       {/* Wallet + stats */}
       <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard icon={Wallet} label="Top-up wallet (for orders)" value={`GH₵ ${profile!.walletBalance.toFixed(2)}`} highlight />
-        <StatCard icon={Coins} label="Earnings (withdrawable)" value={`GH₵ ${(profile!.earningsBalance ?? 0).toFixed(2)}`} highlight />
-        <StatCard icon={ShoppingCart} label="Today's sales" value={String(stats?.todaySalesCount ?? 0)} />
-        <StatCard icon={TrendingUp} label="Total profit" value={`GH₵ ${(stats?.totalProfit ?? 0).toFixed(2)}`} />
+        <StatCard label="Top-up Wallet (for orders)" value={`GH₵ ${profile!.walletBalance.toFixed(2)}`} highlight />
+        <StatCard label="Earnings (withdrawable)" value={`GH₵ ${(profile!.earningsBalance ?? 0).toFixed(2)}`} highlight />
+        <StatCard label="Today's Sales" value={String(stats?.todaySalesCount ?? 0)} />
+        <StatCard label="Total Profit" value={`GH₵ ${(stats?.totalProfit ?? 0).toFixed(2)}`} />
       </div>
 
       {/* Quick actions */}
@@ -153,10 +148,10 @@ export default function AgentDashboard() {
         </div>
       </div>
 
-      <div className="card mt-4 overflow-x-auto !p-2">
+      <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[640px] text-sm">
           <thead>
-            <tr>
+            <tr className="border-b border-ink/10 text-left text-xs uppercase text-slate">
               <th className="py-2">Customer</th><th>Phone</th><th>Town</th><th>Occupation</th><th>Amount</th><th>Status</th>
             </tr>
           </thead>
@@ -168,22 +163,22 @@ export default function AgentDashboard() {
                 <td>{o.town}</td>
                 <td>{o.occupation}</td>
                 <td>GH₵ {o.amount.toFixed(2)}</td>
-                <td><StatusBadge status={o.supplierStatus || o.paymentStatus} /></td>
+                <td>{o.supplierStatus || o.paymentStatus}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        {afaOffers.length === 0 && <p className="px-3 py-4 text-sm text-slate">No AFA offers yet.</p>}
+        {afaOffers.length === 0 && <p className="mt-3 text-sm text-slate">No AFA offers yet.</p>}
       </div>
       <Pager page={afaPage} totalPages={Math.max(1, Math.ceil(afaOffers.length / PER_PAGE))} onChange={setAfaPage} count={afaOffers.length} />
 
       {/* Store sales */}
       <h2 className="mt-10 text-lg font-semibold">Store Sales</h2>
       <p className="text-xs text-slate">Orders customers placed through your store link. Commission is added to your earnings once an order is delivered.</p>
-      <div className="card mt-3 overflow-x-auto !p-2">
+      <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[620px] text-sm">
           <thead>
-            <tr>
+            <tr className="border-b border-ink/10 text-left text-xs uppercase text-slate">
               <th className="py-2">Date &amp; time</th><th>Bundle</th><th>Recipient</th><th>Paid</th><th>Commission</th><th>Status</th>
             </tr>
           </thead>
@@ -193,30 +188,31 @@ export default function AgentDashboard() {
               const failed = o.fulfillmentStatus === "FAILED";
               const unpaid = o.paymentStatus !== "PAID";
               const statusLabel = unpaid ? "Awaiting payment" : delivered ? "Delivered" : failed ? "Failed" : "Processing";
-                            return (
+              const statusClass = delivered ? "text-primary" : failed ? "text-ghRed" : "text-slate";
+              return (
                 <tr key={o.id} className="border-b border-ink/5">
                   <td className="py-2 whitespace-nowrap">{new Date(o.createdAt).toLocaleString()}</td>
                   <td className="whitespace-nowrap">{o.dataSizeGb}GB {o.network}</td>
                   <td>{o.beneficiaryNumber}</td>
                   <td>GH₵ {o.amount.toFixed(2)}</td>
                   <td className="text-primary">GH₵ {o.commission.toFixed(2)}</td>
-                  <td><StatusBadge status={unpaid ? "PENDING" : o.fulfillmentStatus} label={statusLabel} /></td>
+                  <td className={statusClass}>{statusLabel}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
-        {storeOrders.length === 0 && <p className="px-3 py-4 text-sm text-slate">No store sales yet. Share your store link to start earning commission.</p>}
+        {storeOrders.length === 0 && <p className="mt-3 text-sm text-slate">No store sales yet. Share your store link to start earning commission.</p>}
       </div>
       <Pager page={salesPage} totalPages={Math.max(1, Math.ceil(storeOrders.length / PER_PAGE))} onChange={setSalesPage} count={storeOrders.length} />
 
       {/* Shop product sales through the store link */}
       <h2 className="mt-10 text-lg font-semibold">Shop Product Sales</h2>
       <p className="text-xs text-slate">Shop products customers bought through your links. Your profit is added to your earnings as soon as they pay.</p>
-      <div className="card mt-3 overflow-x-auto !p-2">
+      <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[520px] text-sm">
           <thead>
-            <tr>
+            <tr className="border-b border-ink/10 text-left text-xs uppercase text-slate">
               <th className="py-2">Date &amp; time</th><th>Product</th><th>Paid</th><th>Your profit</th><th>Status</th>
             </tr>
           </thead>
@@ -229,22 +225,22 @@ export default function AgentDashboard() {
                   <td>{o.title}</td>
                   <td>GH₵ {o.amount.toFixed(2)}</td>
                   <td className="text-primary">GH₵ {o.profit.toFixed(2)}</td>
-                  <td><StatusBadge tone={paid ? "good" : "warn"} label={paid ? "Paid" : "Awaiting payment"} /></td>
+                  <td className={paid ? "text-primary" : "text-slate"}>{paid ? "Paid" : "Awaiting payment"}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
-        {digitalOrders.length === 0 && <p className="px-3 py-4 text-sm text-slate">No shop product sales yet. Tap &ldquo;Sell Shop Products&rdquo; to set your prices and get your store link.</p>}
+        {digitalOrders.length === 0 && <p className="mt-3 text-sm text-slate">No shop product sales yet. Tap &ldquo;Sell Shop Products&rdquo; to set your prices and get your store link.</p>}
       </div>
       <Pager page={digitalPage} totalPages={Math.max(1, Math.ceil(digitalOrders.length / PER_PAGE))} onChange={setDigitalPage} count={digitalOrders.length} />
 
       {/* Recent sales */}
       <h2 className="mt-10 text-lg font-semibold">Recent Sales</h2>
-      <div className="card mt-3 overflow-x-auto !p-2">
+      <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[560px] text-sm">
           <thead>
-            <tr>
+            <tr className="border-b border-ink/10 text-left text-xs uppercase text-slate">
               <th className="py-2">Recipient</th><th>Cost</th><th>Charged</th><th>Profit</th><th>Status</th>
             </tr>
           </thead>
@@ -255,12 +251,12 @@ export default function AgentDashboard() {
                 <td>GH₵ {s.resellerCost.toFixed(2)}</td>
                 <td>GH₵ {s.customerPrice.toFixed(2)}</td>
                 <td className="text-primary">GH₵ {s.profit.toFixed(2)}</td>
-                <td><StatusBadge status={s.status} /></td>
+                <td>{s.status}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        {sales.length === 0 && <p className="px-3 py-4 text-sm text-slate">No sales yet.</p>}
+        {sales.length === 0 && <p className="mt-3 text-sm text-slate">No sales yet.</p>}
       </div>
       <Pager page={recentSalesPage} totalPages={Math.max(1, Math.ceil(sales.length / PER_PAGE))} onChange={setRecentSalesPage} count={sales.length} />
 
@@ -271,7 +267,7 @@ export default function AgentDashboard() {
           <div key={t.id} className="card flex items-center justify-between text-sm">
             <div>
               <p className="font-medium">{t.description || t.type}</p>
-              <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate">{new Date(t.createdAt).toLocaleString()} <StatusBadge status={t.status} /></p>
+              <p className="text-xs text-slate">{new Date(t.createdAt).toLocaleString()} · {t.status}</p>
             </div>
             <span className={t.amount >= 0 ? "text-primary font-semibold" : "text-ghRed font-semibold"}>
               {t.amount >= 0 ? "+" : ""}GH₵ {t.amount.toFixed(2)}
@@ -307,18 +303,11 @@ function Pager({ page, totalPages, onChange, count }: { page: number; totalPages
   );
 }
 
-function StatCard({ label, value, highlight, icon: Icon }: { label: string; value: string; highlight?: boolean; icon?: React.ElementType }) {
+function StatCard({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
   return (
-    <div className="card !p-5">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium text-slate">{label}</p>
-        {Icon && (
-          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${highlight ? "bg-primary/10 text-primary" : "bg-ink/[0.05] text-ink/60"}`}>
-            <Icon size={16} />
-          </span>
-        )}
-      </div>
-      <p className={`mt-2 text-xl font-bold tracking-tight sm:text-2xl ${highlight ? "text-primary" : ""}`}>{value}</p>
+    <div className={`card ${highlight ? "border-primary/30 bg-primary/5" : ""}`}>
+      <p className="text-xs font-medium uppercase tracking-wide text-slate">{label}</p>
+      <p className={`mt-1 text-xl font-bold ${highlight ? "text-primary" : ""}`}>{value}</p>
     </div>
   );
 }
@@ -341,10 +330,10 @@ function PriceListPanel({ bundles, discountPercent }: { bundles: Bundle[]; disco
         As an approved agent you get every data bundle at a special agent rate. The prices below
         are exactly what is taken from your wallet for each bundle.
       </p>
-      <div className="card mt-4 overflow-x-auto !p-2">
+      <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[420px] text-sm">
           <thead>
-            <tr>
+            <tr className="border-b border-ink/10 text-left text-xs uppercase text-slate">
               <th className="py-2">Network</th><th>Bundle</th><th>Validity</th><th className="text-right">Your price</th>
             </tr>
           </thead>
@@ -361,7 +350,7 @@ function PriceListPanel({ bundles, discountPercent }: { bundles: Bundle[]; disco
             ))}
           </tbody>
         </table>
-        {sorted.length === 0 && <p className="px-3 py-4 text-sm text-slate">No bundles available yet.</p>}
+        {sorted.length === 0 && <p className="mt-3 text-sm text-slate">No bundles available yet.</p>}
       </div>
     </div>
   );

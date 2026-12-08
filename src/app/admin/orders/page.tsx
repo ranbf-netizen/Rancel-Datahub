@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { RefreshCw, Search } from "lucide-react";
-import StatusBadge from "../../components/StatusBadge";
 
 const PER_PAGE = 20;
 
@@ -15,7 +14,12 @@ const FILTERS = [
 ];
 
 function StatusPill({ status }: { status: string }) {
-  return <StatusBadge status={status} />;
+  const s = status.toUpperCase();
+  let cls = "bg-mist text-ink/70";
+  if (["DELIVERED", "COMPLETED", "PAID", "SUCCESS"].includes(s)) cls = "bg-primary/10 text-primary";
+  else if (["PROCESSING", "PENDING"].includes(s)) cls = "bg-amber-500/15 text-amber-700";
+  else if (["FAILED", "CANCELLED", "REJECTED", "REFUNDED"].includes(s)) cls = "bg-ghRed/10 text-ghRed";
+  return <span className={`inline-block rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${cls}`}>{status}</span>;
 }
 
 export default function AdminOrdersPage() {

@@ -4,69 +4,43 @@
 
 @layer base {
   body {
-    @apply bg-paper text-ink font-body antialiased;
+    @apply bg-paper text-ink font-body;
   }
   h1, h2, h3 {
-    @apply font-display tracking-tight;
+    @apply font-display;
   }
 }
 
-/* ---- Shared premium style -------------------------------------------------
-   One look for every customer page, matching the store Shop tab: soft
-   rounded cards with layered shadows (no hard borders), pill buttons and
-   chips, quiet grey inputs, generous spacing. Change it here, not per page. */
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white shadow-[0_4px_14px_-4px_rgba(37,99,235,0.45)] transition hover:bg-[#1d4ed8] hover:shadow-[0_6px_20px_-4px_rgba(37,99,235,0.5)] active:scale-[0.98] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+    @apply inline-flex items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white shadow-[0_4px_14px_-4px_rgba(37,99,235,0.45)] transition hover:bg-[#1d4ed8] hover:shadow-[0_6px_20px_-4px_rgba(37,99,235,0.5)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center rounded-full bg-ink/[0.05] px-6 py-3 text-sm font-semibold text-ink transition hover:bg-ink/[0.09] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+    @apply inline-flex items-center justify-center rounded-xl border border-ink/10 bg-white px-6 py-3 text-sm font-semibold text-ink shadow-[0_1px_2px_rgba(11,14,20,0.04)] transition hover:border-ink/15 hover:bg-mist focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
   }
   .btn-ghost-light {
-    @apply inline-flex items-center justify-center rounded-full border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20;
+    @apply inline-flex items-center justify-center rounded-xl border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20;
   }
   .card {
-    @apply rounded-2xl bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_16px_rgba(0,0,0,0.06)];
-  }
-  /* add to a clickable .card for the lift-on-hover effect */
-  .card-hover {
-    @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_2px_4px_rgba(0,0,0,0.06),0_12px_32px_rgba(0,0,0,0.10)];
+    @apply rounded-2xl border border-ink/[0.06] bg-white p-6 shadow-[0_1px_3px_rgba(11,14,20,0.04),0_8px_24px_-12px_rgba(11,14,20,0.10)];
   }
   .field {
-    @apply w-full rounded-xl border border-transparent bg-ink/[0.045] px-4 py-3 text-sm text-ink placeholder:text-slate/70 transition focus:border-primary/40 focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary/10;
+    @apply w-full rounded-xl border border-ink/10 bg-white px-4 py-3 text-sm text-ink placeholder:text-slate/60 transition focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10;
   }
   .label {
     @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate;
   }
   .chip {
-    @apply rounded-full bg-ink/[0.05] px-4 py-2 text-sm font-medium text-ink/70 transition hover:bg-ink/[0.08];
+    @apply rounded-full border border-ink/10 bg-white px-4 py-2 text-sm font-medium text-slate shadow-[0_1px_2px_rgba(11,14,20,0.03)] transition hover:border-ink/20;
   }
   .chip-active {
-    @apply bg-ink text-white shadow-[0_2px_8px_-2px_rgba(15,23,42,0.4)] hover:bg-ink;
+    @apply border-transparent bg-ink text-white shadow-[0_2px_8px_-2px_rgba(15,23,42,0.4)];
   }
   .badge-popular {
     @apply rounded-full bg-mtn/20 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#8A6D00];
   }
   .badge-value {
     @apply rounded-full bg-primary/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-primary;
-  }
-  /* page heading block: eyebrow, title, lead */
-  .eyebrow {
-    @apply text-xs font-semibold uppercase tracking-widest text-primary;
-  }
-  .page-title {
-    @apply mt-1 text-3xl font-bold tracking-tight sm:text-4xl;
-  }
-  .page-lead {
-    @apply mt-2 max-w-xl text-[15px] leading-relaxed text-slate;
-  }
-  /* soft blue info box */
-  .notice {
-    @apply flex items-start gap-3 rounded-2xl bg-primary/[0.06] p-4 text-sm text-ink/80;
-  }
-  /* small rounded trust badge, e.g. "Instant delivery" */
-  .trust-badge {
-    @apply inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-ink/80 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_2px_8px_rgba(0,0,0,0.04)];
   }
 }
 
@@ -118,82 +92,3 @@
   .animate-fade-rise, .animate-auth-bubble, .animate-auth-gradient, .animate-sim-marquee, .sim-marquee-track { animation: none !important; }
   .hover-lift:hover { transform: none; }
 }
-
-/* ---- Loading placeholders --------------------------------------------------- */
-@keyframes skeleton-shimmer {
-  0%   { background-position: -400px 0; }
-  100% { background-position: 400px 0; }
-}
-.skeleton {
-  border-radius: 0.5rem;
-  background-color: rgba(15, 23, 42, 0.06);
-  background-image: linear-gradient(90deg, rgba(255,255,255,0) 0, rgba(255,255,255,0.55) 50%, rgba(255,255,255,0) 100%);
-  background-size: 400px 100%;
-  background-repeat: no-repeat;
-  animation: skeleton-shimmer 1.3s ease-in-out infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .skeleton { animation: none; }
-}
-
-/* ---- Dashboards (admin + agent): clean tables -------------------------------
-   Any <table> inside an element with the "dash" class gets the same look. */
-.dash table { border-collapse: separate; border-spacing: 0; }
-.dash table thead tr { background: rgba(15, 23, 42, 0.03); border: 0; }
-.dash table th {
-  padding: 0.7rem 0.75rem;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #64748B;
-  text-align: left;
-  white-space: nowrap;
-}
-.dash table th:first-child { border-top-left-radius: 0.75rem; border-bottom-left-radius: 0.75rem; padding-left: 1rem; }
-.dash table th:last-child { border-top-right-radius: 0.75rem; border-bottom-right-radius: 0.75rem; }
-.dash table td { padding: 0.8rem 0.75rem; border-bottom: 1px solid rgba(15, 23, 42, 0.06); vertical-align: middle; }
-.dash table td:first-child { padding-left: 1rem; }
-.dash table tbody tr { border: 0; transition: background-color 0.15s ease; }
-.dash table tbody tr:hover { background: rgba(37, 99, 235, 0.03); }
-.dash table tbody tr:last-child td { border-bottom: 0; }
-
-/* ---- Dark mode ---------------------------------------------------------------
-   Turned on by the moon button (adds class="dark" to <html>). These rules remap
-   the site's light colours, so pages need no per-page dark styles. */
-html.dark { color-scheme: dark; }
-html.dark body { background-color: #0B1120; color: #E2E8F0; }
-
-html.dark [class~="bg-white"], html.dark [class~="bg-paper"], html.dark .card,
-html.dark [class*="bg-white/9"], html.dark [class*="bg-white/8"] { background-color: #131C2E; }
-html.dark [class~="bg-mist"], html.dark [class*="bg-[#F7F9FC]"], html.dark [class*="bg-[#FAFBFC]"],
-html.dark [class*="bg-[#EAF1FE]"], html.dark [class*="bg-mist/"] { background-color: #0F172A; }
-
-html.dark [class~="text-ink"], html.dark h1, html.dark h2, html.dark h3 { color: #F1F5F9; }
-html.dark [class*="text-ink/"] { color: rgba(226, 232, 240, 0.72); }
-html.dark [class~="text-slate"], html.dark [class*="text-slate/"] { color: #94A3B8; }
-html.dark [class*="bg-ink/["], html.dark [class*="bg-ink/5"], html.dark [class*="bg-ink/1"] { background-color: rgba(255, 255, 255, 0.07); }
-html.dark [class*="border-ink/"], html.dark [class~="border-border"] { border-color: rgba(255, 255, 255, 0.09); }
-html.dark [class*="divide-ink/"] > * { border-color: rgba(255, 255, 255, 0.09); }
-
-html.dark .card { box-shadow: 0 1px 2px rgba(0,0,0,0.4), 0 6px 20px rgba(0,0,0,0.25); }
-html.dark .field, html.dark input, html.dark select, html.dark textarea { background-color: rgba(255, 255, 255, 0.06); color: #F1F5F9; }
-html.dark .field:focus, html.dark input:focus, html.dark textarea:focus { background-color: #131C2E; }
-html.dark .chip { background-color: rgba(255, 255, 255, 0.07); color: rgba(226, 232, 240, 0.8); }
-html.dark .chip-active, html.dark [class~="bg-ink"][class~="text-white"] { background-color: #F1F5F9; color: #0F172A; }
-html.dark .btn-secondary { background-color: rgba(255, 255, 255, 0.08); color: #F1F5F9; }
-html.dark .trust-badge { background-color: #131C2E; color: rgba(226, 232, 240, 0.85); }
-html.dark .notice { background-color: rgba(37, 99, 235, 0.14); color: rgba(226, 232, 240, 0.85); }
-html.dark .skeleton { background-color: rgba(255, 255, 255, 0.07); background-image: linear-gradient(90deg, rgba(255,255,255,0) 0, rgba(255,255,255,0.06) 50%, rgba(255,255,255,0) 100%); }
-html.dark .dash table thead tr { background: rgba(255, 255, 255, 0.04); }
-html.dark .dash table td { border-bottom-color: rgba(255, 255, 255, 0.07); }
-html.dark .dash table tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
-html.dark [class~="text-primary"] { color: #60A5FA; }
-html.dark .btn-primary, html.dark [class~="bg-primary"] { color: #fff; }
-html.dark .status-badge[class*="text-emerald-700"] { color: #34D399; }
-html.dark .status-badge[class*="text-amber-700"] { color: #FBBF24; }
-/* sections that are dark on purpose stay dark */
-html.dark section[class~="bg-ink"] { background-color: #060A14; }
-html.dark [class*="to-white"][class*="bg-gradient-to-br"] { background-image: linear-gradient(135deg, rgba(37, 99, 235, 0.18), #0F172A) !important; }
-html.dark .badge-popular { color: #FCD34D; background-color: rgba(255, 204, 8, 0.14); }
-html.dark .badge-value { color: #93C5FD; }

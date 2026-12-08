@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { Loader2, RefreshCw } from "lucide-react";
-import StatusBadge from "../../components/StatusBadge";
 
 type Order = {
   id: string; product: string; productType: string; deliveryType: string;
@@ -14,7 +13,12 @@ const PER_PAGE = 10;
 
 // Same pill styling as the data bundle orders page.
 function StatusPill({ status }: { status: string }) {
-  return <StatusBadge status={status} />;
+  const s = (status || "").toUpperCase();
+  let cls = "bg-mist text-ink/70";
+  if (["PAID", "DELIVERED", "COMPLETED", "SUCCESS"].includes(s)) cls = "bg-primary/10 text-primary";
+  else if (["PENDING", "PROCESSING"].includes(s)) cls = "bg-amber-500/15 text-amber-700";
+  else if (["FAILED", "CANCELLED", "REFUNDED"].includes(s)) cls = "bg-ghRed/10 text-ghRed";
+  return <span className={`inline-block rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${cls}`}>{status || "—"}</span>;
 }
 
 export default function AdminShopOrders() {

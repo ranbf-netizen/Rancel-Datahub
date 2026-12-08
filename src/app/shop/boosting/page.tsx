@@ -99,8 +99,8 @@ export default function BoostingPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-5 py-10">
-      <p className="eyebrow">Social Media Boosting</p>
-      <h1 className="page-title">Grow your socials</h1>
+      <p className="text-xs font-semibold uppercase tracking-widest text-primary">Social Media Boosting</p>
+      <h1 className="mt-1 text-3xl font-bold">Grow your socials</h1>
       <p className="mt-2 text-slate">Followers, likes, views and more — delivered automatically after payment.</p>
 
       {loading && <p className="mt-8 inline-flex items-center gap-2 text-slate"><Loader2 size={16} className="animate-spin" /> Loading services…</p>}

@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Skeleton } from "./Skeleton";
 
 type Bundle = {
   id: string;
@@ -58,22 +57,22 @@ export default function QuickBuyWidget() {
   }
 
   return (
-    <div className="rounded-3xl bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_16px_48px_-12px_rgba(15,23,42,0.18)] sm:p-7">
-        <p className="eyebrow">Quick buy</p>
-        <h2 className="mt-1 text-xl font-bold text-ink">Get data in under a minute</h2>
+    <div className="rounded-3xl border border-white/10 bg-white/5 p-6 shadow-2xl">
+        <p className="text-xs font-semibold uppercase tracking-widest text-white/60">Quick Buy</p>
+        <h2 className="mt-1 text-xl font-bold text-white">Get data in under a minute</h2>
 
         {/* Network selector */}
         <div className="mt-5">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate">Choose network</p>
+          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-white/50">Choose network</p>
           <div className="grid grid-cols-2 gap-2">
             {NETWORKS.map((n) => (
               <button
                 key={n.key}
                 onClick={() => selectNetwork(n.key)}
-                className={`flex min-h-[48px] items-center justify-center gap-2 rounded-2xl px-3 py-2.5 text-sm font-semibold transition ${
+                className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold transition ${
                   network === n.key
-                    ? "bg-ink text-white shadow-[0_2px_8px_-2px_rgba(15,23,42,0.4)]"
-                    : "bg-ink/[0.05] text-ink/70 hover:bg-ink/[0.08]"
+                    ? "border-white/40 bg-white/10 text-white"
+                    : "border-white/10 text-white/60 hover:bg-white/5"
                 }`}
               >
                 <span className={`h-2 w-2 rounded-full ${n.dot}`} />
@@ -85,20 +84,22 @@ export default function QuickBuyWidget() {
 
         {/* Bundle selector */}
         <div className="mt-5">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate">Choose bundle</p>
+          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-white/50">Choose bundle</p>
           <div className="flex flex-wrap gap-2">
-            {loadingBundles && [0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-11 w-16 !rounded-full" />)}
+            {loadingBundles && (
+              <p className="text-xs text-white/40">Loading bundles…</p>
+            )}
             {!loadingBundles && bundlesForNetwork.length === 0 && (
-              <p className="text-xs text-slate">No bundles available for this network right now.</p>
+              <p className="text-xs text-white/40">No bundles available for this network right now.</p>
             )}
             {bundlesForNetwork.map((b) => (
               <button
                 key={b.id}
                 onClick={() => setBundleId(b.id)}
-                className={`min-h-[44px] rounded-full px-4 py-2 text-sm font-semibold transition ${
+                className={`rounded-xl border px-3.5 py-2 text-sm font-semibold transition ${
                   bundleId === b.id
-                    ? "bg-primary text-white shadow-[0_4px_14px_-4px_rgba(37,99,235,0.45)]"
-                    : "bg-ink/[0.05] text-ink/70 hover:bg-ink/[0.08]"
+                    ? "border-white bg-white text-ink"
+                    : "border-white/10 text-white/70 hover:bg-white/5"
                 }`}
               >
                 {b.dataSizeGb}GB
@@ -109,14 +110,13 @@ export default function QuickBuyWidget() {
 
         {/* Phone input */}
         <div className="mt-5">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate">Recipient number</p>
+          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-white/50">Recipient number</p>
           <input
             value={phone}
             onChange={(e) => setPhone(e.target.value.replace(/[^\d]/g, ""))}
             placeholder="024 XXX XXXX"
             maxLength={10}
-            inputMode="numeric"
-            className="field !py-3.5 !text-base"
+            className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-white/40"
           />
           {touched && !phoneValid && (
             <p className="mt-1 text-xs text-ghRed">Enter a valid 10-digit Ghana number, e.g. 0241234567.</p>
@@ -125,16 +125,16 @@ export default function QuickBuyWidget() {
 
         {/* Order summary preview */}
         {selected && (
-          <div className="mt-5 rounded-2xl bg-primary/[0.05] p-4 text-sm text-ink/70">
-            <div className="flex justify-between"><span>Bundle</span><span className="font-semibold text-ink">{selected.dataSizeGb}GB</span></div>
-            <div className="mt-1 flex justify-between"><span>Price</span><span className="font-semibold text-ink">GH₵ {selected.sellingPrice.toFixed(2)}</span></div>
-            <div className="mt-1 flex justify-between"><span>Delivery</span><span className="text-ink">Fast delivery</span></div>
+          <div className="mt-5 rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-white/80">
+            <div className="flex justify-between"><span>Bundle</span><span className="font-semibold text-white">{selected.dataSizeGb}GB</span></div>
+            <div className="mt-1 flex justify-between"><span>Price</span><span className="font-semibold text-white">GH₵ {selected.sellingPrice.toFixed(2)}</span></div>
+            <div className="mt-1 flex justify-between"><span>Delivery</span><span className="text-white">Fast delivery</span></div>
           </div>
         )}
 
         <button
           onClick={handleContinue}
-          className="btn-primary mt-6 w-full !py-3.5 !text-base"
+          className="btn-primary mt-5 w-full !bg-white !text-ink hover:!bg-white/90"
         >
           Continue to Payment
         </button>

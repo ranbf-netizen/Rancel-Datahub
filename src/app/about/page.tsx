@@ -8,8 +8,8 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <div className="mx-auto max-w-2xl px-5 py-16">
-      <p className="eyebrow">About</p>
-      <h1 className="page-title">RanCel DataHub</h1>
+      <p className="text-xs font-semibold uppercase tracking-widest text-primary">About</p>
+      <h1 className="mt-2 text-3xl font-bold">RanCel DataHub</h1>
       <p className="mt-4 text-slate">
         RanCel DataHub is a Ghanaian data marketplace built to make buying mobile data and exam
         results checker PINs simple, fast, and fair-priced — for MTN, Telecel, and AirtelTigo.
