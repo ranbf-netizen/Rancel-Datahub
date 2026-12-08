@@ -7,66 +7,66 @@
     @apply bg-paper text-ink font-body antialiased;
   }
   h1, h2, h3 {
-    @apply font-display tracking-tight;
+    @apply font-body font-semibold tracking-tight;
   }
 }
 
-/* ---- Shared premium style -------------------------------------------------
-   One look for every customer page, matching the store Shop tab: soft
-   rounded cards with layered shadows (no hard borders), pill buttons and
-   chips, quiet grey inputs, generous spacing. Change it here, not per page. */
+/* ---- Shared style ---------------------------------------------------------
+   Plain and restrained: solid surfaces, one accent blue, thin borders, small
+   corner radius, light shadows only where something floats. Change it here,
+   not per page. */
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white shadow-[0_4px_14px_-4px_rgba(37,99,235,0.45)] transition hover:bg-[#1d4ed8] hover:shadow-[0_6px_20px_-4px_rgba(37,99,235,0.5)] active:scale-[0.98] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+    @apply inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1d4ed8] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center rounded-full bg-ink/[0.05] px-6 py-3 text-sm font-semibold text-ink transition hover:bg-ink/[0.09] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+    @apply inline-flex items-center justify-center rounded-lg bg-ink/[0.06] px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-ink/[0.1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
   }
   .btn-ghost-light {
-    @apply inline-flex items-center justify-center rounded-full border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20;
+    @apply inline-flex items-center justify-center rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-white/90;
   }
   .card {
-    @apply rounded-2xl bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_16px_rgba(0,0,0,0.06)];
+    @apply rounded-xl border border-ink/[0.08] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)];
   }
-  /* add to a clickable .card for the lift-on-hover effect */
+  /* add to a clickable .card: a quiet border change on hover, no movement */
   .card-hover {
-    @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_2px_4px_rgba(0,0,0,0.06),0_12px_32px_rgba(0,0,0,0.10)];
+    @apply transition-colors duration-150 hover:border-ink/20;
   }
   .field {
-    @apply w-full rounded-xl border border-transparent bg-ink/[0.045] px-4 py-3 text-sm text-ink placeholder:text-slate/70 transition focus:border-primary/40 focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary/10;
+    @apply w-full rounded-lg border border-ink/15 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-slate/70 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15;
   }
   .label {
-    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate;
+    @apply mb-1.5 block text-sm font-medium text-ink/80;
   }
   .chip {
-    @apply rounded-full bg-ink/[0.05] px-4 py-2 text-sm font-medium text-ink/70 transition hover:bg-ink/[0.08];
+    @apply rounded-full border border-ink/10 bg-white px-4 py-1.5 text-sm font-medium text-ink/75 transition-colors hover:bg-ink/[0.04];
   }
   .chip-active {
-    @apply bg-ink text-white shadow-[0_2px_8px_-2px_rgba(15,23,42,0.4)] hover:bg-ink;
+    @apply border-ink bg-ink text-white hover:bg-ink;
   }
   .badge-popular {
-    @apply rounded-full bg-mtn/20 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#8A6D00];
+    @apply rounded-md bg-mtn/20 px-2 py-0.5 text-xs font-medium text-[#7A6000];
   }
   .badge-value {
-    @apply rounded-full bg-primary/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-primary;
+    @apply rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary;
   }
   /* page heading block: eyebrow, title, lead */
   .eyebrow {
-    @apply text-xs font-semibold uppercase tracking-widest text-primary;
+    @apply text-sm font-medium text-slate;
   }
   .page-title {
-    @apply mt-1 text-3xl font-bold tracking-tight sm:text-4xl;
+    @apply mt-1 text-[28px] font-semibold leading-tight tracking-tight sm:text-[32px];
   }
   .page-lead {
     @apply mt-2 max-w-xl text-[15px] leading-relaxed text-slate;
   }
   /* soft blue info box */
   .notice {
-    @apply flex items-start gap-3 rounded-2xl bg-primary/[0.06] p-4 text-sm text-ink/80;
+    @apply flex items-start gap-3 rounded-lg border border-ink/10 bg-[#F7F8FA] p-4 text-sm text-ink/80;
   }
   /* small rounded trust badge, e.g. "Instant delivery" */
   .trust-badge {
-    @apply inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-ink/80 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_2px_8px_rgba(0,0,0,0.04)];
+    @apply inline-flex items-center gap-1.5 text-sm text-ink/70;
   }
 }
 
@@ -109,9 +109,9 @@
 .stagger-4 { animation-delay: 0.26s; }
 .stagger-5 { animation-delay: 0.33s; }
 
-/* Gentle hover lift for cards/links */
-.hover-lift { transition: transform 0.18s ease, box-shadow 0.18s ease; }
-.hover-lift:hover { transform: translateY(-3px); box-shadow: 0 10px 25px -12px rgba(0,0,0,0.18); }
+/* Hover for cards/links: a quiet border/shadow change, no movement */
+.hover-lift { transition: box-shadow 0.15s ease; }
+.hover-lift:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
 
 /* Turn off all of the above for users who prefer reduced motion */
 @media (prefers-reduced-motion: reduce) {
@@ -120,17 +120,14 @@
 }
 
 /* ---- Loading placeholders --------------------------------------------------- */
-@keyframes skeleton-shimmer {
-  0%   { background-position: -400px 0; }
-  100% { background-position: 400px 0; }
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.55; }
 }
 .skeleton {
   border-radius: 0.5rem;
   background-color: rgba(15, 23, 42, 0.06);
-  background-image: linear-gradient(90deg, rgba(255,255,255,0) 0, rgba(255,255,255,0.55) 50%, rgba(255,255,255,0) 100%);
-  background-size: 400px 100%;
-  background-repeat: no-repeat;
-  animation: skeleton-shimmer 1.3s ease-in-out infinite;
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
   .skeleton { animation: none; }
@@ -176,15 +173,15 @@ html.dark [class*="bg-ink/["], html.dark [class*="bg-ink/5"], html.dark [class*=
 html.dark [class*="border-ink/"], html.dark [class~="border-border"] { border-color: rgba(255, 255, 255, 0.09); }
 html.dark [class*="divide-ink/"] > * { border-color: rgba(255, 255, 255, 0.09); }
 
-html.dark .card { box-shadow: 0 1px 2px rgba(0,0,0,0.4), 0 6px 20px rgba(0,0,0,0.25); }
+html.dark .card { box-shadow: none; border-color: rgba(255, 255, 255, 0.09); }
 html.dark .field, html.dark input, html.dark select, html.dark textarea { background-color: rgba(255, 255, 255, 0.06); color: #F1F5F9; }
 html.dark .field:focus, html.dark input:focus, html.dark textarea:focus { background-color: #131C2E; }
-html.dark .chip { background-color: rgba(255, 255, 255, 0.07); color: rgba(226, 232, 240, 0.8); }
+html.dark .chip { background-color: transparent; border-color: rgba(255, 255, 255, 0.14); color: rgba(226, 232, 240, 0.8); }
 html.dark .chip-active, html.dark [class~="bg-ink"][class~="text-white"] { background-color: #F1F5F9; color: #0F172A; }
 html.dark .btn-secondary { background-color: rgba(255, 255, 255, 0.08); color: #F1F5F9; }
-html.dark .trust-badge { background-color: #131C2E; color: rgba(226, 232, 240, 0.85); }
-html.dark .notice { background-color: rgba(37, 99, 235, 0.14); color: rgba(226, 232, 240, 0.85); }
-html.dark .skeleton { background-color: rgba(255, 255, 255, 0.07); background-image: linear-gradient(90deg, rgba(255,255,255,0) 0, rgba(255,255,255,0.06) 50%, rgba(255,255,255,0) 100%); }
+html.dark .trust-badge { color: rgba(226, 232, 240, 0.75); }
+html.dark .notice { background-color: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.1); color: rgba(226, 232, 240, 0.85); }
+html.dark .skeleton { background-color: rgba(255, 255, 255, 0.07); }
 html.dark .dash table thead tr { background: rgba(255, 255, 255, 0.04); }
 html.dark .dash table td { border-bottom-color: rgba(255, 255, 255, 0.07); }
 html.dark .dash table tbody tr:hover { background: rgba(255, 255, 255, 0.03); }

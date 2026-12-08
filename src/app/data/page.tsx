@@ -30,10 +30,10 @@ const NETWORK_DOT: Record<string, string> = {
 };
 
 const NETWORK_ACTIVE_CHIP: Record<string, string> = {
-  MTN: "!border-transparent !bg-mtn !text-ink",
-  TELECEL: "!border-transparent !bg-telecel !text-white",
-  AIRTELTIGO_ISHARE: "!border-transparent !bg-airteltigo !text-white",
-  AIRTELTIGO_BIGTIME: "!border-transparent !bg-airteltigo !text-white",
+  MTN: "!border-mtn !bg-mtn !text-ink",
+  TELECEL: "!border-telecel !bg-telecel !text-white",
+  AIRTELTIGO_ISHARE: "!border-airteltigo !bg-airteltigo !text-white",
+  AIRTELTIGO_BIGTIME: "!border-airteltigo !bg-airteltigo !text-white",
 };
 
 const NETWORK_BUY_BUTTON: Record<string, string> = {
@@ -177,7 +177,7 @@ export default function DataPage() {
       </ol>
 
       {/* Step 1: network, big tap targets */}
-      <h2 className="mt-8 text-sm font-semibold uppercase tracking-widest text-ink/50">1. Choose your network</h2>
+      <h2 className="mt-8 text-base font-semibold text-ink">1. Choose your network</h2>
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {visibleNetworks.map((key) => {
           const active = network === key;
@@ -186,10 +186,10 @@ export default function DataPage() {
               key={key}
               onClick={() => { setNetwork(key); setSelected(null); }}
               aria-pressed={active}
-              className={`flex min-h-[64px] items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-semibold transition active:scale-[0.98] ${
+              className={`flex min-h-[56px] items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm font-semibold transition-colors ${
                 active
-                  ? `${NETWORK_ACTIVE_CHIP[key]} shadow-[0_6px_20px_-8px_rgba(15,23,42,0.45)]`
-                  : "card card-hover !p-4 text-ink"
+                  ? `${NETWORK_ACTIVE_CHIP[key]}`
+                  : "border-ink/15 bg-white text-ink hover:border-ink/30"
               }`}
             >
               <span className={`h-3 w-3 shrink-0 rounded-full ${active ? "bg-current opacity-80" : NETWORK_DOT[key]}`} />
@@ -202,12 +202,12 @@ export default function DataPage() {
 
       {/* Step 2: bundle */}
       <div className="mt-10 flex flex-wrap items-end justify-between gap-3">
-        <h2 className="text-sm font-semibold uppercase tracking-widest text-ink/50">2. Choose a bundle</h2>
+        <h2 className="text-base font-semibold text-ink">2. Choose a bundle</h2>
         <select
           value={sort}
           onChange={(e) => setSort(e.target.value as SortKey)}
           aria-label="Sort bundles"
-          className="field !w-auto !rounded-full !py-2 !text-xs"
+          className="field !w-auto !py-2 !text-sm"
         >
           <option value="size-asc">Smallest first</option>
           <option value="size-desc">Largest first</option>
@@ -219,7 +219,7 @@ export default function DataPage() {
       <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         {loading && <BundleGridSkeleton count={6} />}
         {!loading && filtered.length === 0 && (
-          <p className="col-span-full rounded-2xl bg-ink/[0.03] p-6 text-center text-sm text-slate">
+          <p className="col-span-full rounded-xl border border-ink/10 p-6 text-center text-sm text-slate">
             No bundles available for this network right now. Check back soon.
           </p>
         )}
@@ -227,7 +227,7 @@ export default function DataPage() {
           <button
             key={b.id}
             onClick={() => { setSelected(b); setStatus(null); }}
-            className={`card card-hover group relative overflow-hidden !p-4 text-left active:scale-[0.98] sm:!p-5 ${
+            className={`card card-hover group relative overflow-hidden !p-4 text-left sm:!p-5 ${
               selected?.id === b.id ? "ring-2 ring-primary" : ""
             }`}
           >
@@ -235,14 +235,14 @@ export default function DataPage() {
             <span className={`absolute inset-x-0 top-0 h-1 ${NETWORK_DOT[b.network] || "bg-primary"}`} aria-hidden="true" />
 
             <div className="relative flex items-start justify-between gap-2">
-              <p className="text-3xl font-bold leading-none tracking-tight text-ink">
+              <p className="text-3xl font-semibold leading-none tracking-tight text-ink">
                 {b.dataSizeGb}<span className="ml-0.5 text-lg font-semibold text-slate">GB</span>
               </p>
               {b.id === bestValueId && <span className="badge-value">Best Value</span>}
               {b.id === popularId && b.id !== bestValueId && <span className="badge-popular">Popular</span>}
             </div>
 
-            <p className="relative mt-3 text-xl font-bold tracking-tight text-primary">GH₵ {b.sellingPrice.toFixed(2)}</p>
+            <p className="relative mt-3 text-lg font-semibold text-ink">GH₵ {b.sellingPrice.toFixed(2)}</p>
             <p className="relative mt-0.5 text-xs text-slate">{b.validityDays} days validity</p>
 
             <span className={`btn-primary relative mt-4 flex w-full text-center !py-3 !text-sm ${NETWORK_BUY_BUTTON[b.network] || ""}`}>
@@ -261,13 +261,12 @@ export default function DataPage() {
           <form
             onSubmit={handleBuy}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md animate-fade-rise rounded-t-3xl bg-white p-6 pb-8 shadow-2xl sm:rounded-3xl sm:pb-6"
+            className="w-full max-w-md rounded-t-2xl bg-white p-6 pb-8 shadow-xl sm:rounded-xl sm:pb-6"
           >
             <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-ink/15 sm:hidden" aria-hidden="true" />
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="eyebrow">3. Pay</p>
-                <h2 className="mt-1 text-xl font-bold">
+                <h2 className="text-lg font-semibold">
                   {selected.dataSizeGb}GB {NETWORK_LABELS[selected.network]}
                 </h2>
                 <p className="mt-0.5 text-sm text-slate">Valid for {selected.validityDays} days</p>
@@ -297,13 +296,13 @@ export default function DataPage() {
             />
             <p className="mt-1.5 text-xs text-slate">Double-check the number. Data can&rsquo;t be moved once sent.</p>
 
-            <div className="mt-5 flex items-center justify-between rounded-2xl bg-ink/[0.03] px-4 py-3 text-sm">
+            <div className="mt-5 flex items-center justify-between border-t border-ink/10 pt-4 text-sm">
               <span className="text-slate">Total</span>
-              <span className="text-lg font-bold tracking-tight">GH₵ {selected.sellingPrice.toFixed(2)}</span>
+              <span className="text-lg font-semibold">GH₵ {selected.sellingPrice.toFixed(2)}</span>
             </div>
 
             {status && <p className="mt-3 text-sm text-ghRed">{status}</p>}
-            <button className="btn-primary mt-5 inline-flex w-full items-center justify-center gap-2 !py-4 !text-base" disabled={buying}>
+            <button className="btn-primary mt-5 inline-flex w-full items-center justify-center gap-2 !py-3 !text-base" disabled={buying}>
               {buying ? <><Loader2 size={18} className="animate-spin" /> Starting checkout…</> : <>Pay GH₵ {selected.sellingPrice.toFixed(2)}</>}
             </button>
             <p className="mt-3 inline-flex w-full items-center justify-center gap-1.5 text-xs text-slate">

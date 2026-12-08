@@ -34,7 +34,7 @@ export default function AgentsPage() {
     <div>
       <section className="bg-ink">
         <div className="mx-auto max-w-3xl px-5 py-24 text-center">
-          <p className="text-xs font-semibold uppercase tracking-widest text-white/60">RanCel Agents</p>
+          <p className="text-sm font-medium text-white/70">RanCel Agents</p>
           <h1 className="mt-3 text-4xl font-bold text-white sm:text-5xl">Turn Data Into a Business</h1>
           <p className="mt-4 text-white/60">
             Buy bundles at reseller pricing, sell to your own customers at whatever price you set,

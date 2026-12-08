@@ -146,12 +146,12 @@ export default function ShopPage() {
           </span>
         )}
 
-        <div className="aspect-square w-full shrink-0 overflow-hidden bg-gradient-to-br from-primary/10 via-mist to-white">
+        <div className="aspect-square w-full shrink-0 overflow-hidden bg-[#F1F3F6]">
           {p.coverUrl ? (
             <img
               src={p.coverUrl}
               alt={p.title}
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+              className="h-full w-full object-cover "
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-slate">
@@ -235,7 +235,7 @@ export default function ShopPage() {
           </div>
 
           <div className="p-3">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-primary">
+            <p className="text-xs font-medium text-slate">
               Boosting
             </p>
 
@@ -259,7 +259,7 @@ export default function ShopPage() {
   </div>
 
   <div className="p-3">
-    <p className="text-[10px] font-semibold uppercase tracking-wide text-primary">
+    <p className="text-xs font-medium text-slate">
       SMS Numbers
     </p>
 

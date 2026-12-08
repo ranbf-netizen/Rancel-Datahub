@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import AuthBackground from "../components/AuthBackground";
 import { Loader2, Eye, EyeOff, UserPlus } from "lucide-react";
 import { checkEmail } from "@/lib/validateEmail";
 
@@ -60,14 +59,13 @@ export default function RegisterPage() {
   }
 
   const inputClass =
-    "w-full rounded-xl border border-ink/15 px-4 py-3 text-sm text-ink placeholder:text-ink/40 shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30";
-  const labelClass = "mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink/60";
+    "w-full rounded-lg border border-ink/15 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/40 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30";
+  const labelClass = "mb-1.5 block text-sm font-medium text-ink/80";
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-[#EEF2F9] px-5 py-16">
-      <AuthBackground />
-      <div className="relative z-10 w-full max-w-sm rounded-3xl border border-white/50 bg-white/30 p-8 shadow-2xl backdrop-blur-2xl">
-        <h1 className="text-3xl font-bold text-ink">Create account</h1>
+    <div className="relative flex min-h-screen items-center justify-center bg-[#F0F2F5] px-5 py-16">
+      <div className="relative z-10 w-full max-w-sm rounded-xl border border-ink/10 bg-white p-8 shadow-[0_2px_12px_rgba(0,0,0,0.08)]">
+        <h1 className="text-2xl font-semibold text-ink">Create account</h1>
         <p className="mt-1 text-sm text-ink/60">Join RanCel DataHub</p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">

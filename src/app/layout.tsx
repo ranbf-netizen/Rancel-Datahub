@@ -76,7 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ChromeGate>
         <header className="sticky top-0 z-40 border-b border-ink/[0.06] bg-white">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
-            <Link href="/" className="flex items-center gap-2 font-display text-xl font-bold text-ink">
+            <Link href="/" className="flex items-center gap-2 text-xl font-bold text-ink">
               <Image src="/logo.svg" alt="RanCel DataHub" width={36} height={36} className="h-9 w-9" priority />
               <span>RanCel <span className="text-primary">DataHub</span></span>
             </Link>

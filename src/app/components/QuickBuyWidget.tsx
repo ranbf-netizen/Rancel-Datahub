@@ -58,22 +58,22 @@ export default function QuickBuyWidget() {
   }
 
   return (
-    <div className="rounded-3xl bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_16px_48px_-12px_rgba(15,23,42,0.18)] sm:p-7">
-        <p className="eyebrow">Quick buy</p>
-        <h2 className="mt-1 text-xl font-bold text-ink">Get data in under a minute</h2>
+    <div className="rounded-xl bg-white p-5 shadow-[0_8px_24px_rgba(0,0,0,0.18)] sm:p-6">
+                <h2 className="text-lg font-semibold text-ink">Quick buy</h2>
+        <p className="mt-0.5 text-sm text-slate">Get data in under a minute.</p>
 
         {/* Network selector */}
         <div className="mt-5">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate">Choose network</p>
+          <p className="mb-2 text-sm font-medium text-ink/80">Choose network</p>
           <div className="grid grid-cols-2 gap-2">
             {NETWORKS.map((n) => (
               <button
                 key={n.key}
                 onClick={() => selectNetwork(n.key)}
-                className={`flex min-h-[48px] items-center justify-center gap-2 rounded-2xl px-3 py-2.5 text-sm font-semibold transition ${
+                className={`flex min-h-[44px] items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
                   network === n.key
-                    ? "bg-ink text-white shadow-[0_2px_8px_-2px_rgba(15,23,42,0.4)]"
-                    : "bg-ink/[0.05] text-ink/70 hover:bg-ink/[0.08]"
+                    ? "border-primary bg-primary/[0.06] text-primary"
+                    : "border-ink/15 text-ink/75 hover:bg-ink/[0.03]"
                 }`}
               >
                 <span className={`h-2 w-2 rounded-full ${n.dot}`} />
@@ -85,9 +85,9 @@ export default function QuickBuyWidget() {
 
         {/* Bundle selector */}
         <div className="mt-5">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate">Choose bundle</p>
+          <p className="mb-2 text-sm font-medium text-ink/80">Choose bundle</p>
           <div className="flex flex-wrap gap-2">
-            {loadingBundles && [0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-11 w-16 !rounded-full" />)}
+            {loadingBundles && [0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-10 w-16" />)}
             {!loadingBundles && bundlesForNetwork.length === 0 && (
               <p className="text-xs text-slate">No bundles available for this network right now.</p>
             )}
@@ -95,10 +95,10 @@ export default function QuickBuyWidget() {
               <button
                 key={b.id}
                 onClick={() => setBundleId(b.id)}
-                className={`min-h-[44px] rounded-full px-4 py-2 text-sm font-semibold transition ${
+                className={`min-h-[40px] rounded-lg border px-3.5 py-1.5 text-sm font-medium transition-colors ${
                   bundleId === b.id
-                    ? "bg-primary text-white shadow-[0_4px_14px_-4px_rgba(37,99,235,0.45)]"
-                    : "bg-ink/[0.05] text-ink/70 hover:bg-ink/[0.08]"
+                    ? "border-primary bg-primary text-white"
+                    : "border-ink/15 text-ink/75 hover:bg-ink/[0.03]"
                 }`}
               >
                 {b.dataSizeGb}GB
@@ -109,14 +109,14 @@ export default function QuickBuyWidget() {
 
         {/* Phone input */}
         <div className="mt-5">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate">Recipient number</p>
+          <p className="mb-2 text-sm font-medium text-ink/80">Recipient number</p>
           <input
             value={phone}
             onChange={(e) => setPhone(e.target.value.replace(/[^\d]/g, ""))}
             placeholder="024 XXX XXXX"
             maxLength={10}
             inputMode="numeric"
-            className="field !py-3.5 !text-base"
+            className="field !py-3 !text-base"
           />
           {touched && !phoneValid && (
             <p className="mt-1 text-xs text-ghRed">Enter a valid 10-digit Ghana number, e.g. 0241234567.</p>
@@ -125,7 +125,7 @@ export default function QuickBuyWidget() {
 
         {/* Order summary preview */}
         {selected && (
-          <div className="mt-5 rounded-2xl bg-primary/[0.05] p-4 text-sm text-ink/70">
+          <div className="mt-5 rounded-lg border border-ink/10 p-4 text-sm text-ink/70">
             <div className="flex justify-between"><span>Bundle</span><span className="font-semibold text-ink">{selected.dataSizeGb}GB</span></div>
             <div className="mt-1 flex justify-between"><span>Price</span><span className="font-semibold text-ink">GH₵ {selected.sellingPrice.toFixed(2)}</span></div>
             <div className="mt-1 flex justify-between"><span>Delivery</span><span className="text-ink">Fast delivery</span></div>
@@ -134,7 +134,7 @@ export default function QuickBuyWidget() {
 
         <button
           onClick={handleContinue}
-          className="btn-primary mt-6 w-full !py-3.5 !text-base"
+          className="btn-primary mt-5 w-full !py-3"
         >
           Continue to Payment
         </button>

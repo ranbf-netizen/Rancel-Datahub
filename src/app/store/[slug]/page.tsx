@@ -180,7 +180,7 @@ export default function StorePage({ params }: { params: { slug: string } }) {
           <div className="flex items-center gap-2">
             <img src="/logo.svg" alt="Store" className="h-9 w-9" />
             <div>
-              <p className="font-display text-lg font-bold leading-none text-ink">{storeName || "Data Store"}</p>
+              <p className="text-lg font-bold leading-none text-ink">{storeName || "Data Store"}</p>
               <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-slate">
                 <BadgeCheck size={12} className="text-primary" /> Powered by RanCel DataHub
               </p>
@@ -209,13 +209,13 @@ export default function StorePage({ params }: { params: { slug: string } }) {
       <div className="mx-auto max-w-5xl px-5 py-10">
         {/* Store tabs: data bundles and shop products live on the same link */}
         {products.length > 0 && (
-          <div className="mb-8 inline-flex rounded-full bg-ink/[0.05] p-1">
+          <div className="mb-8 inline-flex rounded-lg bg-ink/[0.06] p-1">
             {([["data", "Data bundles"], ["shop", "Shop"]] as const).map(([key, label]) => (
               <button
                 key={key}
                 type="button"
                 onClick={() => selectView(key)}
-                className={`rounded-full px-6 py-2.5 text-sm font-semibold transition-all duration-200 ${view === key ? "bg-white text-ink shadow-[0_1px_3px_rgba(0,0,0,0.12)]" : "text-ink/60 hover:text-ink"}`}
+                className={`rounded-md px-5 py-2 text-sm font-semibold transition-colors ${view === key ? "bg-white text-ink shadow-[0_1px_3px_rgba(0,0,0,0.12)]" : "text-ink/60 hover:text-ink"}`}
               >
                 {label}
               </button>
@@ -433,7 +433,7 @@ function ShopSection({ products, slug, storeName }: { products: ShopItem[]; slug
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search products"
-          className="w-full rounded-full border-0 bg-ink/[0.05] px-5 py-2.5 text-sm outline-none ring-primary/40 transition focus:bg-white focus:ring-2 sm:w-64"
+          className="w-full rounded-lg border border-ink/15 bg-white px-3.5 py-2 text-sm outline-none ring-primary/20 transition focus:border-primary focus:ring-2 sm:w-64"
         />
       </div>
 
@@ -442,11 +442,11 @@ function ShopSection({ products, slug, storeName }: { products: ShopItem[]; slug
           <a
             key={p.id}
             href={`/shop/${p.id}?store=${encodeURIComponent(slug)}`}
-            className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_16px_rgba(0,0,0,0.06)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_2px_4px_rgba(0,0,0,0.06),0_12px_32px_rgba(0,0,0,0.10)]"
+            className="card card-hover group flex flex-col overflow-hidden !p-0"
           >
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-primary/10 via-mist to-white">
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F1F3F6]">
               {p.coverUrl ? (
-                <img src={p.coverUrl} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+                <img src={p.coverUrl} alt="" className="h-full w-full object-cover " />
               ) : (
                 <div className="flex h-full w-full items-center justify-center text-4xl font-bold text-primary/30">
                   {p.title.slice(0, 1)}
@@ -459,12 +459,12 @@ function ShopSection({ products, slug, storeName }: { products: ShopItem[]; slug
               )}
             </div>
             <div className="flex flex-1 flex-col p-4 sm:p-5">
-              {p.category && <p className="text-[11px] font-semibold uppercase tracking-wider text-slate">{p.category}</p>}
+              {p.category && <p className="text-xs text-slate">{p.category}</p>}
               <p className="mt-1 line-clamp-2 text-[15px] font-semibold leading-snug text-ink">{p.title}</p>
               <div className="mt-auto flex items-center justify-between gap-2 pt-4">
                 <p className="whitespace-nowrap text-base font-bold tracking-tight text-ink sm:text-lg">GH₵ {p.price.toFixed(2)}</p>
                 <span
-                  className={`hidden rounded-full px-4 py-1.5 text-xs font-semibold transition sm:inline-block ${
+                  className={`hidden rounded-md px-3 py-1.5 text-xs font-semibold transition sm:inline-block ${
                     p.outOfStock ? "bg-ink/[0.05] text-ink/40" : "bg-primary text-white group-hover:bg-primary/90"
                   }`}
                 >

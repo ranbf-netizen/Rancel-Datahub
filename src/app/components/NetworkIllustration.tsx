@@ -10,7 +10,7 @@ export default function NetworkIllustration() {
       {NETWORKS.map((n) => (
         <div
           key={n.name}
-          className={`group relative overflow-hidden rounded-2xl ${n.color} p-6 transition hover:-translate-y-1 hover:shadow-lg`}
+          className={`group relative overflow-hidden rounded-2xl ${n.color} p-6 transition hover:shadow-lg`}
         >
           <p className={`text-sm font-semibold ${n.text}`}>{n.name}</p>
           <div className="mt-6 flex items-end gap-1.5">

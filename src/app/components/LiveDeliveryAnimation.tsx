@@ -15,7 +15,7 @@ export default function LiveDeliveryAnimation() {
     <div className="rounded-2xl border border-ink/10 bg-white p-6 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-primary">Delivered in real time</p>
+          <p className="text-sm font-medium text-slate">Delivered in real time</p>
           <h3 className="mt-1 text-xl font-bold">Watch it work</h3>
         </div>
         <div className="flex gap-2">

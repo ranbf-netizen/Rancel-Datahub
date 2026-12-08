@@ -41,7 +41,7 @@ export default function MobileNav({ session }: { session: Session }) {
         }`}
       >
         <div className="mb-4 flex items-center justify-between">
-          <span className="font-display text-lg font-bold text-ink">
+          <span className="text-lg font-bold text-ink">
             RanCel <span className="text-primary">DataHub</span>
           </span>
           <button

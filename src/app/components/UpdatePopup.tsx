@@ -72,7 +72,7 @@ export default function UpdatePopup() {
         </button>
 
         <div className="px-6 pb-6 pt-10">
-          <p className="text-xs font-semibold uppercase tracking-widest text-primary">Latest update</p>
+          <p className="text-sm font-medium text-slate">Latest update</p>
           <h2 className="mt-1 text-xl font-bold text-ink">{latest.title}</h2>
           <p className="mt-2 text-sm leading-relaxed text-ink/70">{latest.body}</p>
 

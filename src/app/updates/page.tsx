@@ -22,7 +22,7 @@ export default function UpdatesPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-16">
-      <p className="text-xs font-semibold uppercase tracking-widest text-primary">Updates</p>
+      <p className="text-sm font-medium text-slate">Updates</p>
       <h1 className="mt-2 text-3xl font-bold sm:text-4xl">What's new</h1>
       <p className="mt-2 text-slate">Service updates, maintenance notices, and new features.</p>
 

@@ -13,7 +13,7 @@ export default function Footer() {
     <footer className="mt-20 border-t border-ink/[0.06] bg-[#FAFBFC]">
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-8 gap-y-10 px-5 py-14 md:grid-cols-5">
         <div className="col-span-2 md:col-span-1">
-          <p className="font-display text-lg font-bold text-ink">
+          <p className="text-lg font-bold text-ink">
             RanCel <span className="text-primary">DataHub</span>
           </p>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink/60">Data bundles, results checkers and digital products for Ghana, delivered fast.</p>
@@ -25,7 +25,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-ink/40">Product</p>
+          <p className="text-sm font-semibold text-ink">Product</p>
           <ul className="mt-4 space-y-2.5 text-sm text-ink/70">
             <li><Link href="/data" className="hover:text-primary">Buy Data</Link></li>
             <li><Link href="/track" className="hover:text-primary">Track Order</Link></li>
@@ -35,7 +35,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-ink/40">Company</p>
+          <p className="text-sm font-semibold text-ink">Company</p>
           <ul className="mt-4 space-y-2.5 text-sm text-ink/70">
             <li><Link href="/about" className="hover:text-primary">About</Link></li>
             <li><Link href="/contact" className="hover:text-primary">Contact</Link></li>
@@ -44,7 +44,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-ink/40">Legal</p>
+          <p className="text-sm font-semibold text-ink">Legal</p>
           <ul className="mt-4 space-y-2.5 text-sm text-ink/70">
             <li><Link href="/privacy" className="hover:text-primary">Privacy Policy</Link></li>
             <li><Link href="/terms" className="hover:text-primary">Terms & Conditions</Link></li>
@@ -52,7 +52,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-ink/40">Support</p>
+          <p className="text-sm font-semibold text-ink">Support</p>
           <ul className="mt-4 space-y-2.5 text-sm text-ink/70">
             <li>
               <a
