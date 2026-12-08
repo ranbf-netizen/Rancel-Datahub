@@ -145,7 +145,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
   return (
     <div className="mx-auto max-w-5xl px-5 py-8">
       {store ? (
-        <Link href={`/store/${store.slug}`} className="inline-flex items-center gap-1 text-sm text-primary hover:underline"><ArrowLeft size={15} /> Back to {store.name}&rsquo;s store</Link>
+        <Link href={`/store/${store.slug}?tab=shop`} className="inline-flex items-center gap-1 text-sm text-primary hover:underline"><ArrowLeft size={15} /> Back to {store.name}&rsquo;s store</Link>
       ) : (
         <Link href="/shop" className="inline-flex items-center gap-1 text-sm text-primary hover:underline"><ArrowLeft size={15} /> Back to store</Link>
       )}

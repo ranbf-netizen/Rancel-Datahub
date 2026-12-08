@@ -889,7 +889,7 @@ function StoreLinkBox({ slug }: { slug: string }) {
     <div className="mt-3 rounded-lg border border-primary/30 bg-primary/5 p-3">
       <p className="text-xs font-semibold text-ink">Your store link (share this one link)</p>
       <p className="mt-1 break-all text-sm font-medium text-primary">{link}</p>
-      <p className="mt-1 text-xs text-slate">Customers see all your data bundles and shop products at your prices.</p>
+      <p className="mt-1 text-xs text-slate">Customers see your data bundles and a Shop tab with all your shop products, at your prices.</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <button type="button" onClick={copy} className="btn-primary !py-2 text-sm">{copied ? "Copied!" : "Copy link"}</button>
         <a

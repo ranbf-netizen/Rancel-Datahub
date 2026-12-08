@@ -53,6 +53,14 @@ export default function StorePage({ params }: { params: { slug: string } }) {
     const [storePhone, setStorePhone] = useState<string>("");
   const [bundles, setBundles] = useState<Bundle[]>([]);
   const [products, setProducts] = useState<ShopItem[]>([]);
+  // "data" or "shop"; /store/name?tab=shop opens the Shop tab directly.
+  const [view, setView] = useState<"data" | "shop">("data");
+  function selectView(v: "data" | "shop") {
+    setView(v);
+    const url = new URL(window.location.href);
+    if (v === "shop") url.searchParams.set("tab", "shop"); else url.searchParams.delete("tab");
+    window.history.replaceState(null, "", url.toString());
+  }
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [announcement, setAnnouncement] = useState<Announcement | null>(null);
@@ -72,7 +80,9 @@ export default function StorePage({ params }: { params: { slug: string } }) {
         setStoreName(d.storeName);
                 setStorePhone(d.storePhone || "");
         setBundles(Array.isArray(d.bundles) ? d.bundles : []);
-        setProducts(Array.isArray(d.products) ? d.products : []);
+        const items = Array.isArray(d.products) ? d.products : [];
+        setProducts(items);
+        if (items.length && new URLSearchParams(window.location.search).get("tab") === "shop") setView("shop");
         const present = Array.from(new Set(d.bundles.map((b: Bundle) => b.network)));
         if (present.length && !present.includes("MTN")) setNetwork(present[0] as string);
       })
@@ -196,6 +206,24 @@ export default function StorePage({ params }: { params: { slug: string } }) {
       </div>
 
       <div className="mx-auto max-w-5xl px-5 py-10">
+        {/* Store tabs: data bundles and shop products live on the same link */}
+        {products.length > 0 && (
+          <div className="mb-8 inline-flex rounded-full bg-ink/[0.05] p-1">
+            {([["data", "Data bundles"], ["shop", "Shop"]] as const).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => selectView(key)}
+                className={`rounded-full px-6 py-2.5 text-sm font-semibold transition-all duration-200 ${view === key ? "bg-white text-ink shadow-[0_1px_3px_rgba(0,0,0,0.12)]" : "text-ink/60 hover:text-ink"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {view === "data" && (
+        <>
         <p className="text-xs font-semibold uppercase tracking-widest text-primary">Buy Data</p>
         <h1 className="mt-1 text-3xl font-bold sm:text-4xl">Fast, affordable data</h1>
 
@@ -289,35 +317,12 @@ export default function StorePage({ params }: { params: { slug: string } }) {
             </button>
           ))}
         </div>
+        </>
+        )}
 
         {/* Shop products this agent resells */}
-        {products.length > 0 && (
-          <section className="mt-12">
-            <h2 className="text-xl font-bold">Shop products</h2>
-            <p className="mt-1 text-sm text-slate">Subscriptions, accounts and more, delivered after payment.</p>
-            <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-              {products.map((p) => (
-                <a
-                  key={p.id}
-                  href={`/shop/${p.id}?store=${encodeURIComponent(params.slug)}`}
-                  className="card group flex flex-col !p-3 transition hover:border-primary/40"
-                >
-                  {p.coverUrl ? (
-                    <img src={p.coverUrl} alt="" className="aspect-square w-full rounded-md object-cover" />
-                  ) : (
-                    <div className="aspect-square w-full rounded-md bg-mist" />
-                  )}
-                  <p className="mt-2 line-clamp-2 text-sm font-semibold">{p.title}</p>
-                  <p className="mt-auto pt-1 font-bold text-primary">GH₵ {p.price.toFixed(2)}</p>
-                  {p.outOfStock ? (
-                    <span className="mt-2 block text-center text-xs text-ghRed">Out of stock</span>
-                  ) : (
-                    <span className="btn-primary mt-2 block w-full text-center !py-2 !text-xs">View</span>
-                  )}
-                </a>
-              ))}
-            </div>
-          </section>
+        {view === "shop" && (
+          <ShopSection products={products} slug={params.slug} storeName={storeName} />
         )}
       </div>
 
@@ -391,3 +396,100 @@ export default function StorePage({ params }: { params: { slug: string } }) {
 
 
   
+
+
+// Shop tab: the agent's resellable shop products, clean card grid with
+// search and category chips.
+function ShopSection({ products, slug, storeName }: { products: ShopItem[]; slug: string; storeName: string }) {
+  const [q, setQ] = useState("");
+  const [cat, setCat] = useState("All");
+  const categories = useMemo(
+    () => ["All", ...Array.from(new Set(products.map((p) => p.category).filter(Boolean) as string[]))],
+    [products]
+  );
+  const list = products.filter(
+    (p) => (cat === "All" || p.category === cat) && (!q.trim() || p.title.toLowerCase().includes(q.trim().toLowerCase()))
+  );
+
+  return (
+    <section>
+      <p className="text-xs font-semibold uppercase tracking-widest text-primary">Shop</p>
+      <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">Premium digital products</h1>
+      <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-slate">
+        Subscriptions, accounts and more from {storeName || "this store"}. Pay securely and get your order
+        delivered straight after payment.
+      </p>
+
+      <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        {categories.length > 2 ? (
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {categories.map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setCat(c)}
+                className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${
+                  cat === c ? "bg-ink text-white" : "bg-ink/[0.05] text-ink/70 hover:bg-ink/[0.08]"
+                }`}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+        ) : <span />}
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Search products"
+          className="w-full rounded-full border-0 bg-ink/[0.05] px-5 py-2.5 text-sm outline-none ring-primary/40 transition focus:bg-white focus:ring-2 sm:w-64"
+        />
+      </div>
+
+      <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
+        {list.map((p) => (
+          <a
+            key={p.id}
+            href={`/shop/${p.id}?store=${encodeURIComponent(slug)}`}
+            className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_16px_rgba(0,0,0,0.06)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_2px_4px_rgba(0,0,0,0.06),0_12px_32px_rgba(0,0,0,0.10)]"
+          >
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-primary/10 via-mist to-white">
+              {p.coverUrl ? (
+                <img src={p.coverUrl} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-4xl font-bold text-primary/30">
+                  {p.title.slice(0, 1)}
+                </div>
+              )}
+              {p.outOfStock && (
+                <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-ghRed backdrop-blur">
+                  Sold out
+                </span>
+              )}
+            </div>
+            <div className="flex flex-1 flex-col p-4 sm:p-5">
+              {p.category && <p className="text-[11px] font-semibold uppercase tracking-wider text-slate">{p.category}</p>}
+              <p className="mt-1 line-clamp-2 text-[15px] font-semibold leading-snug text-ink">{p.title}</p>
+              <div className="mt-auto flex items-center justify-between gap-2 pt-4">
+                <p className="whitespace-nowrap text-base font-bold tracking-tight text-ink sm:text-lg">GH₵ {p.price.toFixed(2)}</p>
+                <span
+                  className={`hidden rounded-full px-4 py-1.5 text-xs font-semibold transition sm:inline-block ${
+                    p.outOfStock ? "bg-ink/[0.05] text-ink/40" : "bg-primary text-white group-hover:bg-primary/90"
+                  }`}
+                >
+                  {p.outOfStock ? "Unavailable" : "Buy"}
+                </span>
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
+      {list.length === 0 && <p className="mt-10 text-center text-sm text-slate">No products match your search.</p>}
+
+      <div className="mt-12 grid gap-4 rounded-2xl bg-ink/[0.03] p-6 text-sm sm:grid-cols-3">
+        <div className="flex items-start gap-3"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-primary" /><p><span className="font-semibold">Secure payment</span><br /><span className="text-slate">Pay with MoMo or card through Paystack.</span></p></div>
+        <div className="flex items-start gap-3"><Zap size={18} className="mt-0.5 shrink-0 text-primary" /><p><span className="font-semibold">Fast delivery</span><br /><span className="text-slate">Most orders arrive right after payment.</span></p></div>
+        <div className="flex items-start gap-3"><MessageCircle size={18} className="mt-0.5 shrink-0 text-primary" /><p><span className="font-semibold">Real support</span><br /><span className="text-slate">Chat with the store owner on WhatsApp.</span></p></div>
+      </div>
+    </section>
+  );
+}
