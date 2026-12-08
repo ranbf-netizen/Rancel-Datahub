@@ -33,7 +33,7 @@ export default function ApiDocsPage() {
       {/* Hero */}
       <section className="bg-ink">
         <div className="mx-auto max-w-4xl px-5 py-16 text-center md:py-20">
-          <p className="text-xs font-semibold uppercase tracking-widest text-mtn">Reseller API</p>
+          <p className="text-sm font-semibold text-mtn">Reseller API</p>
           <h1 className="mt-3 text-4xl font-bold text-white sm:text-5xl">Sell data from your own platform</h1>
           <p className="mx-auto mt-4 max-w-xl text-white/60">
             Build your own website or app with our API. Sell data bundles and AFA

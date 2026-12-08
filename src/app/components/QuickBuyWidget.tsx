@@ -1,5 +1,6 @@
 "use client";
 
+import { Lock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -58,12 +59,12 @@ export default function QuickBuyWidget() {
 
   return (
     <div className="rounded-3xl border border-white/10 bg-white/5 p-6 shadow-2xl">
-        <p className="text-xs font-semibold uppercase tracking-widest text-white/60">Quick Buy</p>
+        <p className="text-sm font-semibold text-white/60">Quick Buy</p>
         <h2 className="mt-1 text-xl font-bold text-white">Get data in under a minute</h2>
 
         {/* Network selector */}
         <div className="mt-5">
-          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-white/50">Choose network</p>
+          <p className="mb-2 text-sm font-medium text-white/70">Choose network</p>
           <div className="grid grid-cols-2 gap-2">
             {NETWORKS.map((n) => (
               <button
@@ -84,7 +85,7 @@ export default function QuickBuyWidget() {
 
         {/* Bundle selector */}
         <div className="mt-5">
-          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-white/50">Choose bundle</p>
+          <p className="mb-2 text-sm font-medium text-white/70">Choose bundle</p>
           <div className="flex flex-wrap gap-2">
             {loadingBundles && (
               <p className="text-xs text-white/40">Loading bundles…</p>
@@ -110,7 +111,7 @@ export default function QuickBuyWidget() {
 
         {/* Phone input */}
         <div className="mt-5">
-          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-white/50">Recipient number</p>
+          <p className="mb-2 text-sm font-medium text-white/70">Recipient number</p>
           <input
             value={phone}
             onChange={(e) => setPhone(e.target.value.replace(/[^\d]/g, ""))}
@@ -136,6 +137,7 @@ export default function QuickBuyWidget() {
           onClick={handleContinue}
           className="btn-primary mt-5 w-full !bg-white !text-ink hover:!bg-white/90"
         >
+          <Lock size={16} aria-hidden="true" />
           Continue to Payment
         </button>
       </div>

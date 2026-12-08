@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Loader2, Copy, Check } from "lucide-react";
+import { Loader2, Copy, Check, ArrowLeft } from "lucide-react";
 
 export type Field =
   | { name: string; label: string; type?: "text" | "textarea"; placeholder?: string; rows?: number }
@@ -102,7 +102,7 @@ export default function AiTool({
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-12">
-      <Link href="/tools" className="text-sm text-primary hover:underline">← All AI tools</Link>
+      <Link href="/tools" className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"><ArrowLeft size={16} aria-hidden="true" />All AI tools</Link>
       <h1 className="mt-2 text-3xl font-bold">{title}</h1>
       <p className="mt-1 text-slate">{description}</p>
       {creditsLeft !== null && (

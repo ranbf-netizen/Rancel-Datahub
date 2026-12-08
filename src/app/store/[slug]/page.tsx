@@ -232,7 +232,7 @@ export default function StorePage({ params }: { params: { slug: string } }) {
 
         {view === "data" && (
         <>
-        <p className="text-xs font-semibold uppercase tracking-widest text-primary">Buy Data</p>
+        <p className="text-sm font-semibold text-primary">Buy Data</p>
         <h1 className="mt-1 text-3xl font-bold sm:text-4xl">Fast, affordable data</h1>
 
         <div className="mt-4 flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
@@ -425,7 +425,7 @@ function ShopSection({ products, slug, storeName }: { products: ShopItem[]; slug
 
   return (
     <section>
-      <p className="text-xs font-semibold uppercase tracking-widest text-primary">Shop</p>
+      <p className="text-sm font-semibold text-primary">Shop</p>
       <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">Premium digital products</h1>
       <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-slate">
         Subscriptions, accounts and more from {storeName || "this store"}. Pay securely and get your order

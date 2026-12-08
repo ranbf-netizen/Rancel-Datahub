@@ -9,7 +9,7 @@ export default function ContactPage() {
   const whatsapp = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "233593064505";
   return (
     <div className="mx-auto max-w-lg px-5 py-16">
-      <p className="text-xs font-semibold uppercase tracking-widest text-primary">Contact</p>
+      <p className="text-sm font-semibold text-primary">Contact</p>
       <h1 className="mt-2 text-3xl font-bold">Get in touch</h1>
       <p className="mt-4 text-slate">
         The fastest way to reach us is WhatsApp — most questions get answered within a few

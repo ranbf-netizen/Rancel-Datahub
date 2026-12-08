@@ -154,7 +154,7 @@ export default function DataPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-12">
-      <p className="text-xs font-semibold uppercase tracking-widest text-primary">Buy Data</p>
+      <p className="text-sm font-semibold text-primary">Buy Data</p>
       <h1 className="mt-1 text-3xl font-bold sm:text-4xl">Pick a network, pick a bundle, done.</h1>
             <div className="mt-4 flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
         <Info size={18} className="mt-0.5 shrink-0 text-primary" />

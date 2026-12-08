@@ -373,7 +373,7 @@ function SmsNumbersInner() {
   if (ref) {
     return (
       <div className="mx-auto max-w-md px-5 py-10">
-        <p className="text-xs font-semibold uppercase tracking-widest text-primary">SMS Numbers</p>
+        <p className="text-sm font-semibold text-primary">SMS Numbers</p>
         <h1 className="mt-1 text-2xl font-bold">Your rented number</h1>
         <RevealPanel reference={ref} />
       </div>
@@ -394,7 +394,7 @@ function SmsNumbersInner() {
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-10">
-      <p className="text-xs font-semibold uppercase tracking-widest text-primary">SMS Numbers</p>
+      <p className="text-sm font-semibold text-primary">SMS Numbers</p>
       <h1 className="mt-1 text-3xl font-bold">Rent a number, get your code</h1>
       <p className="mt-2 text-slate">Pick a service and country — pay, and your number and verification code show up live.</p>
 
