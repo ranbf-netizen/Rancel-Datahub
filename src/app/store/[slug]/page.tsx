@@ -20,10 +20,10 @@ const NETWORK_LABELS: Record<string, string> = {
 
 // Dot pattern colour on each bundle card, per network
 const NETWORK_DOT_COLOR: Record<string, string> = {
-  MTN: "rgba(196,154,0,0.35)",
-  TELECEL: "rgba(228,3,46,0.2)",
-  AIRTELTIGO_ISHARE: "rgba(0,51,160,0.22)",
-  AIRTELTIGO_BIGTIME: "rgba(0,51,160,0.22)",
+  MTN: "rgba(196,154,0,0.16)",
+  TELECEL: "rgba(228,3,46,0.09)",
+  AIRTELTIGO_ISHARE: "rgba(0,51,160,0.1)",
+  AIRTELTIGO_BIGTIME: "rgba(0,51,160,0.1)",
 };
 
 const NETWORK_DOT: Record<string, string> = {
@@ -287,39 +287,43 @@ export default function StorePage({ params }: { params: { slug: string } }) {
             <button
               key={b.id}
               onClick={() => setSelected(b)}
-              className={`group relative overflow-hidden rounded-2xl border border-ink/10 bg-white p-5 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-md ${
-                selected?.id === b.id ? "ring-2 ring-primary" : ""
+              className={`group relative flex flex-col overflow-hidden rounded-2xl border bg-white p-4 text-left shadow-[0_1px_2px_rgba(16,24,40,0.05)] transition hover:border-ink/20 hover:shadow-[0_8px_24px_-8px_rgba(16,24,40,0.12)] sm:p-5 ${
+                selected?.id === b.id ? "border-primary ring-1 ring-primary" : "border-ink/10"
               }`}
             >
-              {/* dot pattern inside the card, in the network colour */}
+              {/* soft dot pattern in the network colour, fading out towards the bottom */}
               <div
                 className="pointer-events-none absolute inset-0"
                 style={{
-                  backgroundImage: `radial-gradient(${NETWORK_DOT_COLOR[b.network] || "rgba(37,99,235,0.22)"} 1.6px, transparent 1.6px)`,
+                  backgroundImage: `radial-gradient(${NETWORK_DOT_COLOR[b.network] || "rgba(37,99,235,0.1)"} 1.3px, transparent 1.3px)`,
                   backgroundSize: "14px 14px",
+                  WebkitMaskImage: "linear-gradient(to bottom, black, transparent 70%)",
+                  maskImage: "linear-gradient(to bottom, black, transparent 70%)",
                 }}
                 aria-hidden="true"
               />
 
-              {/* network-colored accent bar */}
-              <span className={`absolute inset-x-0 top-0 h-1 ${NETWORK_DOT[b.network] || "bg-primary"}`} aria-hidden="true" />
+              {/* thin network-coloured accent line */}
+              <span className={`absolute inset-x-0 top-0 h-[3px] ${NETWORK_DOT[b.network] || "bg-primary"}`} aria-hidden="true" />
 
-              {/* content above the dots */}
-              <div className="relative flex items-start justify-between">
-                <div>
-                  <p className="text-3xl font-bold leading-none text-ink">
-                    {b.dataSizeGb}<span className="ml-0.5 text-lg font-semibold text-slate">GB</span>
-                  </p>
-                  <p className="mt-1 text-xs text-slate">{NETWORK_LABELS[b.network]}</p>
-                </div>
+              <div className="relative flex items-start justify-between gap-2">
+                <p className="text-[2rem] font-semibold leading-none tracking-tight text-ink tabular-nums">
+                  {b.dataSizeGb}<span className="ml-1 text-base font-medium text-slate">GB</span>
+                </p>
                 {b.id === bestValueId && <span className="badge-value">Best Value</span>}
                 {b.id === popularId && b.id !== bestValueId && <span className="badge-popular">Popular</span>}
               </div>
+              <p className="relative mt-2 flex items-center gap-1.5 text-xs text-slate">
+                <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${NETWORK_DOT[b.network] || "bg-primary"}`} aria-hidden="true" />
+                <span className="truncate">{NETWORK_LABELS[b.network]} · {b.validityDays} days</span>
+              </p>
 
-              <p className="relative mt-3 text-xl font-bold text-primary">GH₵ {b.price.toFixed(2)}</p>
-              <p className="relative mt-0.5 text-xs text-slate">{b.validityDays} days validity</p>
+              <div className="relative mt-4 border-t border-ink/10 pt-3">
+                <p className="text-[11px] font-medium text-slate">Price</p>
+                <p className="text-lg font-semibold leading-tight text-ink tabular-nums">GH₵ {b.price.toFixed(2)}</p>
+              </div>
 
-              <span className={`btn-primary relative mt-4 block w-full text-center !py-2 !text-xs ${NETWORK_BUY_BUTTON[b.network] || ""}`}>
+              <span className={`relative mt-3 block w-full rounded-lg bg-primary py-2 text-center text-xs font-semibold text-white transition ${NETWORK_BUY_BUTTON[b.network] || ""}`}>
                 Buy Now
               </span>
             </button>
