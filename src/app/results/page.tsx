@@ -23,8 +23,8 @@ const OPTIONS = [
 export default function ResultsPage() {
   return (
     <div className="mx-auto max-w-2xl px-5 py-12">
-      <p className="text-xs font-semibold uppercase tracking-widest text-primary">Results Checker</p>
-      <h1 className="mt-1 text-3xl font-bold">WAEC Vouchers & Result Checking</h1>
+      <p className="eyebrow">Results Checker</p>
+      <h1 className="page-title">WAEC Vouchers & Result Checking</h1>
       <p className="mt-2 text-slate">
         Buy BECE/WASSCE checker vouchers or check results instantly. Payment is by Mobile Money and
         your voucher or result is delivered by SMS (and a PDF link for results). No account needed.

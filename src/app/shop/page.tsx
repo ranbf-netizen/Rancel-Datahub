@@ -11,6 +11,7 @@ import {
   ArrowRight,
   Clock,
 } from "lucide-react";
+import { ProductGridSkeleton } from "../components/Skeleton";
 import BoostingGraphic from "../components/BoostingGraphic";
 import SmsNumbersGraphic from "../components/SmsNumbersGraphic";
 
@@ -135,7 +136,7 @@ export default function ShopPage() {
     return (
       <Link
         href={`/shop/${p.id}`}
-        className={`card hover-lift relative flex h-full flex-col text-left ${
+        className={`card card-hover group relative flex h-full flex-col overflow-hidden !p-0 text-left ${
           isOutOfStock ? "opacity-60" : ""
         }`}
       >
@@ -145,12 +146,12 @@ export default function ShopPage() {
           </span>
         )}
 
-        <div className="mb-3 aspect-square w-full shrink-0 overflow-hidden rounded-lg bg-mist">
+        <div className="aspect-square w-full shrink-0 overflow-hidden bg-gradient-to-br from-primary/10 via-mist to-white">
           {p.coverUrl ? (
             <img
               src={p.coverUrl}
               alt={p.title}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-slate">
@@ -163,9 +164,10 @@ export default function ShopPage() {
           )}
         </div>
 
-        <p className="font-semibold text-ink">{p.title}</p>
+        <div className="flex flex-1 flex-col p-4">
+        <p className="line-clamp-2 text-[15px] font-semibold leading-snug text-ink">{p.title}</p>
 
-        <p className="mt-0.5 font-bold text-ink">
+        <p className="mt-1 text-base font-bold tracking-tight text-ink">
           GH₵ {p.price.toFixed(2)}
         </p>
 
@@ -201,18 +203,24 @@ export default function ShopPage() {
           View product
           <ArrowRight size={16} />
         </span>
+        </div>
       </Link>
     );
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-5 py-10">
-      <div className="mb-5">
+    <div className="mx-auto max-w-5xl px-5 py-10 sm:py-12">
+      <p className="eyebrow">Shop</p>
+      <h1 className="page-title">Digital products &amp; boosting</h1>
+      <p className="page-lead">
+        Subscriptions, accounts, templates and social media boosting. Pay securely and get most orders straight after payment.
+      </p>
+      <div className="mb-6 mt-6">
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search products…"
-          className="field !rounded-full !py-3"
+          className="field !rounded-full !px-5 !py-3"
         />
       </div>
 
@@ -220,7 +228,7 @@ export default function ShopPage() {
       <div className="mb-6 grid grid-cols-2 gap-3">
         <Link
           href="/shop/boosting"
-          className="card hover-lift flex flex-col overflow-hidden !p-0"
+          className="card card-hover flex flex-col overflow-hidden !p-0"
         >
           <div className="aspect-square w-full">
             <BoostingGraphic />
@@ -282,10 +290,9 @@ export default function ShopPage() {
       </div>
 
       {loading && (
-        <p className="mt-8 inline-flex items-center gap-2 text-slate">
-          <Loader2 size={16} className="animate-spin" />
-          Loading…
-        </p>
+        <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+          <ProductGridSkeleton count={8} />
+        </div>
       )}
 
       {!loading && featured.length > 0 && (

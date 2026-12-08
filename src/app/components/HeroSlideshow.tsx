@@ -29,12 +29,17 @@ export default function HeroSlideshow() {
       {IMAGES.map((src, i) => (
         <div
           key={src}
-          className="absolute inset-0 bg-cover bg-center transition-opacity duration-1000"
+          className={`absolute inset-0 bg-cover bg-center transition-[opacity,transform] ease-out ${
+            i === index ? "scale-[1.06] duration-[1500ms,6000ms]" : "scale-100 duration-[1500ms,0ms]"
+          }`}
           style={{ backgroundImage: `url('${src}')`, opacity: i === index ? 1 : 0 }}
         />
       ))}
-      {/* dark overlay for text readability */}
-      <div className="absolute inset-0 bg-black/65" />
+      {/* dark overlay for text readability: deeper on the text side, with a soft brand tint */}
+      <div className="absolute inset-0 bg-black/55" />
+      <div className="absolute inset-0 bg-gradient-to-r from-ink/80 via-ink/30 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-ink via-transparent to-transparent opacity-80" />
+      <div className="absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-primary/25 blur-3xl" />
     </div>
   );
 }

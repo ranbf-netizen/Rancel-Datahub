@@ -15,6 +15,10 @@ import ChromeGate, { StorefrontBar } from "./components/ChromeGate";
 import VisitTracker from "./components/VisitTracker";
 import { LogIn, UserRoundPlus } from "lucide-react";
 import FloatingJoinButton from "./components/FloatingJoinButton";
+import ThemeToggle from "./components/ThemeToggle";
+
+// Applies the saved light/dark choice before the first paint (no flash).
+const THEME_SCRIPT = `try{if(localStorage.getItem("rdh-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}`;
 
 // Fonts ship with the site (src/app/fonts), so the build never has to reach
 // Google and pages never wait on Google's servers before showing text.
@@ -62,20 +66,23 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const session = getSession();
 
   return (
-    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`}>
+    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <Suspense fallback={null}><VisitTracker /></Suspense>
         <Suspense fallback={null}>
         <ChromeGate>
-        <header className="sticky top-0 z-40 border-b border-ink/10 bg-paper">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
+        <header className="sticky top-0 z-40 border-b border-ink/[0.06] bg-white">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
             <Link href="/" className="flex items-center gap-2 font-display text-xl font-bold text-ink">
               <Image src="/logo.svg" alt="RanCel DataHub" width={36} height={36} className="h-9 w-9" priority />
               <span>RanCel <span className="text-primary">DataHub</span></span>
             </Link>
 
                         {/* Desktop nav */}
-            <nav className="hidden items-center gap-4 text-sm font-medium lg:flex">
+            <nav className="hidden items-center gap-5 text-sm font-medium text-ink/80 lg:flex">
               <Link href="/data" className="hover:text-primary">Buy Data</Link>
               <Link href="/shop" className="hover:text-primary">Shop</Link>
               <Link href="/tools" className="hover:text-primary">AI Tools</Link>
@@ -86,6 +93,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
               {/* divider between browse links and account actions */}
               <span className="h-5 w-px bg-ink/15" />
+              <ThemeToggle className="!h-9 !w-9" />
 
               {session ? (
                 <>
@@ -107,8 +115,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </>
               )}
             </nav>
-            {/* Mobile nav */}
-            <MobileNav session={session} />
+            {/* Mobile: theme switch + menu */}
+            <div className="flex items-center gap-2 lg:hidden">
+              <ThemeToggle />
+              <MobileNav session={session} />
+            </div>
           </div>
         </header>
         <AnnouncementBanner />

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Loader2, AlertTriangle, RefreshCw, Wallet, Save, Check, Smartphone } from "lucide-react";
+import StatusBadge from "../../components/StatusBadge";
 
 type Order = {
   id: string; customer: string; phone: string;
@@ -12,8 +13,7 @@ type Order = {
 const LOW_BALANCE = 10; // USD threshold to warn
 
 function StatusPill({ text, tone }: { text: string; tone: "good" | "warn" | "bad" | "muted" }) {
-  const cls = tone === "good" ? "bg-primary/10 text-primary" : tone === "warn" ? "bg-amber-500/15 text-amber-700" : tone === "bad" ? "bg-ghRed/10 text-ghRed" : "bg-mist text-ink/60";
-  return <span className={`inline-block rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${cls}`}>{text}</span>;
+  return <StatusBadge label={text} tone={tone} />;
 }
 
 export default function AdminSmsNumbers() {
