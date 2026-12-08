@@ -8,6 +8,8 @@ import ScrollFade from "./components/ScrollFade";
 import LiveDeliveryAnimation from "./components/LiveDeliveryAnimation";
 import TestimonialSlider from "./components/TestimonialSlider";
 import UpdatePopup from "./components/UpdatePopup";
+import HeroSlideshow from "./components/HeroSlideshow";
+import NetworkIllustration from "./components/NetworkIllustration";
 
 const SHOW_TESTIMONIALS = false;
 
@@ -15,59 +17,89 @@ export default function HomePage() {
   return (
     <div>
       <UpdatePopup />
-      {/* Hero: clean light top section, one clear action, networks + trust */}
-      <section className="relative overflow-hidden bg-[#F7F9FC]">
-        {/* soft brand glow, decoration only */}
-        <div className="pointer-events-none absolute -top-40 left-1/2 h-[480px] w-[720px] -translate-x-1/2 rounded-full bg-primary/[0.10] blur-3xl" aria-hidden="true" />
-        <div className="pointer-events-none absolute -right-24 top-24 h-64 w-64 rounded-full bg-mtn/[0.12] blur-3xl" aria-hidden="true" />
-
-        <div className="relative mx-auto grid max-w-6xl gap-10 px-5 pb-12 pt-8 sm:pt-14 md:grid-cols-[1.1fr_1fr] md:items-center md:gap-14 md:py-20">
-          <div className="animate-fade-rise">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-medium text-ink/70 shadow-[0_1px_2px_rgba(0,0,0,0.06)]">
-              <span className="h-1.5 w-1.5 rounded-full bg-ghGreen" /> Ghana&rsquo;s all-in-one digital platform
+      {/* Hero: the original slideshow wallpapers and layout, with premium touches */}
+      {/* --- MOBILE: 16:9 image with content on it, Quick Buy below --- */}
+      <section className="md:hidden">
+        <div className="relative aspect-video w-full overflow-hidden bg-ink">
+          <HeroSlideshow />
+          <div className="relative flex h-full flex-col justify-center px-5 py-6">
+            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-medium text-white/80 backdrop-blur">
+              <span className="h-1.5 w-1.5 rounded-full bg-mtn" /> Ghana&rsquo;s all-in-one platform
             </span>
-            <h1 className="mt-5 text-[2.25rem] font-bold leading-[1.05] tracking-tight text-ink sm:text-5xl lg:text-6xl">
-              Buy data in seconds.
-              <span className="block text-primary">Pay once, done.</span>
+            <h1 className="mt-2 text-[1.65rem] font-bold leading-[1.1] tracking-tight text-white">
+              Ghana&rsquo;s Digital Services Hub
             </h1>
-            <p className="mt-5 max-w-md text-base leading-relaxed text-slate sm:text-lg">
-              Affordable MTN, Telecel and AirtelTigo bundles sent straight to any number. Plus results
-              checkers, digital products and AI tools, all in one place.
-            </p>
-
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Link href="/data" className="btn-primary w-full !px-8 !py-4 !text-base sm:w-auto">
-                Buy data <ArrowRight size={18} className="ml-2" />
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Link href="/data" className="btn-primary !px-4 !py-2 !text-xs">
+                Buy data <ArrowRight size={14} className="ml-1" />
               </Link>
-              <Link href="/shop" className="text-center text-sm font-semibold text-ink/70 transition hover:text-primary sm:ml-3">
-                or browse the shop &rarr;
-              </Link>
-            </div>
-
-            {/* Networks */}
-            <div className="mt-9">
-              <p className="text-[11px] font-semibold uppercase tracking-widest text-ink/40">Works on every major network</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <NetworkMark name="MTN" className="bg-mtn text-[#3d3200]" />
-                <NetworkMark name="Telecel" className="bg-telecel text-white" />
-                <NetworkMark name="AirtelTigo" className="bg-airteltigo text-white" />
-              </div>
-            </div>
-
-            {/* Trust badges */}
-            <div className="mt-6 flex flex-wrap gap-2">
-              <span className="trust-badge"><Zap size={14} className="text-primary" /> Instant delivery</span>
-              <span className="trust-badge"><ShieldCheck size={14} className="text-primary" /> Paystack secure</span>
-              <span className="trust-badge"><UserRoundCheck size={14} className="text-primary" /> No account needed</span>
-              <span className="trust-badge"><MessageCircle size={14} className="text-[#25D366]" /> WhatsApp support</span>
+              <Link href="/shop" className="btn-ghost-light !px-3.5 !py-2 !text-xs">Shop</Link>
+              <Link href="/tools" className="btn-ghost-light !px-3.5 !py-2 !text-xs">AI Tools</Link>
             </div>
           </div>
+        </div>
 
+        {/* networks, trust badges + Quick Buy below the image on mobile */}
+        <div className="relative overflow-hidden bg-ink px-5 pb-8">
+          <HeroDecoration />
+          <div className="relative">
+            <div className="flex flex-wrap gap-2 border-b border-white/10 py-5">
+              <NetworkMark name="MTN" className="bg-mtn text-[#3d3200]" />
+              <NetworkMark name="Telecel" className="bg-telecel text-white" />
+              <NetworkMark name="AirtelTigo" className="bg-airteltigo text-white" />
+            </div>
+            <HeroTrustBadges className="pt-5" />
+            <div className="pt-6">
+              <QuickBuyWidget />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* --- DESKTOP: original side-by-side layout --- */}
+      <section className="relative hidden overflow-hidden bg-ink md:block">
+        <HeroSlideshow />
+        <div className="relative mx-auto grid max-w-6xl gap-12 px-5 py-24 md:grid-cols-2 md:items-center">
+          <div className="animate-fade-rise">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-white/80 backdrop-blur">
+              <span className="h-1.5 w-1.5 rounded-full bg-mtn" /> Ghana&rsquo;s all-in-one digital platform
+            </span>
+            <h1 className="mt-5 text-5xl font-bold leading-[1.05] tracking-tight text-white lg:text-6xl">
+              Ghana&rsquo;s Digital<br />
+              <span className="bg-gradient-to-r from-white via-[#C7D8FF] to-[#8DB0FF] bg-clip-text text-transparent">Services Hub</span>
+            </h1>
+            <p className="mt-5 max-w-md text-[17px] leading-relaxed text-white/75">
+              Buy data bundles, access digital subscriptions, discover AI-powered tools, download
+              digital products, and grow your business, all from one platform.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link href="/data" className="btn-primary !px-7 !py-3.5 !text-base">
+                Buy data <ArrowRight size={18} className="ml-2" />
+              </Link>
+              <Link href="/shop" className="btn-ghost-light !py-3.5">Shop now</Link>
+              <Link href="/tools" className="btn-ghost-light !py-3.5">Try AI Tools</Link>
+            </div>
+            <div className="mt-10 flex flex-wrap gap-2 border-t border-white/10 pt-6">
+              <NetworkMark name="MTN" className="bg-mtn text-[#3d3200]" />
+              <NetworkMark name="Telecel" className="bg-telecel text-white" />
+              <NetworkMark name="AirtelTigo" className="bg-airteltigo text-white" />
+            </div>
+            <HeroTrustBadges className="mt-4" />
+          </div>
           <div className="animate-fade-rise stagger-2">
             <QuickBuyWidget />
           </div>
         </div>
       </section>
+
+      {/* Network illustration strip */}
+      <ScrollFade>
+        <section className="bg-[#F7F9FC] py-10">
+          <div className="mx-auto max-w-6xl px-5">
+            <NetworkIllustration />
+          </div>
+        </section>
+      </ScrollFade>
 
       {/* Everything in one place - services grid */}
       <ScrollFade>
@@ -250,6 +282,36 @@ export default function HomePage() {
           </div>
         </ScrollFade>
       </section>
+    </div>
+  );
+}
+
+// Subtle grid + glow behind the mobile Quick Buy area (decoration only).
+function HeroDecoration() {
+  return (
+    <>
+      <div
+        className="pointer-events-none absolute inset-0 text-white opacity-[0.06]"
+        style={{
+          backgroundImage: "linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)",
+          backgroundSize: "36px 36px",
+        }}
+        aria-hidden="true"
+      />
+      <div className="pointer-events-none absolute -right-16 top-0 h-56 w-56 rounded-full bg-primary/25 blur-3xl" aria-hidden="true" />
+    </>
+  );
+}
+
+// Glass trust badges for the dark hero.
+function HeroTrustBadges({ className = "" }: { className?: string }) {
+  const badge = "inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white/85 backdrop-blur";
+  return (
+    <div className={`flex flex-wrap gap-2 ${className}`}>
+      <span className={badge}><Zap size={13} className="text-mtn" /> Instant delivery</span>
+      <span className={badge}><ShieldCheck size={13} className="text-[#8DB0FF]" /> Paystack secure</span>
+      <span className={badge}><UserRoundCheck size={13} className="text-[#8DB0FF]" /> No account needed</span>
+      <span className={badge}><MessageCircle size={13} className="text-[#25D366]" /> WhatsApp support</span>
     </div>
   );
 }
