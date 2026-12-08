@@ -18,6 +18,14 @@ const NETWORK_LABELS: Record<string, string> = {
   AIRTELTIGO_BIGTIME: "AirtelTigo (BigTime)",
 };
 
+// Dot pattern colour on each bundle card, per network
+const NETWORK_DOT_COLOR: Record<string, string> = {
+  MTN: "rgba(196,154,0,0.35)",
+  TELECEL: "rgba(228,3,46,0.2)",
+  AIRTELTIGO_ISHARE: "rgba(0,51,160,0.22)",
+  AIRTELTIGO_BIGTIME: "rgba(0,51,160,0.22)",
+};
+
 const NETWORK_DOT: Record<string, string> = {
   MTN: "bg-mtn",
   TELECEL: "bg-telecel",
@@ -283,12 +291,12 @@ export default function StorePage({ params }: { params: { slug: string } }) {
                 selected?.id === b.id ? "ring-2 ring-primary" : ""
               }`}
             >
-              {/* faint dot pattern INSIDE the card */}
+              {/* dot pattern inside the card, in the network colour */}
               <div
                 className="pointer-events-none absolute inset-0"
                 style={{
-                  backgroundImage: "radial-gradient(rgba(37,99,235,0.12) 1.5px, transparent 1.5px)",
-                  backgroundSize: "16px 16px",
+                  backgroundImage: `radial-gradient(${NETWORK_DOT_COLOR[b.network] || "rgba(37,99,235,0.22)"} 1.6px, transparent 1.6px)`,
+                  backgroundSize: "14px 14px",
                 }}
                 aria-hidden="true"
               />
