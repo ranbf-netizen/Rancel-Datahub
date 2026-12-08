@@ -231,7 +231,7 @@ export default function AgentDashboard() {
             })}
           </tbody>
         </table>
-        {digitalOrders.length === 0 && <p className="mt-3 text-sm text-slate">No shop product sales yet. Tap &ldquo;Sell Shop Products&rdquo; to set your prices and copy your links.</p>}
+        {digitalOrders.length === 0 && <p className="mt-3 text-sm text-slate">No shop product sales yet. Tap &ldquo;Sell Shop Products&rdquo; to set your prices and get your store link.</p>}
       </div>
       <Pager page={digitalPage} totalPages={Math.max(1, Math.ceil(digitalOrders.length / PER_PAGE))} onChange={setDigitalPage} count={digitalOrders.length} />
 
@@ -861,30 +861,57 @@ function DigitalProductsPanel({ onOpenStore }: { onOpenStore: () => void }) {
         delivered to them automatically. Your profit (your price minus your cost) goes to your earnings as soon
         as they pay.
       </p>
+      {slug && <StoreLinkBox slug={slug} />}
       {!slug && (
         <p className="mt-3 rounded-md bg-amber-50 p-3 text-xs text-ink">
-          First create your store link so you can share products.{" "}
+          First create your store link. It's the one link you share for everything.{" "}
           <button type="button" onClick={onOpenStore} className="font-semibold text-primary underline">Set up My Store</button>
         </p>
       )}
       <div className="mt-4 space-y-3">
-        {products.map((p) => <ResellRow key={p.id} p={p} slug={slug} onSaved={load} />)}
+        {products.map((p) => <ResellRow key={p.id} p={p} onSaved={load} />)}
         {products.length === 0 && <p className="text-sm text-slate">No shop products are open to resellers yet. Check back soon.</p>}
       </div>
     </div>
   );
 }
 
-function ResellRow({ p, slug, onSaved }: { p: ResellProduct; slug: string | null; onSaved: () => void }) {
+// One link for everything: the agent's store shows data bundles and every
+// shop product at the agent's own prices.
+function StoreLinkBox({ slug }: { slug: string }) {
+  const [copied, setCopied] = useState(false);
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const link = `${origin}/store/${slug}`;
+  async function copy() {
+    try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch {}
+  }
+  return (
+    <div className="mt-3 rounded-lg border border-primary/30 bg-primary/5 p-3">
+      <p className="text-xs font-semibold text-ink">Your store link (share this one link)</p>
+      <p className="mt-1 break-all text-sm font-medium text-primary">{link}</p>
+      <p className="mt-1 text-xs text-slate">Customers see all your data bundles and shop products at your prices.</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <button type="button" onClick={copy} className="btn-primary !py-2 text-sm">{copied ? "Copied!" : "Copy link"}</button>
+        <a
+          href={`https://wa.me/?text=${encodeURIComponent(`Buy data bundles and more from my store: ${link}`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn-secondary !py-2 text-sm"
+        >
+          Share on WhatsApp
+        </a>
+      </div>
+    </div>
+  );
+}
+
+function ResellRow({ p, onSaved }: { p: ResellProduct; onSaved: () => void }) {
   const [price, setPrice] = useState(p.myPrice.toFixed(2));
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
 
   const n = Number(price);
   const profit = Number.isFinite(n) ? n - p.resellerPrice : 0;
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
-  const link = slug ? `${origin}/shop/${p.id}?store=${encodeURIComponent(slug)}` : null;
 
   async function save() {
     setSaving(true); setMsg(null);
@@ -898,11 +925,6 @@ function ResellRow({ p, slug, onSaved }: { p: ResellProduct; slug: string | null
     if (!res.ok) { setMsg(d.error || "Could not save."); return; }
     setMsg("Saved.");
     onSaved();
-  }
-
-  async function copy() {
-    if (!link) return;
-    try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch {}
   }
 
   return (
@@ -923,7 +945,6 @@ function ResellRow({ p, slug, onSaved }: { p: ResellProduct; slug: string | null
           <input type="number" step="0.01" min={p.resellerPrice} value={price} onChange={(e) => setPrice(e.target.value)} className="field mt-1 !w-28" />
         </label>
         <button type="button" onClick={save} disabled={saving} className="btn-primary !py-2 text-sm">{saving ? "Saving…" : "Save"}</button>
-        {link && <button type="button" onClick={copy} className="btn-secondary !py-2 text-sm">{copied ? "Copied!" : "Copy link"}</button>}
         <span className={`text-sm font-semibold ${profit >= 0 ? "text-primary" : "text-ghRed"}`}>Profit GH₵ {profit.toFixed(2)}</span>
       </div>
       {msg && <p className={`mt-2 text-xs ${msg === "Saved." ? "text-primary" : "text-ghRed"}`}>{msg}</p>}
