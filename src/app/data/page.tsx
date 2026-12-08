@@ -146,11 +146,11 @@ export default function DataPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-12">
-      <p className="text-xs font-semibold uppercase tracking-widest text-primary">Buy Data</p>
-      <h1 className="mt-1 text-3xl font-bold sm:text-4xl">Pick a network, pick a bundle, done.</h1>
-            <div className="mt-4 flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
+      <p className="eyebrow">Buy Data</p>
+      <h1 className="page-title">Pick a network, pick a bundle, done.</h1>
+            <div className="notice mt-5">
         <Info size={18} className="mt-0.5 shrink-0 text-primary" />
-        <p className="text-sm text-ink/80">
+        <p>
           Real prices, no hidden fees, delivered straight to the number you enter —
           <span className="font-medium"> pay per order, no wallet needed.</span>
         </p>
@@ -194,7 +194,7 @@ export default function DataPage() {
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
           {loading && <p className="text-sm text-slate">Loading bundles…</p>}
           {!loading && filtered.length === 0 && (
-            <p className="col-span-full rounded-xl border border-dashed border-ink/15 p-6 text-sm text-slate">
+            <p className="col-span-full rounded-2xl bg-ink/[0.03] p-6 text-center text-sm text-slate">
               No bundles available for this network right now — check back soon.
             </p>
           )}
@@ -202,19 +202,10 @@ export default function DataPage() {
             <button
               key={b.id}
               onClick={() => setSelected(b)}
-              className={`group relative overflow-hidden rounded-2xl border border-ink/10 bg-white p-5 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-md ${
+              className={`card card-hover group relative overflow-hidden !p-4 text-left sm:!p-5 ${
                 selected?.id === b.id ? "ring-2 ring-primary" : ""
               }`}
             >
-              {/* faint dot pattern INSIDE the card */}
-              <div
-                className="pointer-events-none absolute inset-0"
-                style={{
-                  backgroundImage: "radial-gradient(rgba(37,99,235,0.12) 1.5px, transparent 1.5px)",
-                  backgroundSize: "16px 16px",
-                }}
-                aria-hidden="true"
-              />
 
               {/* network-colored accent bar */}
               <span className={`absolute inset-x-0 top-0 h-1 ${NETWORK_DOT[b.network] || "bg-primary"}`} aria-hidden="true" />
@@ -234,7 +225,7 @@ export default function DataPage() {
               <p className="relative mt-3 text-xl font-bold text-primary">GH₵ {b.sellingPrice.toFixed(2)}</p>
               <p className="relative mt-0.5 text-xs text-slate">{b.validityDays} days validity</p>
 
-              <span className={`btn-primary relative mt-4 block w-full text-center !py-2 !text-xs ${NETWORK_BUY_BUTTON[b.network] || ""}`}>
+              <span className={`btn-primary relative mt-4 flex w-full text-center !py-2.5 !text-xs ${NETWORK_BUY_BUTTON[b.network] || ""}`}>
                 Buy Now
               </span>
             </button>

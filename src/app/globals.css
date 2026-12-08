@@ -4,43 +4,69 @@
 
 @layer base {
   body {
-    @apply bg-paper text-ink font-body;
+    @apply bg-paper text-ink font-body antialiased;
   }
   h1, h2, h3 {
-    @apply font-display;
+    @apply font-display tracking-tight;
   }
 }
 
+/* ---- Shared premium style -------------------------------------------------
+   One look for every customer page, matching the store Shop tab: soft
+   rounded cards with layered shadows (no hard borders), pill buttons and
+   chips, quiet grey inputs, generous spacing. Change it here, not per page. */
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white shadow-[0_4px_14px_-4px_rgba(37,99,235,0.45)] transition hover:bg-[#1d4ed8] hover:shadow-[0_6px_20px_-4px_rgba(37,99,235,0.5)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+    @apply inline-flex items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white shadow-[0_4px_14px_-4px_rgba(37,99,235,0.45)] transition hover:bg-[#1d4ed8] hover:shadow-[0_6px_20px_-4px_rgba(37,99,235,0.5)] active:scale-[0.98] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center rounded-xl border border-ink/10 bg-white px-6 py-3 text-sm font-semibold text-ink shadow-[0_1px_2px_rgba(11,14,20,0.04)] transition hover:border-ink/15 hover:bg-mist focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+    @apply inline-flex items-center justify-center rounded-full bg-ink/[0.05] px-6 py-3 text-sm font-semibold text-ink transition hover:bg-ink/[0.09] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
   }
   .btn-ghost-light {
-    @apply inline-flex items-center justify-center rounded-xl border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20;
+    @apply inline-flex items-center justify-center rounded-full border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20;
   }
   .card {
-    @apply rounded-2xl border border-ink/[0.06] bg-white p-6 shadow-[0_1px_3px_rgba(11,14,20,0.04),0_8px_24px_-12px_rgba(11,14,20,0.10)];
+    @apply rounded-2xl bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_16px_rgba(0,0,0,0.06)];
+  }
+  /* add to a clickable .card for the lift-on-hover effect */
+  .card-hover {
+    @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_2px_4px_rgba(0,0,0,0.06),0_12px_32px_rgba(0,0,0,0.10)];
   }
   .field {
-    @apply w-full rounded-xl border border-ink/10 bg-white px-4 py-3 text-sm text-ink placeholder:text-slate/60 transition focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10;
+    @apply w-full rounded-xl border border-transparent bg-ink/[0.045] px-4 py-3 text-sm text-ink placeholder:text-slate/70 transition focus:border-primary/40 focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary/10;
   }
   .label {
     @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate;
   }
   .chip {
-    @apply rounded-full border border-ink/10 bg-white px-4 py-2 text-sm font-medium text-slate shadow-[0_1px_2px_rgba(11,14,20,0.03)] transition hover:border-ink/20;
+    @apply rounded-full bg-ink/[0.05] px-4 py-2 text-sm font-medium text-ink/70 transition hover:bg-ink/[0.08];
   }
   .chip-active {
-    @apply border-transparent bg-ink text-white shadow-[0_2px_8px_-2px_rgba(15,23,42,0.4)];
+    @apply bg-ink text-white shadow-[0_2px_8px_-2px_rgba(15,23,42,0.4)] hover:bg-ink;
   }
   .badge-popular {
     @apply rounded-full bg-mtn/20 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#8A6D00];
   }
   .badge-value {
     @apply rounded-full bg-primary/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-primary;
+  }
+  /* page heading block: eyebrow, title, lead */
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-widest text-primary;
+  }
+  .page-title {
+    @apply mt-1 text-3xl font-bold tracking-tight sm:text-4xl;
+  }
+  .page-lead {
+    @apply mt-2 max-w-xl text-[15px] leading-relaxed text-slate;
+  }
+  /* soft blue info box */
+  .notice {
+    @apply flex items-start gap-3 rounded-2xl bg-primary/[0.06] p-4 text-sm text-ink/80;
+  }
+  /* small rounded trust badge, e.g. "Instant delivery" */
+  .trust-badge {
+    @apply inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-ink/80 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_2px_8px_rgba(0,0,0,0.04)];
   }
 }
 

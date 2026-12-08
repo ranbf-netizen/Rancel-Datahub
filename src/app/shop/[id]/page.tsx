@@ -164,7 +164,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
             </p>
             {product.productType === "BOOSTING" && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase text-primary">Boosting</span>}
           </div>
-          <h1 className="mt-1 text-3xl font-bold">{product.title}</h1>
+          <h1 className="page-title">{product.title}</h1>
           {product.description && <p className="mt-2 text-sm text-slate">{product.description}</p>}
 
           <div className="mt-4 divide-y divide-ink/5 rounded-xl border border-ink/10 text-sm">
@@ -184,7 +184,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
 
         {/* Right: order form */}
         <div className="card">
-          <p className="text-xs font-semibold uppercase tracking-widest text-primary">Order details</p>
+          <p className="eyebrow">Order details</p>
           <h2 className="mt-1 text-2xl font-bold">Complete your order</h2>
           <p className="mt-1 text-sm text-slate">Provide the details needed to process your order.</p>
 
@@ -276,7 +276,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
 
       {/* Info tabs */}
       <div className="card mt-8">
-        <p className="text-xs font-semibold uppercase tracking-widest text-primary">Product information</p>
+        <p className="eyebrow">Product information</p>
         <h2 className="mt-1 text-xl font-bold">Everything you need before you order</h2>
         <div className="mt-4 flex flex-wrap gap-2 border-b border-ink/10 pb-3">
           {([["about", "About"], ["how", "How it works"], ["req", "Requirements"]] as const).map(([k, label]) => (
@@ -304,7 +304,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
 
       {/* FAQ */}
       <div className="mt-8">
-        <p className="text-xs font-semibold uppercase tracking-widest text-primary">Questions customers ask</p>
+        <p className="eyebrow">Questions customers ask</p>
         <h2 className="mt-1 text-xl font-bold">Frequently asked questions</h2>
         <div className="mt-4 space-y-2">
           {FAQS.map((f, i) => (
@@ -327,7 +327,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
           </div>
           <div className="mt-4 flex gap-4 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {related.map((r) => (
-              <Link key={r.id} href={`/shop/${r.id}`} className="card hover-lift w-[60%] shrink-0 sm:w-[38%] lg:w-[23%]">
+              <Link key={r.id} href={`/shop/${r.id}`} className="card card-hover w-[60%] shrink-0 sm:w-[38%] lg:w-[23%]">
                 <div className="aspect-square w-full overflow-hidden rounded-lg bg-mist">
                   {r.coverUrl ? <img src={r.coverUrl} alt={r.title} loading="lazy" decoding="async" className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center text-slate">No image</div>}
                 </div>

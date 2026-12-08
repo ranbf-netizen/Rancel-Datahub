@@ -67,15 +67,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Suspense fallback={null}><VisitTracker /></Suspense>
         <Suspense fallback={null}>
         <ChromeGate>
-        <header className="sticky top-0 z-40 border-b border-ink/10 bg-paper">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
+        <header className="sticky top-0 z-40 border-b border-ink/[0.06] bg-white">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
             <Link href="/" className="flex items-center gap-2 font-display text-xl font-bold text-ink">
               <Image src="/logo.svg" alt="RanCel DataHub" width={36} height={36} className="h-9 w-9" priority />
               <span>RanCel <span className="text-primary">DataHub</span></span>
             </Link>
 
                         {/* Desktop nav */}
-            <nav className="hidden items-center gap-4 text-sm font-medium lg:flex">
+            <nav className="hidden items-center gap-5 text-sm font-medium text-ink/80 lg:flex">
               <Link href="/data" className="hover:text-primary">Buy Data</Link>
               <Link href="/shop" className="hover:text-primary">Shop</Link>
               <Link href="/tools" className="hover:text-primary">AI Tools</Link>
