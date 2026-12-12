@@ -53,7 +53,9 @@ export default {
       const text = extractPlainText(raw);
 
       const siteUrl = String(env.SITE_URL || "").replace(/\/+$/, "");
-      if (!siteUrl || !env.INBOUND_EMAIL_SECRET) {
+      // Trim spaces, line breaks and stray quotes that sneak in when pasting.
+      const secret = String(env.INBOUND_EMAIL_SECRET || "").trim().replace(/^["']+|["']+$/g, "");
+      if (!siteUrl || !secret) {
         console.log("inbound email worker: SITE_URL or INBOUND_EMAIL_SECRET is not set");
         return;
       }
@@ -62,13 +64,14 @@ export default {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${env.INBOUND_EMAIL_SECRET}`,
+          Authorization: `Bearer ${secret}`,
         },
         body: JSON.stringify({ to, from, subject, text }),
       });
       const reply = await res.text().catch(() => "");
       const via = res.redirected ? ` (redirected to ${res.url})` : "";
-      console.log(`delivered email for ${to} -> ${res.status}${via} ${reply.slice(0, 200)}`);
+      const hint = res.status === 401 ? ` [worker secret: ${secret.length} chars, starts ${secret.slice(0, 4)}, ends ${secret.slice(-4)}]` : "";
+      console.log(`delivered email for ${to} -> ${res.status}${via} ${reply.slice(0, 200)}${hint}`);
     } catch (err) {
       // Swallow errors so Cloudflare doesn't bounce the mail; the buyer's
       // retry covers any miss.
@@ -158,6 +161,9 @@ function stripHtml(html) {
   return html
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    // Keep link targets (e.g. "Verify email" buttons) as plain URLs, so they
+    // can be opened from Admin -> Inbox.
+    .replace(/<a\b[^>]*?href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, (_, href, label) => ` ${label} ( ${href.replace(/&amp;/g, "&")} ) `)
     .replace(/<[^>]+>/g, " ")
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")

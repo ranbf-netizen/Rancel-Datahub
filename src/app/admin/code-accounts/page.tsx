@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2, Plus, Trash2, Mail, Pause, Play, Users } from "lucide-react";
+import Link from "next/link";
+import { Loader2, Plus, Trash2, Mail, Pause, Play, Users, Pencil, Inbox } from "lucide-react";
 
 type Product = { id: string; title: string };
 type Account = {
@@ -101,6 +102,25 @@ export default function CodeAccountsPage() {
     load();
   }
 
+  // Change the login email / inbound address, e.g. after changing the
+  // Netflix account's email to a new address on the domain.
+  async function edit(acc: Account) {
+    const loginEmail = prompt("Login email (what buyers sign in with):", acc.loginEmail);
+    if (loginEmail === null) return;
+    const inboundAddress = prompt("Inbound address (where Netflix's emails arrive):", acc.inboundAddress);
+    if (inboundAddress === null) return;
+    const res = await fetch("/api/admin/code-accounts", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: acc.id, loginEmail, inboundAddress }),
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      alert(data?.error || "Could not update the account.");
+    }
+    load();
+  }
+
   async function remove(acc: Account) {
     if (!confirm(`Delete "${acc.label}"? This can't be undone.`)) return;
 
@@ -138,6 +158,10 @@ export default function CodeAccountsPage() {
       <p className="mt-1 text-sm text-slate">
         Each account is one real login you resell (e.g. &ldquo;Netflix #1&rdquo;). Sign-in codes
         arrive by email at its inbound address and are handed to buyers one at a time.
+      </p>
+      <p className="mt-2 text-sm text-slate">
+        To read any email sent to the domain (for example Netflix&rsquo;s &ldquo;verify your new email&rdquo; message), open the{" "}
+        <Link href="/admin/inbox" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"><Inbox size={14} /> Inbox</Link>.
       </p>
 
       {/* Create form */}
@@ -250,6 +274,9 @@ export default function CodeAccountsPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
+                  <button onClick={() => edit(acc)} className="btn-secondary gap-2 px-4 py-2">
+                    <Pencil size={14} /> Edit
+                  </button>
                   <button onClick={() => toggleActive(acc)} className="btn-secondary gap-2 px-4 py-2">
                     {acc.active ? <><Pause size={14} /> Pause</> : <><Play size={14} /> Resume</>}
                   </button>

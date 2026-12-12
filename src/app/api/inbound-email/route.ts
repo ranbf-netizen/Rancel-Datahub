@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ingestInboundEmail } from "@/lib/codeQueue";
+import { saveToMailbox } from "@/lib/mailbox";
 
 export const dynamic = "force-dynamic";
 
@@ -48,6 +49,11 @@ export async function POST(req: NextRequest) {
     subject,
     body: text,
   });
+
+  // Keep a copy for Admin -> Inbox, whatever the address, so emails to an
+  // address that isn't a code account yet (e.g. Netflix's "verify your new
+  // email" message) can still be read.
+  await saveToMailbox({ toAddress: to, fromAddress: from, subject, body: text, matched: result.ok });
 
   // Always 200 to the worker so it doesn't retry-storm; report status in body.
   return NextResponse.json({ received: true, matched: result.ok, reason: result.reason });
