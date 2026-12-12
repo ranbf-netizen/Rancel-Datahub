@@ -396,6 +396,23 @@ model InboundEmail {
   @@index([accountId, receivedAt])
 }
 
+/// Every email the Cloudflare worker delivers, for ANY address on the domain
+/// (registered code account or not), so admin can read it in Admin -> Inbox.
+/// Used for Netflix "verify your new email" links and anything else that
+/// isn't a sign-in code.
+model MailboxEmail {
+  id          String   @id @default(uuid())
+  toAddress   String
+  fromAddress String
+  subject     String?
+  body        String
+  matched     Boolean  @default(false) // true when the address is a code account
+  receivedAt  DateTime @default(now())
+
+  @@index([receivedAt])
+  @@index([toAddress, receivedAt])
+}
+
 enum Role {
   CUSTOMER
   ADMIN
