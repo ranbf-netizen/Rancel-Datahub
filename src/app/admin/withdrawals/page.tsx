@@ -12,6 +12,7 @@ type Withdrawal = {
   walletBalance: number;
   amount: number;
   status: string;
+  sentToPaystack: boolean;
   createdAt: string;
 };
 
@@ -32,16 +33,29 @@ export default function AdminWithdrawals() {
   }
   useEffect(load, []);
 
-  async function markPaid(id: string) {
-    if (!confirm("Confirm you have paid this agent (momo/bank). This marks the request completed.")) return;
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function act(id: string, action: "pay" | "mark_paid" | "cancel") {
+    const prompts = {
+      pay: "Send this money to the agent's Mobile Money now through Paystack?",
+      mark_paid: "Confirm you have already paid this agent yourself (MoMo/bank). This marks it completed.",
+      cancel: "Cancel this withdrawal and put the money back in the agent's earnings?",
+    };
+    if (!confirm(prompts[action])) return;
     setWorking(id);
-    await fetch("/api/admin/agents/withdrawals", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id }),
-    });
-    setWorking(null);
-    load();
+    setNotice(null);
+    try {
+      const res = await fetch("/api/admin/agents/withdrawals", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, action }),
+      });
+      const data = await res.json().catch(() => ({}));
+      setNotice({ ok: res.ok, text: data.message || data.error || (res.ok ? "Done." : "Something went wrong.") });
+    } finally {
+      setWorking(null);
+      load();
+    }
   }
 
   const pending = rows.filter((r) => r.status === "PENDING");
@@ -59,8 +73,18 @@ export default function AdminWithdrawals() {
         </p>
       )}
 
+      <p className="mt-2 text-sm text-slate">
+        Withdrawals are paid automatically through Paystack. Any that could not be sent (for example, a low Paystack balance) wait here: use Pay now to retry.
+      </p>
+
+      {notice && (
+        <p className={`mt-3 rounded-lg px-3 py-2 text-sm font-medium ${notice.ok ? "bg-primary/10 text-primary" : "bg-red-500/10 text-red-700"}`}>
+          {notice.text}
+        </p>
+      )}
+
       <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-[900px] text-sm">
+        <table className="w-full min-w-[1000px] text-sm">
           <thead>
             <tr className="border-b border-ink/10 text-left text-xs uppercase text-slate">
               <th className="py-2">Requested</th>
@@ -103,20 +127,52 @@ export default function AdminWithdrawals() {
       </td>
 
       <td>
-        <span className={r.status === "PENDING" ? "text-amber-600" : "text-primary"}>
-          {r.status === "PENDING" ? "Pending" : "Paid"}
+        <span
+          className={
+            r.status === "FAILED"
+              ? "text-red-600"
+              : r.status === "PENDING"
+              ? "text-amber-600"
+              : "text-primary"
+          }
+        >
+          {r.status === "FAILED"
+            ? "Failed · refunded"
+            : r.status === "PENDING"
+            ? r.sentToPaystack
+              ? "Sending"
+              : "Pending"
+            : "Paid"}
         </span>
       </td>
 
       <td className="text-right">
         {r.status === "PENDING" && (
-          <button
-            onClick={() => markPaid(r.id)}
-            disabled={working === r.id}
-            className="rounded-md border border-ink/15 px-3 py-1 text-xs font-medium hover:bg-mist disabled:opacity-50"
-          >
-            {working === r.id ? "Saving…" : "Mark paid"}
-          </button>
+          <div className="flex justify-end gap-2">
+            <button
+              onClick={() => act(r.id, "pay")}
+              disabled={working === r.id}
+              className="rounded-md bg-primary px-3 py-1 text-xs font-medium text-white disabled:opacity-50"
+            >
+              {working === r.id ? "Working…" : r.sentToPaystack ? "Check / retry" : "Pay now"}
+            </button>
+            {!r.sentToPaystack && (
+              <button
+                onClick={() => act(r.id, "mark_paid")}
+                disabled={working === r.id}
+                className="rounded-md border border-ink/15 px-3 py-1 text-xs font-medium hover:bg-mist disabled:opacity-50"
+              >
+                Paid by hand
+              </button>
+            )}
+            <button
+              onClick={() => act(r.id, "cancel")}
+              disabled={working === r.id}
+              className="rounded-md border border-ink/15 px-3 py-1 text-xs font-medium text-red-600 hover:bg-mist disabled:opacity-50"
+            >
+              Cancel
+            </button>
+          </div>
         )}
       </td>
     </tr>

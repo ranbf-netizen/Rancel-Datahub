@@ -361,10 +361,12 @@ function WithdrawPanel({ balance, onDone }: { balance: number; onDone: () => voi
   const [amount, setAmount] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState("");
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    setSuccess("");
 
     const numericAmount = Number(amount);
 
@@ -410,7 +412,8 @@ function WithdrawPanel({ balance, onDone }: { balance: number; onDone: () => voi
       }
 
       setAmount("");
-      onDone();
+      setSuccess(data.message || "Withdrawal submitted.");
+      setTimeout(onDone, 3500);
     } catch {
       setError("Something went wrong. Please check your internet connection and try again.");
     } finally {
@@ -428,9 +431,10 @@ function WithdrawPanel({ balance, onDone }: { balance: number; onDone: () => voi
       <p className="text-sm font-semibold">Withdraw earnings</p>
       <p className="text-xs text-slate">Available to withdraw: GH₵ {balance.toFixed(2)} · Minimum GH₵ 10</p>
       <input value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Amount (GH₵)" type="number" step="0.01" className="field" required />
-      <p className="text-xs text-slate">We'll settle this to you manually — usually within 24 hours.</p>
+      <p className="text-xs text-slate">Sent straight to your Mobile Money, usually within minutes.</p>
       {error && <p className="text-sm text-ghRed">{error}</p>}
-      <button className="btn-primary w-full" disabled={loading}>{loading ? "Requesting…" : "Request Withdrawal"}</button>
+      {success && <p className="text-sm font-medium text-primary">{success}</p>}
+      <button className="btn-primary w-full" disabled={loading || Boolean(success)}>{loading ? "Sending…" : "Withdraw"}</button>
     </form>
   );
 }
