@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth";
+import { cancelWithdrawal, payWithdrawal } from "@/lib/withdrawals";
 
 export const dynamic = "force-dynamic";
 
@@ -52,13 +53,17 @@ export async function GET() {
         walletBalance: w.agent?.earningsBalance ?? 0,
         amount: Math.abs(w.amount),
         status: w.status,
+        sentToPaystack: Boolean(w.paystackReference),
         createdAt: w.createdAt,
       };
     })
   );
 }
 
-// Admin marks a pending withdrawal as paid.
+// Admin actions on a pending withdrawal:
+//   action "pay"       send it now through Paystack Transfers
+//   action "cancel"    turn it down and refund the agent's earnings
+//   action "mark_paid" (default) record that it was paid by hand
 export async function PATCH(req: NextRequest) {
   const session = getSession();
 
@@ -78,18 +83,37 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: "Invalid withdrawal ID." }, { status: 400 });
   }
 
+  if (body.action === "pay") {
+    const result = await payWithdrawal(body.id);
+    if (result.state === "paid") return NextResponse.json({ message: "Paid through Paystack." });
+    if (result.state === "processing") return NextResponse.json({ message: "Sent to Paystack. It will show Paid once the transfer completes." });
+    return NextResponse.json({ error: result.message }, { status: result.state === "failed" ? 502 : 400 });
+  }
+
+  if (body.action === "cancel") {
+    try {
+      const result = await cancelWithdrawal(body.id);
+      return NextResponse.json(result.ok ? { message: result.message } : { error: result.message }, { status: result.ok ? 200 : 409 });
+    } catch (err) {
+      return NextResponse.json({ error: err instanceof Error ? err.message : "Could not cancel." }, { status: 500 });
+    }
+  }
+
+  // Manual payment. Not allowed once it has gone to Paystack, so the agent
+  // can't be paid twice.
   const updated = await prisma.agentTransaction.updateMany({
     where: {
       id: body.id,
       type: "WITHDRAWAL",
       status: "PENDING",
+      paystackReference: null,
     },
     data: { status: "COMPLETED" },
   });
 
   if (updated.count !== 1) {
     return NextResponse.json(
-      { error: "Withdrawal not found or has already been processed." },
+      { error: "Withdrawal not found, already processed, or already sent through Paystack." },
       { status: 409 }
     );
   }

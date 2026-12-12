@@ -79,3 +79,89 @@ export async function verifyTransaction(reference: string) {
 export function isConfigured() {
   return Boolean(process.env.PAYSTACK_SECRET_KEY);
 }
+
+// ---------------------------------------------------------------------------
+// Transfers (payouts to Mobile Money). Paystack charges the fee to the
+// business balance, and the money comes from the Paystack balance, so
+// Transfers must be enabled and OTP for transfers turned off in the dashboard.
+// ---------------------------------------------------------------------------
+
+export class PaystackApiError extends Error {
+  constructor(message: string, public httpStatus: number) {
+    super(message);
+  }
+}
+
+// Paystack's Ghana Mobile Money bank codes.
+const MOMO_BANK_CODES: Record<string, string> = {
+  MTN: "MTN",
+  TELECEL: "VOD",
+  VODAFONE: "VOD",
+  AIRTELTIGO: "ATL",
+};
+
+export function momoBankCode(network: string): string | null {
+  return MOMO_BANK_CODES[network.trim().toUpperCase()] ?? null;
+}
+
+async function paystackRequest(path: string, init?: { method?: string; body?: unknown }) {
+  const secretKey = requireSecretKey();
+  const res = await fetch(`${PAYSTACK_BASE_URL}${path}`, {
+    method: init?.method ?? "GET",
+    headers: {
+      Authorization: `Bearer ${secretKey}`,
+      "Content-Type": "application/json",
+    },
+    body: init?.body === undefined ? undefined : JSON.stringify(init.body),
+    cache: "no-store",
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data?.status) {
+    throw new PaystackApiError(paystackErrorMessage(data, "Paystack request failed."), res.status);
+  }
+  return data.data;
+}
+
+export async function createMomoRecipient(params: { name: string; phone: string; network: string }) {
+  const bankCode = momoBankCode(params.network);
+  if (!bankCode) throw new PaystackApiError(`Unsupported Mobile Money network: ${params.network}`, 400);
+  const data = await paystackRequest("/transferrecipient", {
+    method: "POST",
+    body: {
+      type: "mobile_money",
+      name: params.name,
+      account_number: params.phone,
+      bank_code: bankCode,
+      currency: "GHS",
+    },
+  });
+  return data.recipient_code as string;
+}
+
+export type TransferStatus = "success" | "failed" | "reversed" | "pending" | "processing" | "received" | "otp" | "abandoned" | "blocked" | "rejected" | string;
+
+export async function initiateTransfer(params: { amountGhs: number; recipient: string; reference: string; reason: string }) {
+  const data = await paystackRequest("/transfer", {
+    method: "POST",
+    body: {
+      source: "balance",
+      amount: Math.round(params.amountGhs * 100), // pesewas
+      currency: "GHS",
+      recipient: params.recipient,
+      reference: params.reference,
+      reason: params.reason,
+    },
+  });
+  return { status: data.status as TransferStatus, transferCode: data.transfer_code as string };
+}
+
+// Returns null when Paystack has no transfer with this reference.
+export async function verifyTransfer(reference: string) {
+  try {
+    const data = await paystackRequest(`/transfer/verify/${encodeURIComponent(reference)}`);
+    return { status: data.status as TransferStatus };
+  } catch (err) {
+    if (err instanceof PaystackApiError && (err.httpStatus === 404 || err.httpStatus === 400)) return null;
+    throw err;
+  }
+}

@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth";
+import { payWithdrawal, qualifiesForInstantPayout } from "@/lib/withdrawals";
 
 export const dynamic = "force-dynamic";
 
@@ -106,8 +107,29 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Pay instantly through Paystack when within the limits; otherwise it
+    // waits in Admin -> Withdrawals.
+    const instant = await qualifiesForInstantPayout(profile.id, amountGhs, txn.id);
+    if (instant.ok) {
+      const result = await payWithdrawal(txn.id);
+      if (result.state === "paid") {
+        return NextResponse.json({ message: "Paid! The money has been sent to your Mobile Money.", status: "PAID", transaction: txn });
+      }
+      if (result.state === "processing") {
+        return NextResponse.json({ message: "Sent! Your Mobile Money should receive it within a few minutes.", status: "PROCESSING", transaction: txn });
+      }
+      if (result.state === "failed") {
+        return NextResponse.json(
+          { error: "The Mobile Money transfer failed, so your earnings were put back. Check your payout number and try again." },
+          { status: 502 }
+        );
+      }
+      // "error": stays pending for the admin to pay.
+    }
+
     return NextResponse.json({
-      message: "Withdrawal request submitted successfully.",
+      message: "Withdrawal request received. We'll pay it to your Mobile Money shortly.",
+      status: "PENDING",
       transaction: txn,
     });
 

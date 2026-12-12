@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { fulfillDataOrder, fulfillPinOrder, fulfillAgentTopup, fulfillAfaOrder, fulfillDigitalPurchase, fulfillAiCredits, fulfillBoostOrder, fulfillSmsWalletTopup } from "@/lib/fulfillment";
+import { applyTransferStatus, WITHDRAWAL_REF_PREFIX } from "@/lib/withdrawals";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,20 @@ export async function POST(req: NextRequest) {
   }
 
   const event = JSON.parse(rawBody);
+
+  // Agent withdrawal payouts (Paystack Transfers).
+  if (typeof event.event === "string" && event.event.startsWith("transfer.")) {
+    const reference = event.data?.reference;
+    if (typeof reference === "string" && reference.startsWith(WITHDRAWAL_REF_PREFIX)) {
+      const status =
+        event.event === "transfer.success" ? "success"
+        : event.event === "transfer.failed" ? "failed"
+        : event.event === "transfer.reversed" ? "reversed"
+        : null;
+      if (status) await applyTransferStatus(reference, status);
+    }
+    return NextResponse.json({ received: true });
+  }
 
   if (event.event !== "charge.success") {
     return NextResponse.json({ received: true });

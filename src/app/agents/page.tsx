@@ -60,7 +60,7 @@ export default function AgentsPage() {
           <Benefit icon={BadgePercent} title="Set your own prices" desc="Charge your customers whatever works for your market and keep the profit." />
           <Benefit icon={BarChart3} title="Track everything" desc="Every sale, every profit margin, logged automatically in your dashboard." />
           <Benefit icon={Wallet} title="Simple wallet top-ups" desc="Fund your wallet anytime via Paystack — mobile money or card." />
-          <Benefit icon={ArrowDownToLine} title="Withdraw earnings" desc="Request a payout anytime; we settle it directly to you." />
+          <Benefit icon={ArrowDownToLine} title="Withdraw earnings" desc="Withdraw anytime, paid instantly to your Mobile Money." />
           <Benefit icon={CircleSlash} title="No monthly fees" desc="Only pay for the bundles you actually buy to resell." />
         </div>
       </section>
