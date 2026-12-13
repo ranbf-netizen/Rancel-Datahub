@@ -61,7 +61,8 @@ export default function AfaPage() {
     const res = await fetch("/api/afa", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
+      // Keep the agent's store (?store=<slug>) through payment.
+      body: JSON.stringify({ ...form, store: new URLSearchParams(window.location.search).get("store") || undefined }),
     });
     const data = await res.json();
     setLoading(false);
