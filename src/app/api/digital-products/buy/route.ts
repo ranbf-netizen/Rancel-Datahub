@@ -191,7 +191,11 @@ export async function POST(req: NextRequest) {
       email: buyerEmail,
       amountGhs: amount,
       reference,
-      callbackUrl: `${appUrl}/downloads?ref=${reference}`,
+      // Bought from an agent's store: keep ?store=<slug> so the buyer lands
+      // back inside that store (store header, no main-site menu).
+      callbackUrl: `${appUrl}/downloads?ref=${reference}${
+        storePricing && typeof store === "string" ? `&store=${encodeURIComponent(store)}` : ""
+      }`,
       metadata: {
         orderType: "digital",
         reference,

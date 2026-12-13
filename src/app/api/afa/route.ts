@@ -26,6 +26,8 @@ export async function POST(req: NextRequest) {
   const session = getSession();
   const body = await req.json();
   const { fullName, phoneNumber, idNumber, dateOfBirth, town, occupation, region, cropProduce } = body;
+  const storeSlug = typeof body.store === "string" && /^[a-z0-9-]{1,64}$/i.test(body.store) ? body.store : null;
+  const storeQs = storeSlug ? `&store=${encodeURIComponent(storeSlug)}` : "";
 
   if (!fullName || !phoneNumber || !idNumber || !dateOfBirth || !town || !occupation || !region) {
     return NextResponse.json({ error: "All fields except crop/produce are required." }, { status: 400 });
@@ -77,7 +79,8 @@ export async function POST(req: NextRequest) {
       email,
       amountGhs: settings.price,
       reference,
-      callbackUrl: `${process.env.NEXT_PUBLIC_APP_URL}/track?ref=${reference}`,
+      // Opened from an agent's store: send the buyer back inside that store.
+      callbackUrl: `${process.env.NEXT_PUBLIC_APP_URL}/track?ref=${reference}${storeQs}`,
       metadata: { orderId: order.id, orderType: "afa" },
     });
     return NextResponse.json({ orderId: order.id, reference, authorizationUrl: tx.authorization_url });
