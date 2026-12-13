@@ -9,10 +9,13 @@ import {
   resolveDataOrderDelivery,
 } from "@/lib/fulfillment";
 import { getOrderStatus } from "@/lib/supplier";
+import { payWithdrawal, withdrawalLimits } from "@/lib/withdrawals";
 
 // Automated sweep:
 // - Finds stale PENDING payments and verifies them with Paystack.
 // - Finds PROCESSING data orders and checks the supplier.
+// - Retries agent withdrawals stuck at "Sending" (e.g. Paystack balance was
+//   too low), and picks up transfer results if a webhook was missed.
 // - Uses small batches so the endpoint can finish within a 30-second cron limit.
 //
 // IMPORTANT:
@@ -25,6 +28,9 @@ const STALE_AFTER_MINUTES = 10;
 // Maximum number of records of each type to inspect per run.
 // Remaining records will be handled by the next cron execution.
 const MAX_PER_TYPE = 5;
+
+// Give a fresh withdrawal time to finish before the sweep touches it.
+const WITHDRAWAL_RETRY_AFTER_MS = 2 * 60 * 1000;
 
 // Number of external operations allowed to run at the same time.
 const CONCURRENCY = 3;
@@ -66,6 +72,7 @@ export async function GET(req: NextRequest) {
       staleDataOrders,
       staleAgentTopups,
       stuckProcessingOrders,
+      stuckWithdrawals,
     ] = await Promise.all([
       prisma.pinOrder.findMany({
         where: {
@@ -115,6 +122,23 @@ export async function GET(req: NextRequest) {
         },
         take: MAX_PER_TYPE,
       }),
+
+      // Withdrawals already sent to Paystack but not paid yet. Ones that
+      // never went to Paystack are waiting for the admin, so leave them.
+      withdrawalLimits().enabled
+        ? prisma.agentTransaction.findMany({
+            where: {
+              type: "WITHDRAWAL",
+              status: "PENDING",
+              paystackReference: { not: null },
+              createdAt: { lt: new Date(Date.now() - WITHDRAWAL_RETRY_AFTER_MS) },
+            },
+            orderBy: {
+              createdAt: "asc",
+            },
+            take: MAX_PER_TYPE,
+          })
+        : Promise.resolve([]),
     ]);
 
     // ---------------------------------------------------------
@@ -140,6 +164,23 @@ export async function GET(req: NextRequest) {
     resolveOne(txn.paystackReference!, "agent_topup")
   );
 }
+
+    for (const txn of stuckWithdrawals) {
+      jobs.push(() =>
+        payWithdrawal(txn.id).then((r) => ({
+          reference: txn.paystackReference!,
+          type: "withdrawal",
+          outcome:
+            r.state === "paid"
+              ? "resolved: paid"
+              : r.state === "failed"
+              ? "resolved: failed, refunded"
+              : r.state === "processing"
+              ? "still processing"
+              : `error: ${r.message}`,
+        }))
+      );
+    }
 
     for (const order of stuckProcessingOrders) {
       jobs.push(() =>

@@ -74,7 +74,7 @@ export default function AdminWithdrawals() {
       )}
 
       <p className="mt-2 text-sm text-slate">
-        Withdrawals are paid automatically through Paystack. Any that could not be sent (for example, a low Paystack balance) wait here: use Pay now to retry.
+        Withdrawals are paid automatically through Paystack. Any that could not be sent (for example, a low Paystack balance) are retried every 10 minutes, or press Check / retry.
       </p>
 
       {notice && (
