@@ -39,7 +39,7 @@ export async function GET(_req: NextRequest, { params }: { params: { slug: strin
     prisma.digitalProduct.findMany({
       where: { active: true, resellerEnabled: true, resellerPrice: { gt: 0 } },
       orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
-      select: { id: true, title: true, coverUrl: true, category: true, price: true, resellerPrice: true, resellerEnabled: true, active: true, stock: true },
+      select: { id: true, title: true, coverUrl: true, category: true, price: true, resellerPrice: true, resellerEnabled: true, active: true, stock: true, productType: true, deliveryType: true, instantDelivery: true, deliveryEstimate: true },
     }),
     prisma.agentProductPrice.findMany({ where: { agentId: profile.id } }),
   ]);
@@ -54,6 +54,10 @@ export async function GET(_req: NextRequest, { params }: { params: { slug: strin
       category: p.category,
       price: agentBasePrice(p, priceMap.get(p.id)),
       outOfStock: p.stock !== null && p.stock <= 0,
+      productType: p.productType,
+      deliveryType: p.deliveryType,
+      instantDelivery: p.instantDelivery,
+      deliveryEstimate: p.deliveryEstimate,
     })),
     storePhone: profile.user.phone, // the agent's own number, for WhatsApp support
     slug: profile.storeSlug,

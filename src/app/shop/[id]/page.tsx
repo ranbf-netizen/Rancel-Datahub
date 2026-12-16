@@ -2,7 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2, Zap, Check, ArrowLeft, ArrowRight, ChevronDown, MessageCircle } from "lucide-react";
+import { Loader2, Check, ArrowLeft, ArrowRight, ChevronDown, MessageCircle } from "lucide-react";
+
+import DeliveryTag from "../../components/DeliveryTag";
+import { receiveLabel, deliveryTimeLabel } from "@/lib/productDelivery";
 
 const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "233593064505";
 
@@ -92,25 +95,6 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
     setError(data.error || "Could not start checkout.");
   }
 
-  function receiveLabel(p: Product) {
-    if (p.productType === "BOOSTING") return "Manual fulfilment";
-
-    if (
-      p.deliveryType === "MANUAL" ||
-      p.deliveryType === "MANUAL_FULFILMENT" ||
-      p.deliveryType === "MANUAL_FULFILLMENT"
-    ) {
-      return "Manual fulfilment";
-    }
-
-    if (p.deliveryType === "GMAIL_LATEST") return "Auto Delivered";
-    if (p.deliveryType === "INBOUND_CODE") return "Auto Delivered";
-    if (p.deliveryType === "LINK") return "Access link";
-    if (p.deliveryType === "REVEAL") return "Instant details";
-
-    return "Download";
-  }
-
   function deliveryMethodLabel(method: string) {
     if (method === "ACTIVATION") return "Activation";
     if (method === "GMAIL_LATEST") return "Auto Delivered";
@@ -165,21 +149,16 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
             {product.productType === "BOOSTING" && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase text-primary">Boosting</span>}
           </div>
           <h1 className="mt-1 text-3xl font-bold">{product.title}</h1>
+          <DeliveryTag product={product} className="mt-2 !text-xs" />
           {product.description && <p className="mt-2 text-sm text-slate">{product.description}</p>}
 
           <div className="mt-4 divide-y divide-ink/5 rounded-xl border border-ink/10 text-sm">
             <Row label="Price" value={`GH₵ ${product.price.toFixed(2)}`} strong />
             <Row label="How you'll receive it" value={receiveLabel(product)} />
-            <Row label="Stock" value={product.outOfStock ? "Out of stock" : product.stock == null ? "Available" : `${product.stock} available`} />
+            <Row label="Delivery time" value={deliveryTimeLabel(product)} />
+            <Row label="Availability" value={product.outOfStock ? "Out of stock" : product.stock != null && product.stock <= 3 ? `Only ${product.stock} left` : "In stock"} />
             {product.quantity && <Row label="Quantity" value={product.quantity} />}
-            {product.deliveryEstimate && <Row label="Delivery" value={product.deliveryEstimate} />}
           </div>
-
-          {product.instantDelivery && (
-            <div className="mt-3 flex items-center gap-2 rounded-lg bg-primary/5 p-3 text-sm text-primary">
-              <Zap size={16} /> <span className="font-medium">Instant delivery after payment.</span>
-            </div>
-          )}
         </div>
 
         {/* Right: order form */}

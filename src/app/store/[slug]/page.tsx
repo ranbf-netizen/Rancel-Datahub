@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { X, Loader2, Zap, ShieldCheck, MessageCircle, BadgeCheck, Info } from "lucide-react";
+import DeliveryTag from "../../components/DeliveryTag";
 
 type Bundle = {
   id: string;
@@ -47,7 +48,10 @@ const NETWORK_BUY_BUTTON: Record<string, string> = {
   AIRTELTIGO_BIGTIME: "!bg-airteltigo !text-white hover:!bg-airteltigo/90",
 };
 
-type ShopItem = { id: string; title: string; coverUrl?: string | null; category?: string | null; price: number; outOfStock: boolean };
+type ShopItem = {
+  id: string; title: string; coverUrl?: string | null; category?: string | null; price: number; outOfStock: boolean;
+  productType?: string; deliveryType?: string; instantDelivery?: boolean; deliveryEstimate?: string | null;
+};
 
 type SortKey = "price-asc" | "price-desc" | "size-asc" | "size-desc";
 type Announcement = { id: string; title: string; body: string };
@@ -464,9 +468,9 @@ function ShopSection({ products, slug, storeName }: { products: ShopItem[]; slug
             href={`/shop/${p.id}?store=${encodeURIComponent(slug)}`}
             className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_16px_rgba(0,0,0,0.06)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_2px_4px_rgba(0,0,0,0.06),0_12px_32px_rgba(0,0,0,0.10)]"
           >
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-primary/10 via-mist to-white">
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-mist to-ink/[0.06] p-4 sm:p-5">
               {p.coverUrl ? (
-                <img src={p.coverUrl} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+                <img src={p.coverUrl} alt="" loading="lazy" decoding="async" className={`h-full w-full rounded-lg object-contain shadow-[0_4px_14px_rgba(16,24,40,0.12)] transition-transform duration-500 group-hover:scale-[1.03] ${p.outOfStock ? "grayscale" : ""}`} />
               ) : (
                 <div className="flex h-full w-full items-center justify-center text-4xl font-bold text-primary/30">
                   {p.title.slice(0, 1)}
@@ -481,6 +485,7 @@ function ShopSection({ products, slug, storeName }: { products: ShopItem[]; slug
             <div className="flex flex-1 flex-col p-4 sm:p-5">
               {p.category && <p className="text-[11px] font-semibold uppercase tracking-wider text-slate">{p.category}</p>}
               <p className="mt-1 line-clamp-2 text-[15px] font-semibold leading-snug text-ink">{p.title}</p>
+              <div className="mt-2"><DeliveryTag product={p} /></div>
               <div className="mt-auto flex items-center justify-between gap-2 pt-4">
                 <p className="whitespace-nowrap text-base font-bold tracking-tight text-ink sm:text-lg">GH₵ {p.price.toFixed(2)}</p>
                 <span
