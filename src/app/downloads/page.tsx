@@ -16,6 +16,14 @@ import {
   TriangleAlert,
   RotateCcw,
 } from "lucide-react";
+import OrderOnTheWay, { CourierBird, type DeliveryStage } from "../components/OrderOnTheWay";
+
+// Products that are handed over on this page the moment payment clears.
+// Manual products and sign-in code products have their own flow, so no bird.
+const NOT_INSTANT = ["MANUAL", "MANUAL_FULFILMENT", "MANUAL_FULFILLMENT", "INBOUND_CODE", "GMAIL_LATEST"];
+function isInstant(deliveryType: string) {
+  return !NOT_INSTANT.includes(deliveryType);
+}
 
 // Visual countdown only.
 // The server remains authoritative about whether the reveal is still valid.
@@ -88,6 +96,9 @@ function DownloadInner() {
   const [checkingCode, setCheckingCode] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
   const [totalSeconds, setTotalSeconds] = useState<number>(60);
+  const [alertOpen, setAlertOpen] = useState(false);
+  const [alertStage, setAlertStage] = useState<DeliveryStage>("on_the_way");
+  const [pendingSince] = useState(() => Date.now());
 
   // Core fetch used everywhere: initial load, the first "start checking"
   // click, every poll while waiting, and retries.
@@ -115,6 +126,18 @@ function DownloadInner() {
       if (data.status === "paid") {
         setItem(data);
         setState("paid");
+
+        // Show the after-payment alert once per purchase, not on every poll or refresh.
+        const seenKey = `otw-dl-${ref}`;
+        let seen = false;
+        try { seen = sessionStorage.getItem(seenKey) === "1"; } catch {}
+        if (!seen && isInstant(data.deliveryType)) {
+          // "On the way" for a moment, then the bird lands with the order.
+          setAlertStage("on_the_way");
+          setAlertOpen(true);
+          setTimeout(() => setAlertStage("delivered"), 2800);
+          try { sessionStorage.setItem(seenKey, "1"); } catch {}
+        }
 
         const isRevealPhase =
           (data.deliveryType === "GMAIL_LATEST" && data.phase === "revealed") ||
@@ -201,6 +224,18 @@ function DownloadInner() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item?.phase, item?.deliveryType]);
 
+  // While payment is still being confirmed, re-check every few seconds for
+  // up to two minutes so the buyer doesn't have to keep tapping Refresh.
+  useEffect(() => {
+    if (state !== "pending") return;
+    const t = setInterval(() => {
+      if (Date.now() - pendingSince > 120_000) { clearInterval(t); return; }
+      loadPurchase();
+    }, 4000);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
+
   // Visual countdown for the revealed code. The server remains authoritative.
   useEffect(() => {
     if (secondsLeft === null) return;
@@ -225,19 +260,22 @@ function DownloadInner() {
 
   return (
     <div className="mx-auto max-w-md px-5 py-16 text-center">
-      {state === "loading" && (
-        <p className="inline-flex items-center gap-2 text-slate">
-          <Loader2 size={18} className="animate-spin" /> Checking your payment…
-        </p>
-      )}
-
-      {state === "pending" && (
-        <>
-          <Loader2 size={32} className="mx-auto animate-spin text-primary" />
-          <h1 className="mt-4 text-xl font-bold">Confirming payment…</h1>
-          <p className="mt-2 text-sm text-slate">This can take a few seconds. Click below to refresh.</p>
-          <button onClick={() => loadPurchase()} className="btn-primary mt-4">Refresh</button>
-        </>
+      {(state === "loading" || state === "pending") && (
+        <div className="otw-pop rounded-3xl border border-ink/10 bg-white px-6 pb-7 pt-5 shadow-[0_12px_40px_-12px_rgba(15,23,42,0.25)]">
+          <div className="mx-auto flex h-40 w-full items-center justify-center rounded-2xl bg-gradient-to-b from-[#DBEAFE] to-white">
+            <CourierBird stage="confirming" size={150} />
+          </div>
+          <h1 className="mt-5 text-xl font-bold">Confirming your payment…</h1>
+          <p className="mt-2 text-sm leading-relaxed text-slate">
+            Please wait, your order is on the way. This usually takes a few seconds, so keep this page open.
+          </p>
+          <div className="mx-auto mt-5 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-mist">
+            <div className="otw-progress h-full w-1/3 rounded-full bg-primary" />
+          </div>
+          {state === "pending" && (
+            <button onClick={() => loadPurchase()} className="btn-secondary mt-5">Check again</button>
+          )}
+        </div>
       )}
 
       {state === "paid" && item && (
@@ -508,6 +546,20 @@ function DownloadInner() {
             </>
           )}
         </>
+      )}
+
+      {state === "paid" && item && isInstant(item.deliveryType) && (
+        <OrderOnTheWay
+          open={alertOpen}
+          stage={alertStage}
+          onClose={() => setAlertOpen(false)}
+          title={alertStage === "delivered" ? "Your order is here!" : "Your order is on the way!"}
+          message={
+            alertStage === "delivered"
+              ? `${item.title} is ready for you on this page. Enjoy!`
+              : `Payment confirmed. Please wait a moment while we get ${item.title} ready for you…`
+          }
+        />
       )}
 
       {state === "error" && (
