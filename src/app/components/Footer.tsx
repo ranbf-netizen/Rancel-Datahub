@@ -7,8 +7,9 @@ import PaymentTrust from "./PaymentTrust";
 
 export default function Footer() {
   const pathname = usePathname();
-  // No footer on the auth pages
+  // No footer on the auth pages, or in the full-screen AI Studio
   if (pathname === "/login" || pathname === "/register") return null;
+  if (pathname === "/tools" || pathname?.startsWith("/tools/")) return null;
 
   return (
     <footer className="mt-20 border-t border-ink/10 bg-mist">

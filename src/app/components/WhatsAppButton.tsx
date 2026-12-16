@@ -32,6 +32,8 @@ function messageFor(path: string): string {
 
 export default function WhatsAppButton() {
   const pathname = usePathname() || "/";
+  // The AI Studio is full-screen with its own help link; the bubble would cover the send button.
+  if (pathname === "/tools" || pathname.startsWith("/tools/")) return null;
   const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(messageFor(pathname))}`;
 
   return (
