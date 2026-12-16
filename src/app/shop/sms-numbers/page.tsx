@@ -122,6 +122,27 @@ function RevealPanel({ reference }: { reference: string }) {
     return () => clearTimeout(t);
   }, [secondsLeft, status]);
 
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState("");
+
+  async function cancelNumber() {
+    if (!window.confirm("Cancel this number and get your money back in your SMS wallet?")) return;
+    setCancelling(true);
+    setCancelError("");
+    try {
+      const res = await fetch("/api/sms-numbers/cancel", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ref: reference }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) setCancelError(d.error || "Could not cancel this number. Please try again.");
+      poll();
+    } catch {
+      setCancelError("Could not cancel this number. Please try again.");
+    } finally {
+      setCancelling(false);
+    }
+  }
+
   async function requestAgain() {
     setResending(true);
     setResendError("");
@@ -185,10 +206,10 @@ function RevealPanel({ reference }: { reference: string }) {
         ) : received ? (
           <div className="mt-5">
             <p className="text-xs uppercase tracking-wide text-slate">Verification code</p>
-            <p className="mt-1 font-mono text-3xl font-bold tracking-widest text-primary">{data.smsCode}</p>
+            <p className="mt-1 font-mono text-3xl font-bold tracking-widest text-primary">{data.smsCode || data.fullSms}</p>
             <div className="mt-4 flex items-center justify-center gap-2">
               <button
-                onClick={() => { navigator.clipboard.writeText(data.smsCode || ""); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
+                onClick={() => { navigator.clipboard.writeText(data.smsCode || data.fullSms || ""); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
                 className="btn-primary inline-flex items-center gap-2"
               >
                 {copied ? <Check size={16} /> : <Copy size={16} />} {copied ? "Copied" : "Copy code"}
@@ -210,6 +231,15 @@ function RevealPanel({ reference }: { reference: string }) {
           <div className="mt-5 flex flex-col items-center gap-2">
             <Loader2 size={20} className="animate-spin text-primary" />
             <p className="text-sm text-slate">Waiting for the code to arrive…</p>
+            <button
+              onClick={cancelNumber}
+              disabled={cancelling}
+              className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-slate underline underline-offset-2 hover:text-ink disabled:opacity-50"
+            >
+              {cancelling ? <Loader2 size={12} className="animate-spin" /> : <XCircle size={12} />}
+              {cancelling ? "Cancelling…" : "Number not working? Cancel and refund"}
+            </button>
+            {cancelError && <p className="text-xs text-ghRed">{cancelError}</p>}
           </div>
         )}
       </div>
