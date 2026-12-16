@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { checkSmsPoolCode } from "@/lib/smspool";
-import { refundOrder } from "@/lib/smsWallet";
+import { closeSmsOrder } from "@/lib/smsWallet";
 
 export const dynamic = "force-dynamic";
 
@@ -40,14 +40,44 @@ export async function GET(req: NextRequest) {
     });
   }
 
-  if (expired) {
-    if (order.status !== "EXPIRED") {
-      // First time seeing this order as expired - close it out and refund
-      // automatically. refundOrder's own `refunded` guard means even if two
-      // status polls land here at the same instant, only one actually
-      // credits the wallet.
-      await prisma.smsOrder.update({ where: { id: order.id }, data: { status: "EXPIRED" } });
-      await refundOrder(order.id, order.userId, order.amount, "No code arrived within the rental window");
+  if (order.status === "CANCELLED") {
+    return NextResponse.json({
+      status: "expired",
+      phoneNumber: order.phoneNumber,
+      countryName: order.countryName,
+      serviceName: order.serviceName,
+      message: `You cancelled this number. GH₵${order.amount.toFixed(2)} has been refunded to your wallet.`,
+    });
+  }
+
+  if (expired || order.status === "EXPIRED") {
+    if (order.status !== "EXPIRED" || !order.refunded) {
+      // Close it with SMSPool first: a code that arrived at the last moment
+      // is shown instead, and the buyer is only refunded once SMSPool has
+      // given our money back. If SMSPool can't be reached right now, the
+      // next poll (or the sweep cron) finishes the job.
+      const closed = await closeSmsOrder(order, "EXPIRED", "No code arrived within the rental window");
+      if (closed.state === "received") {
+        order = (await prisma.smsOrder.findUnique({ where: { id: order.id } }))!;
+        return NextResponse.json({
+          status: "received",
+          phoneNumber: order.phoneNumber,
+          smsCode: order.smsCode,
+          fullSms: order.fullSms,
+          countryName: order.countryName,
+          serviceName: order.serviceName,
+          secondsRemaining: 0,
+        });
+      }
+      if (closed.state !== "refunded") {
+        return NextResponse.json({
+          status: "expired",
+          phoneNumber: order.phoneNumber,
+          countryName: order.countryName,
+          serviceName: order.serviceName,
+          message: `No code arrived in time. GH₵${order.amount.toFixed(2)} is being refunded to your wallet.`,
+        });
+      }
     }
     return NextResponse.json({
       status: "expired",

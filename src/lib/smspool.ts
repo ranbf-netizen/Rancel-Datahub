@@ -77,23 +77,60 @@ export async function orderSmsPoolNumber(params: { countryId: string; serviceId:
   };
 }
 
-/** Poll for the verification code on a rented number. */
-export async function checkSmsPoolCode(orderId: string) {
+/** Pull a verification code out of a full SMS text, for when SMSPool
+ * delivers the message but could not pick the code out itself. */
+export function extractCodeFromSms(text: string | null | undefined): string | null {
+  if (!text) return null;
+  // Common shapes: "123456", "123-456", "123 456", "G-123456".
+  const m = text.match(/(?:^|[^\d])(\d{3}[- ]\d{3}|\d{4,8})(?!\d)/);
+  return m ? m[1] : null;
+}
+
+export type SmsPoolCheck = {
+  /** SMSPool has an SMS for this order (and has charged for it). */
+  received: boolean;
+  /** SMSPool closed the order without charging (expired, cancelled, refunded). */
+  closedWithoutSms: boolean;
+  code: string | null;
+  fullSms: string | null;
+  rawStatus: number;
+};
+
+/** Check a rented number for its SMS.
+ *
+ * SMSPool order status codes (smspool.net API guide): 1 pending,
+ * 2 expired, 3 completed, 4 resend, 5 cancelled, 6 refunded,
+ * 7 processing, 8 activating. Status 3 means SMSPool got an SMS and the
+ * money is spent, so the buyer must be shown it even when SMSPool could
+ * not pick out a code (empty `sms`, text only in `full_sms`). The old
+ * check required `sms`, so those orders sat "waiting", then expired and
+ * were refunded to the buyer while SMSPool kept the charge. */
+export async function checkSmsPoolCode(orderId: string): Promise<SmsPoolCheck> {
   const data = await smsPoolCall("/sms/check", { orderid: orderId });
-  // status: 1 = pending, 3 = code received (per SMSPool's docs), other values indicate
-  // cancelled/expired/refunded - treated as "not yet received" here, the expiry timer
-  // is what ultimately closes the window on our side.
+  const rawStatus = Number(data.status);
+  const sms = data.sms ? String(data.sms).trim() : "";
+  const fullSms = data.full_sms ? String(data.full_sms).trim() : "";
+  const received = rawStatus === 3 && !!(sms || fullSms);
   return {
-    received: Number(data.status) === 3 && !!data.sms,
-    code: data.sms ? String(data.sms) : null,
-    fullSms: data.full_sms ? String(data.full_sms) : null,
-    rawStatus: data.status,
+    received,
+    closedWithoutSms: rawStatus === 2 || rawStatus === 5 || rawStatus === 6,
+    code: received ? sms || extractCodeFromSms(fullSms) || fullSms : null,
+    fullSms: fullSms || null,
+    rawStatus,
   };
 }
 
-/** Cancel a rental (e.g. if payment succeeded but we want to release it). */
-export async function cancelSmsPoolOrder(orderId: string) {
-  await smsPoolCall("/sms/cancel", { orderid: orderId });
+/** Cancel a rental. SMSPool refunds a cancelled order to our balance
+ * straight away. Cancelling is locked for a short time at the start of a
+ * rental ("cannot be cancelled yet"). An order SMSPool no longer knows
+ * ("could not find this order", usually already expired and refunded)
+ * counts as done. */
+export async function cancelSmsPoolOrder(orderId: string): Promise<{ ok: boolean; tooEarly: boolean; message: string }> {
+  const data = await smsPoolCall("/sms/cancel", { orderid: orderId });
+  const message = String(data.message || "");
+  if (data.success === 1 || data.success === "1" || data.success === true) return { ok: true, tooEarly: false, message };
+  if (/could not find/i.test(message)) return { ok: true, tooEarly: false, message };
+  return { ok: false, tooEarly: /cannot be cancelled yet/i.test(message), message: message || "SMSPool would not cancel this number." };
 }
 
 /** Ask for the SMS again on the SAME still-active number - e.g. the buyer got

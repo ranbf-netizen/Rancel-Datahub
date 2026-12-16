@@ -1,8 +1,7 @@
 import { prisma } from "@/lib/db";
 import { verifyTransaction } from "@/lib/paystack";
 import { fulfillSmsWalletTopup } from "@/lib/fulfillment";
-import { checkSmsPoolCode } from "@/lib/smspool";
-import { refundOrder } from "@/lib/smsWallet";
+import { closeSmsOrder, refundOrder } from "@/lib/smsWallet";
 
 // Background clean-up for SMS Numbers, run by the sweep-pending cron.
 //
@@ -10,6 +9,8 @@ import { refundOrder } from "@/lib/smsWallet";
 // - a number that ran out of time with no code was refunded only when the
 //   page polled /api/sms-numbers/status after the expiry;
 // - a wallet top-up whose Paystack webhook was missed stayed "pending".
+// Expired numbers are closed through closeSmsOrder, which checks SMSPool
+// for a late code and cancels the number there before refunding the buyer.
 // The cron now closes both out, so a buyer who leaves the page still gets
 // their refund or their top-up.
 
@@ -26,7 +27,7 @@ export async function findSmsSweepJobs(limit: number): Promise<SmsSweepJob[]> {
   const [expired, stuckRentals, pendingTopups] = await Promise.all([
     prisma.smsOrder.findMany({
       where: {
-        status: "WAITING",
+        status: { in: ["WAITING", "EXPIRED"] },
         refunded: false,
         expiresAt: { lt: new Date(now - EXPIRY_GRACE_MS) },
       },
@@ -64,20 +65,12 @@ export async function findSmsSweepJobs(limit: number): Promise<SmsSweepJob[]> {
     jobs.push(async () => {
       const reference = order.paystackReference;
       try {
-        // One last look, in case the code landed right at the end.
-        if (order.poolOrderId) {
-          const result = await checkSmsPoolCode(order.poolOrderId).catch(() => null);
-          if (result?.received) {
-            await prisma.smsOrder.update({
-              where: { id: order.id },
-              data: { status: "RECEIVED", smsCode: result.code, fullSms: result.fullSms },
-            });
-            return { reference, type: "sms_order", outcome: "resolved: code received" };
-          }
-        }
-        await prisma.smsOrder.updateMany({ where: { id: order.id, status: "WAITING" }, data: { status: "EXPIRED" } });
-        const refunded = await refundOrder(order.id, order.userId, order.amount, "No code arrived within the rental window");
-        return { reference, type: "sms_order", outcome: refunded ? "resolved: expired, refunded" : "already refunded" };
+        const closed = await closeSmsOrder(order, "EXPIRED", "No code arrived within the rental window");
+        const outcome =
+          closed.state === "received" ? "resolved: code received"
+          : closed.state === "refunded" ? "resolved: expired, refunded"
+          : `waiting on SMSPool: ${closed.message}`;
+        return { reference, type: "sms_order", outcome };
       } catch (err: any) {
         return { reference, type: "sms_order", outcome: `error: ${err?.message || "Unknown error"}` };
       }
