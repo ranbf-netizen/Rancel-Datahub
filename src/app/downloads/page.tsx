@@ -16,6 +16,32 @@ import {
   TriangleAlert,
   RotateCcw,
 } from "lucide-react";
+import OrderOnTheWay, { type DeliveryStage } from "../components/OrderOnTheWay";
+
+const MANUAL_TYPES = ["MANUAL", "MANUAL_FULFILMENT", "MANUAL_FULFILLMENT"];
+
+// Words for the after-payment alert, by how the product is delivered.
+function alertFor(deliveryType: string, title: string): { stage: DeliveryStage; title: string; message: string } {
+  if (MANUAL_TYPES.includes(deliveryType)) {
+    return {
+      stage: "on_the_way",
+      title: "Your order is on the way!",
+      message: `Payment confirmed. We’re preparing ${title} for you now. Please hold on, we’ll send the details to your contact once it’s ready.`,
+    };
+  }
+  if (deliveryType === "INBOUND_CODE" || deliveryType === "GMAIL_LATEST") {
+    return {
+      stage: "delivered",
+      title: "Payment confirmed!",
+      message: "Follow the steps on this page to get your sign-in code. Keep this page open.",
+    };
+  }
+  return {
+    stage: "delivered",
+    title: "Your order is here!",
+    message: `Payment confirmed. ${title} is ready for you on this page.`,
+  };
+}
 
 // Visual countdown only.
 // The server remains authoritative about whether the reveal is still valid.
@@ -88,6 +114,8 @@ function DownloadInner() {
   const [checkingCode, setCheckingCode] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
   const [totalSeconds, setTotalSeconds] = useState<number>(60);
+  const [alertOpen, setAlertOpen] = useState(false);
+  const [pendingSince] = useState(() => Date.now());
 
   // Core fetch used everywhere: initial load, the first "start checking"
   // click, every poll while waiting, and retries.
@@ -116,6 +144,15 @@ function DownloadInner() {
         setItem(data);
         setState("paid");
 
+        // Show the after-payment alert once per purchase, not on every poll or refresh.
+        const seenKey = `otw-dl-${ref}`;
+        let seen = false;
+        try { seen = sessionStorage.getItem(seenKey) === "1"; } catch {}
+        if (!seen) {
+          setAlertOpen(true);
+          try { sessionStorage.setItem(seenKey, "1"); } catch {}
+        }
+
         const isRevealPhase =
           (data.deliveryType === "GMAIL_LATEST" && data.phase === "revealed") ||
           (data.deliveryType === "INBOUND_CODE" && data.phase === "revealed");
@@ -137,6 +174,7 @@ function DownloadInner() {
 
       if (data.status === "pending") {
         setState("pending");
+        setAlertOpen(true);
         return;
       }
 
@@ -200,6 +238,18 @@ function DownloadInner() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item?.phase, item?.deliveryType]);
+
+  // While payment is still being confirmed, re-check every few seconds for
+  // up to two minutes so the buyer doesn't have to keep tapping Refresh.
+  useEffect(() => {
+    if (state !== "pending") return;
+    const t = setInterval(() => {
+      if (Date.now() - pendingSince > 120_000) { clearInterval(t); return; }
+      loadPurchase();
+    }, 4000);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
 
   // Visual countdown for the revealed code. The server remains authoritative.
   useEffect(() => {
@@ -508,6 +558,17 @@ function DownloadInner() {
             </>
           )}
         </>
+      )}
+
+      {state === "pending" && (
+        <OrderOnTheWay open={alertOpen} stage="confirming" onClose={() => setAlertOpen(false)} />
+      )}
+      {state === "paid" && item && (
+        <OrderOnTheWay
+          open={alertOpen}
+          onClose={() => setAlertOpen(false)}
+          {...alertFor(item.deliveryType, item.title)}
+        />
       )}
 
       {state === "error" && (

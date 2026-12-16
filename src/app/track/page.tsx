@@ -1,11 +1,12 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Check, Loader2, Search } from "lucide-react";
+import OrderOnTheWay, { type DeliveryStage } from "../components/OrderOnTheWay";
 
 type Result = {
-  type: "data" | "pin";
+  type: "data" | "pin" | "afa";
   reference: string;
   network?: string;
   dataSizeGb?: number;
@@ -18,6 +19,23 @@ type Result = {
   createdAt: string;
   pin?: { serialNumber: string; pinCode: string } | null;
 };
+
+// What the after-payment alert should show for an order, or null for none
+// (payment failed or the order failed: the page itself explains those).
+function stageFor(r: Result): DeliveryStage | null {
+  if (r.paymentStatus === "PENDING") return "confirming";
+  if (r.paymentStatus !== "PAID") return null;
+  if (r.type === "data") {
+    if (r.fulfillmentStatus === "DELIVERED") return "delivered";
+    if (r.fulfillmentStatus === "FAILED") return null;
+    return "on_the_way";
+  }
+  if (r.type === "pin") return "delivered";
+  return "on_the_way"; // AFA registrations are processed after payment
+}
+
+const POLL_MS = 8000;
+const POLL_FOR_MS = 15 * 60 * 1000;
 
 export default function TrackPage() {
   return (
@@ -34,6 +52,53 @@ function TrackPageInner() {
   const [error, setError] = useState("");
   const [single, setSingle] = useState<Result | null>(null);
   const [list, setList] = useState<Result[] | null>(null);
+
+  // After-payment alert. Only for buyers sent here by Paystack (?ref=...).
+  const paidRef = searchParams.get("ref");
+  const [stage, setStage] = useState<DeliveryStage | null>(null);
+  const [alertOpen, setAlertOpen] = useState(false);
+  const pollStarted = useRef<number>(0);
+
+  const stageRef = useRef<DeliveryStage | null>(null);
+
+  const applyStage = useCallback((r: Result) => {
+    if (!paidRef || r.reference !== paidRef.trim()) return;
+    const prev = stageRef.current;
+    const next = stageFor(r);
+    stageRef.current = next;
+    setStage(next);
+    if (next === null) { setAlertOpen(false); return; }
+    if (next === prev) return;
+    const doneKey = `otw-done-${r.reference}`;
+    let seen = false;
+    try { seen = sessionStorage.getItem(doneKey) === "1"; } catch {}
+    // Pop up on arrival, and again when it flips to delivered, but don't
+    // replay the "delivered" celebration on every refresh.
+    if (!(next === "delivered" && seen && prev === null)) setAlertOpen(true);
+    if (next === "delivered") { try { sessionStorage.setItem(doneKey, "1"); } catch {} }
+  }, [paidRef]);
+
+  // Quietly re-check the order while it's being confirmed or delivered, so
+  // the alert and the steps below update without a refresh.
+  useEffect(() => {
+    if (!paidRef || !single || (stage !== "confirming" && !(stage === "on_the_way" && single.type === "data"))) return;
+    if (!pollStarted.current) pollStarted.current = Date.now();
+    if (Date.now() - pollStarted.current > POLL_FOR_MS) return;
+    const t = setTimeout(async () => {
+      try {
+        const res = await fetch("/api/track", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reference: paidRef.trim() }),
+          cache: "no-store",
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.reference) { setSingle(data); applyStage(data); }
+      } catch {}
+    }, POLL_MS);
+    return () => clearTimeout(t);
+  }, [paidRef, single, stage, applyStage]);
 
   async function runSearch(value: string) {
     if (!value.trim()) return;
@@ -58,7 +123,7 @@ function TrackPageInner() {
       return;
     }
     if (data.results) setList(data.results);
-    else setSingle(data);
+    else { setSingle(data); applyStage(data); }
   }
 
   useEffect(() => {
@@ -96,6 +161,15 @@ function TrackPageInner() {
 
       {single && <OrderDetail result={single} />}
 
+      {stage && single && (
+        <OrderOnTheWay
+          open={alertOpen}
+          stage={stage}
+          onClose={() => setAlertOpen(false)}
+          {...alertCopy(single, stage)}
+        />
+      )}
+
       {list && (
         <div className="mt-8 space-y-4">
           {list.map((r) => (
@@ -109,6 +183,27 @@ function TrackPageInner() {
   );
 }
 
+function alertCopy(r: Result, stage: DeliveryStage): { title?: string; message?: string; detail?: string } {
+  if (stage === "confirming") return {};
+  if (r.type === "data") {
+    const what = `${r.dataSizeGb}GB ${r.network?.toUpperCase() ?? ""}`.trim();
+    const detail = `${what} → ${r.beneficiaryNumber ?? ""}`;
+    return stage === "delivered"
+      ? { message: `Your ${what} data has been sent to ${r.beneficiaryNumber}. Enjoy!`, detail }
+      : {
+          message: "Payment confirmed. Please wait while we send your data. Most bundles arrive within a few minutes, and this alert will tell you when it lands.",
+          detail,
+        };
+  }
+  if (r.type === "pin") {
+    return { title: "Your PIN is ready!", message: "Payment confirmed. Your results checker PIN is shown on this page." };
+  }
+  return {
+    title: "Registration on the way!",
+    message: "Payment confirmed. Your AFA registration has been sent for processing. We’ll be in touch once it’s done.",
+  };
+}
+
 function SummaryLine({ result }: { result: Result }) {
   return (
     <div className="flex items-center justify-between text-sm">
@@ -116,6 +211,8 @@ function SummaryLine({ result }: { result: Result }) {
         <p className="font-medium">
           {result.type === "data"
             ? `${result.dataSizeGb}GB · ${result.network?.toUpperCase()}`
+            : result.type === "afa"
+            ? "AFA registration"
             : `${result.examType} ${result.year} PIN`}
         </p>
         <p className="text-slate">GH₵ {result.amount.toFixed(2)} · {new Date(result.createdAt).toLocaleDateString()}</p>
@@ -163,6 +260,8 @@ function OrderDetail({ result }: { result: Result }) {
         <p className="font-semibold">
           {result.type === "data"
             ? `${result.dataSizeGb}GB · ${result.network?.toUpperCase()} → ${result.beneficiaryNumber}`
+            : result.type === "afa"
+            ? "AFA registration"
             : `${result.examType} ${result.year} Results Checker PIN`}
         </p>
         <StatusPill result={result} />

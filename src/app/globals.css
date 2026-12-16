@@ -93,3 +93,42 @@
   .animate-fade-rise, .animate-auth-bubble, .animate-auth-gradient, .animate-sim-marquee, .sim-marquee-track { animation: none !important; }
   .hover-lift:hover { transform: none; }
 }
+
+/* Order-on-the-way alert: courier bird animations (OrderOnTheWay.tsx) */
+@keyframes otw-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes otw-pop-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes otw-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes otw-flap { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-28deg); } }
+@keyframes otw-flap-back { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(18deg); } }
+@keyframes otw-wave { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-40deg); } }
+@keyframes otw-speed { 0% { transform: translateX(10px); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateX(-14px); opacity: 0; } }
+@keyframes otw-shadow { 0%, 100% { transform: scaleX(1); opacity: 0.1; } 50% { transform: scaleX(0.8); opacity: 0.06; } }
+@keyframes otw-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes otw-twinkle { 0%, 100% { opacity: 0.3; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.1); } }
+@keyframes otw-progress { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+@keyframes otw-land { from { transform: translateY(-16px); } to { transform: translateY(0); } }
+
+.otw-fade { animation: otw-fade-in 0.2s ease-out; }
+.otw-pop { animation: otw-pop-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.otw-bird * { transform-box: fill-box; }
+.otw-flying .otw-body-wrap, .otw-flying .otw-parcel { animation: otw-bob 0.9s ease-in-out infinite; }
+.otw-flying .otw-wing { transform-origin: 100% 60%; animation: otw-flap 0.35s ease-in-out infinite; }
+.otw-flying .otw-wing-back { transform-origin: 100% 100%; animation: otw-flap-back 0.35s ease-in-out infinite; }
+.otw-flying .otw-shadow { transform-origin: center; animation: otw-shadow 0.9s ease-in-out infinite; }
+.otw-speed line { animation: otw-speed 0.7s linear infinite; }
+.otw-speed line:nth-child(2) { animation-delay: 0.2s; }
+.otw-speed line:nth-child(3) { animation-delay: 0.4s; }
+.otw-eye { transform-origin: center; animation: otw-blink 4s infinite; }
+.otw-landed .otw-body-wrap { animation: otw-land 0.4s ease-out; }
+.otw-landed .otw-wing { transform-origin: 100% 60%; animation: otw-wave 0.8s ease-in-out 3; }
+.otw-sparkles path { transform-origin: center; animation: otw-twinkle 1.4s ease-in-out infinite; }
+.otw-sparkles path:nth-child(2) { animation-delay: 0.4s; }
+.otw-sparkles path:nth-child(3) { animation-delay: 0.8s; }
+.otw-progress { animation: otw-progress 1.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .otw-fade, .otw-pop, .otw-bird *, .otw-progress { animation: none !important; }
+}
