@@ -1,18 +1,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertTriangle } from "lucide-react";
+import {
+  AlertTriangle, LayoutDashboard, Banknote, TrendingUp, CalendarRange, CalendarDays, CalendarSearch, BarChart3, PieChart,
+  Search, Receipt, RefreshCw, CheckCheck, Clock, XCircle, Undo2, HandCoins, Users, Coins, Store, Wallet,
+} from "lucide-react";
+import { LinesTable, money, type LineRow } from "./lineIcons";
 
 type Money = { revenue: number; profit: number; count: number };
 type Stats = {
   today: Money;
   week: Money;
   month: Money;
-  daily: { label: string; revenue: number; profit: number }[];
+  daily: { label: string; date: string; revenue: number; profit: number; count: number }[];
+  lines: LineRow[];
   attention: {
     stuck: number;
     failed: number;
     pendingRefundCount: number;
+    pendingRefundTotal: number;
     pendingWithdrawalCount: number;
     pendingWithdrawalTotal: number;
   };
@@ -24,10 +30,10 @@ export default function AdminOverview() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [hover, setHover] = useState<number | null>(null);
   const [date, setDate] = useState("");
-  const [dayResult, setDayResult] = useState<{ revenue: number; profit: number; count: number } | null>(null);
+  const [dayResult, setDayResult] = useState<{ revenue: number; profit: number; count: number; lines: LineRow[] } | null>(null);
   const [dayLoading, setDayLoading] = useState(false);
 
-    const [resolving, setResolving] = useState(false);
+  const [resolving, setResolving] = useState(false);
   const [resolvingRefunds, setResolvingRefunds] = useState(false);
 
   async function resolveStuck() {
@@ -66,7 +72,7 @@ export default function AdminOverview() {
     try {
       const r = await fetch(`/api/admin/stats?date=${date}`);
       const d = await r.json();
-      if (!d.error) setDayResult({ revenue: d.revenue, profit: d.profit, count: d.count });
+      if (!d.error) setDayResult({ revenue: d.revenue, profit: d.profit, count: d.count, lines: d.lines || [] });
     } catch {}
     setDayLoading(false);
   }
@@ -77,129 +83,148 @@ export default function AdminOverview() {
   }, []);
 
   const maxRev = stats ? Math.max(1, ...stats.daily.map((d) => d.revenue)) : 1;
+  const chartTotal = stats ? stats.daily.reduce((s, d) => s + d.revenue, 0) : 0;
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Overview</h1>
+      <h1 className="flex items-center gap-2 text-2xl font-bold"><LayoutDashboard size={22} className="text-primary" /> Overview</h1>
+      <p className="mt-1 text-sm text-slate">
+        Money from every product: data, Shop, AFA, SMS numbers, boosting and agent wallet sales. Only paid orders that did not fail
+        and were not refunded count. Days run midnight to midnight, Ghana time.
+      </p>
 
       {/* Money stats */}
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-3">
-        <StatCard label="Today's Revenue" value={money(stats?.today.revenue)} sub={`${stats?.today.count ?? 0} paid orders`} />
-        <StatCard label="Today's Profit" value={money(stats?.today.profit)} accent />
-        <StatCard label="This Week Revenue" value={money(stats?.week.revenue)} sub={`${stats?.week.count ?? 0} orders`} />
-        <StatCard label="This Week Profit" value={money(stats?.week.profit)} accent />
-        <StatCard label="This Month Revenue" value={money(stats?.month.revenue)} sub={`${stats?.month.count ?? 0} orders`} />
-        <StatCard label="This Month Profit" value={money(stats?.month.profit)} accent />
+        <StatCard icon={<Banknote size={18} />} label="Today's revenue" value={money(stats?.today.revenue)} sub={`${stats?.today.count ?? 0} sales`} />
+        <StatCard icon={<TrendingUp size={18} />} label="Today's profit" value={money(stats?.today.profit)} accent />
+        <StatCard icon={<CalendarRange size={18} />} label="Last 7 days revenue" value={money(stats?.week.revenue)} sub={`${stats?.week.count ?? 0} sales · today + 6 days`} />
+        <StatCard icon={<TrendingUp size={18} />} label="Last 7 days profit" value={money(stats?.week.profit)} accent />
+        <StatCard icon={<CalendarDays size={18} />} label="This month revenue" value={money(stats?.month.revenue)} sub={`${stats?.month.count ?? 0} sales · since the 1st`} />
+        <StatCard icon={<TrendingUp size={18} />} label="This month profit" value={money(stats?.month.profit)} accent />
       </div>
 
       {/* Weekly chart */}
       <div className="mt-4 card">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-ink/60">Last 7 days — revenue</h2>
-        <div className="mt-4 flex items-end gap-2" style={{ height: 140 }}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-ink/60"><BarChart3 size={16} /> Last 7 days</h2>
+          <div className="flex items-center gap-4 text-xs text-slate">
+            <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-primary/30" /> Revenue</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-primary" /> Profit</span>
+          </div>
+        </div>
+        <div className="mt-6 flex items-end gap-2" style={{ height: 160 }}>
           {stats?.daily.map((d, i) => (
             <div
-              key={i}
-              className="relative flex flex-1 flex-col items-center gap-1"
+              key={d.date}
+              className="relative flex h-full flex-1 cursor-pointer flex-col items-center justify-end gap-1"
               onMouseEnter={() => setHover(i)}
               onMouseLeave={() => setHover(null)}
               onClick={() => setHover(hover === i ? null : i)}
             >
               {hover === i && (
-                <div className="absolute -top-14 z-10 whitespace-nowrap rounded-lg bg-ink px-3 py-2 text-xs text-white shadow-lg">
+                <div className="absolute -top-16 z-10 whitespace-nowrap rounded-lg bg-ink px-3 py-2 text-xs text-white shadow-lg">
                   <div className="font-semibold">{d.label}</div>
-                  <div>Revenue: GH₵ {d.revenue.toFixed(2)}</div>
-                  <div>Profit: GH₵ {d.profit.toFixed(2)}</div>
+                  <div>Revenue: {money(d.revenue)}</div>
+                  <div>Profit: {money(d.profit)}</div>
+                  <div>{d.count} sales</div>
                 </div>
               )}
-                            <div
-                className="w-full rounded-t transition-opacity"
-                style={{
-                  height: `${(d.revenue / maxRev) * 110}px`,
-                  minHeight: d.revenue > 0 ? 4 : 0,
-                  backgroundColor:
-                    i > 0 && stats && d.revenue >= stats.daily[i - 1].revenue
-                      ? "#2563EB" // blue — improved or same vs. previous day
-                      : "#CE1126", // red — dropped / low day
-                  opacity: hover === i ? 1 : 0.85,
-                }}
-              />
-              <span className="text-[10px] text-slate">{d.label}</span>
+              <div className="relative w-full" style={{ height: `${(d.revenue / maxRev) * 120}px`, minHeight: d.revenue > 0 ? 4 : 0 }}>
+                <div className={`absolute inset-0 rounded-t ${i === 6 ? "bg-primary/40" : "bg-primary/25"}`} />
+                <div
+                  className="absolute inset-x-0 bottom-0 rounded-t bg-primary"
+                  style={{ height: `${d.revenue > 0 ? Math.max(0, Math.min(1, d.profit / d.revenue)) * 100 : 0}%` }}
+                />
+              </div>
+              <span className={`text-[10px] ${i === 6 ? "font-semibold text-ink" : "text-slate"}`}>{i === 6 ? "Today" : d.label}</span>
             </div>
           ))}
           {!stats && <p className="text-sm text-ink/50">Loading…</p>}
         </div>
-        {/* <p className="mt-2 text-xs text-slate">Hover (or tap) a bar to see that day&rsquo;s revenue and profit.</p> */}
+        {stats && (
+          <p className="mt-3 text-xs text-slate">
+            Total {money(chartTotal)}, the same as the Last 7 days card. Tap a bar for that day&rsquo;s figures.
+          </p>
+        )}
+      </div>
+
+      {/* Where the money came from */}
+      <div className="mt-4 card">
+        <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-ink/60"><PieChart size={16} /> This month by product</h2>
+        {stats ? <LinesTable rows={stats.lines} empty="No sales yet this month." /> : <p className="mt-3 text-sm text-ink/50">Loading…</p>}
       </div>
 
       {/* Single-date lookup */}
       <div className="mt-4 card">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-ink/60">Check a specific day</h2>
-        <p className="mt-1 text-xs text-slate">Pick a date to see the revenue and profit earned that day.</p>
+        <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-ink/60"><CalendarSearch size={16} /> Check a specific day</h2>
+        <p className="mt-1 text-xs text-slate">Pick a date to see the revenue and profit earned that day (Ghana time).</p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="field max-w-[200px]" />
-          <button onClick={lookupDate} disabled={!date || dayLoading} className="btn-primary !py-2 disabled:opacity-50">
-            {dayLoading ? "Checking…" : "Check"}
+          <button onClick={lookupDate} disabled={!date || dayLoading} className="btn-primary inline-flex items-center gap-1.5 !py-2 disabled:opacity-50">
+            <Search size={15} /> {dayLoading ? "Checking…" : "Check"}
           </button>
         </div>
         {dayResult && (
-          <div className="mt-4 grid grid-cols-3 gap-3">
-            <div className="rounded-lg bg-mist p-3">
-              <p className="text-xs uppercase text-slate">Revenue</p>
-              <p className="mt-1 text-xl font-bold">GH₵ {dayResult.revenue.toFixed(2)}</p>
+          <>
+            <div className="mt-4 grid grid-cols-3 gap-3">
+              <MiniStat icon={<Banknote size={15} />} label="Revenue" value={money(dayResult.revenue)} />
+              <MiniStat icon={<TrendingUp size={15} />} label="Profit" value={money(dayResult.profit)} accent />
+              <MiniStat icon={<Receipt size={15} />} label="Sales" value={String(dayResult.count)} />
             </div>
-            <div className="rounded-lg bg-mist p-3">
-              <p className="text-xs uppercase text-slate">Profit</p>
-              <p className="mt-1 text-xl font-bold text-primary">GH₵ {dayResult.profit.toFixed(2)}</p>
-            </div>
-            <div className="rounded-lg bg-mist p-3">
-              <p className="text-xs uppercase text-slate">Paid orders</p>
-              <p className="mt-1 text-xl font-bold">{dayResult.count}</p>
-            </div>
-          </div>
+            <LinesTable rows={dayResult.lines} empty="No sales on this day." />
+          </>
         )}
       </div>
 
-              {/* Needs attention */}
+      {/* Needs attention */}
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">Needs Attention</h2>
+        <h2 className="flex items-center gap-2 text-lg font-semibold"><AlertTriangle size={18} className="text-red-600" /> Needs attention</h2>
         <div className="flex flex-wrap gap-2">
-          <button onClick={resolveStuck} disabled={resolving} className="btn-secondary !py-1.5 !text-xs disabled:opacity-50">
-            {resolving ? "Resolving…" : "Resolve stuck orders (20)"}
+          <button onClick={resolveStuck} disabled={resolving} className="btn-secondary inline-flex items-center gap-1.5 !py-1.5 !text-xs disabled:opacity-50">
+            <RefreshCw size={13} className={resolving ? "animate-spin" : ""} /> {resolving ? "Resolving…" : "Resolve stuck orders (20)"}
           </button>
-          <button onClick={resolveRefunds} disabled={resolvingRefunds} className="btn-secondary !py-1.5 !text-xs disabled:opacity-50">
-            {resolvingRefunds ? "Resolving…" : "Mark refunds resolved"}
+          <button onClick={resolveRefunds} disabled={resolvingRefunds} className="btn-secondary inline-flex items-center gap-1.5 !py-1.5 !text-xs disabled:opacity-50">
+            <CheckCheck size={13} /> {resolvingRefunds ? "Resolving…" : "Mark refunds resolved"}
           </button>
         </div>
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <AttentionCard label="Stuck orders" value={stats?.attention.stuck} hint="Paid but still processing" warn={(stats?.attention.stuck ?? 0) > 0} />
-        <AttentionCard label="Failed orders" value={stats?.attention.failed} hint="May need a refund" warn={(stats?.attention.failed ?? 0) > 0} />
-        <AttentionCard label="Pending refunds" value={stats?.attention.pendingRefundCount} hint="Owed to customers" warn={(stats?.attention.pendingRefundCount ?? 0) > 0} />
+        <AttentionCard icon={<Clock size={18} />} label="Stuck orders" value={stats?.attention.stuck} hint="Paid, still processing after 15 min" warn={(stats?.attention.stuck ?? 0) > 0} />
+        <AttentionCard icon={<XCircle size={18} />} label="Failed orders" value={stats?.attention.failed} hint="Data orders that failed, last 7 days" warn={(stats?.attention.failed ?? 0) > 0} />
         <AttentionCard
+          icon={<Undo2 size={18} />}
+          label="Pending refunds"
+          value={stats?.attention.pendingRefundCount}
+          hint={`${money(stats?.attention.pendingRefundTotal)} owed to customers`}
+          warn={(stats?.attention.pendingRefundCount ?? 0) > 0}
+        />
+        <AttentionCard
+          icon={<HandCoins size={18} />}
           label="Pending withdrawals"
           value={stats?.attention.pendingWithdrawalCount}
-          hint={`GH₵ ${(stats?.attention.pendingWithdrawalTotal ?? 0).toFixed(2)} to pay agents`}
+          hint={`${money(stats?.attention.pendingWithdrawalTotal)} to pay agents`}
           warn={(stats?.attention.pendingWithdrawalCount ?? 0) > 0}
         />
       </div>
 
       {/* Agent commissions */}
-      <h2 className="mt-8 text-lg font-semibold">Agent commissions</h2>
+      <h2 className="mt-8 flex items-center gap-2 text-lg font-semibold"><Users size={18} className="text-primary" /> Agent commissions</h2>
+      <p className="mt-1 text-xs text-slate">What agents earned from their store links (data and Shop), after any reversals for failed or refunded orders.</p>
       <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-3">
-        <StatCard label="Commission earned (all time)" value={money(stats?.commission.total)} />
-        <StatCard label="Commission this week" value={money(stats?.commission.week)} />
-        <StatCard label="Agents earning" value={String(stats?.commission.agentsEarning ?? 0)} sub="via storefront" />
+        <StatCard icon={<Coins size={18} />} label="Commission earned (all time)" value={money(stats?.commission.total)} />
+        <StatCard icon={<CalendarRange size={18} />} label="Commission, last 7 days" value={money(stats?.commission.week)} />
+        <StatCard icon={<Store size={18} />} label="Agents earning" value={String(stats?.commission.agentsEarning ?? 0)} sub="via their store link" />
       </div>
 
-      {/* Cledanet balance */}
+      {/* Supplier balance */}
       <div className="mt-8 card max-w-md">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-ink/60">Balance</h2>
+        <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-ink/60"><Wallet size={16} /> Supplier balance</h2>
         {!wallet && <p className="mt-2 text-sm text-ink/50">Checking…</p>}
         {wallet?.error && <p className="mt-2 text-sm text-clay">Couldn&rsquo;t check balance — {wallet.error}</p>}
         {wallet?.balance !== undefined && (
           <>
-            <p className="mt-2 text-3xl font-bold">GH₵ {wallet.balance.toFixed(2)}</p>
+            <p className="mt-2 text-3xl font-bold">{money(wallet.balance)}</p>
             {wallet.low && (
               <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-red-600">
                 <AlertTriangle size={14} /> Balance is low — top up your balance or customer orders will start failing.
@@ -207,31 +232,41 @@ export default function AdminOverview() {
             )}
           </>
         )}
-        {/* <p className="mt-3 text-xs text-ink/50">This is your balance on the supplier&rsquo;s platform, separate from what customers pay you. Fund it whenever it runs low.</p> */}
       </div>
     </div>
   );
 }
 
-function money(n?: number) {
-  return `GH₵ ${(n ?? 0).toFixed(2)}`;
-}
-
-function StatCard({ label, value, sub, accent }: { label: string; value: string; sub?: string; accent?: boolean }) {
+function StatCard({ icon, label, value, sub, accent }: { icon: React.ReactNode; label: string; value: string; sub?: string; accent?: boolean }) {
   return (
     <div className="card hover-lift">
-      <p className="text-xs uppercase tracking-wide text-slate">{label}</p>
-      <p className={`mt-1 text-2xl font-bold ${accent ? "text-primary" : ""}`}>{value}</p>
+      <div className="flex items-center gap-2.5">
+        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${accent ? "bg-primary text-white" : "bg-primary/10 text-primary"}`}>{icon}</span>
+        <p className="text-xs uppercase tracking-wide text-slate">{label}</p>
+      </div>
+      <p className={`mt-2 text-2xl font-bold ${accent ? "text-primary" : ""}`}>{value}</p>
       {sub && <p className="mt-0.5 text-xs text-slate">{sub}</p>}
     </div>
   );
 }
 
-function AttentionCard({ label, value, hint, warn }: { label: string; value?: number; hint: string; warn?: boolean }) {
+function MiniStat({ icon, label, value, accent }: { icon: React.ReactNode; label: string; value: string; accent?: boolean }) {
+  return (
+    <div className="rounded-lg bg-mist p-3">
+      <p className="flex items-center gap-1.5 text-xs uppercase text-slate">{icon} {label}</p>
+      <p className={`mt-1 text-xl font-bold ${accent ? "text-primary" : ""}`}>{value}</p>
+    </div>
+  );
+}
+
+function AttentionCard({ icon, label, value, hint, warn }: { icon: React.ReactNode; label: string; value?: number; hint: string; warn?: boolean }) {
   return (
     <div className={`card ${warn ? "border-red-500/30 bg-red-500/5" : ""}`}>
-      <p className="text-xs uppercase tracking-wide text-slate">{label}</p>
-      <p className={`mt-1 text-2xl font-bold ${warn ? "text-red-600" : ""}`}>{value ?? "—"}</p>
+      <div className="flex items-center gap-2.5">
+        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${warn ? "bg-red-500/10 text-red-600" : "bg-emerald-500/10 text-emerald-600"}`}>{icon}</span>
+        <p className="text-xs uppercase tracking-wide text-slate">{label}</p>
+      </div>
+      <p className={`mt-2 text-2xl font-bold ${warn ? "text-red-600" : ""}`}>{value ?? "—"}</p>
       <p className="mt-0.5 text-xs text-slate">{hint}</p>
     </div>
   );

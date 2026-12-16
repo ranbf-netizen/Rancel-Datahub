@@ -1,141 +1,109 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth";
+import {
+  loadSales, summarize, byLine, round, dayLabel,
+  ghanaDayStart, ghanaDaysAgo, ghanaMonthStart, parseGhanaDate,
+} from "@/lib/adminMoney";
 
 export const dynamic = "force-dynamic";
 
-function startOfDay(d = new Date()) {
-  const x = new Date(d);
-  x.setHours(0, 0, 0, 0);
-  return x;
-}
-function daysAgo(n: number) {
-  return startOfDay(new Date(Date.now() - n * 86400000));
-}
+const DAY = 86400000;
+const STUCK_AFTER_MIN = 15;
 
-export async function GET(_req: NextRequest) {
+export async function GET(req: NextRequest) {
   const session = getSession();
   if (!session || session.role !== "ADMIN") {
     return NextResponse.json({ error: "Admin only." }, { status: 403 });
   }
 
-  // Optional single-date lookup: ?date=YYYY-MM-DD returns revenue/profit for
-  // just that day.
-  const dateParam = _req.nextUrl.searchParams.get("date");
+  // Single-day lookup: ?date=YYYY-MM-DD (a Ghana calendar day).
+  const dateParam = req.nextUrl.searchParams.get("date");
   if (dateParam) {
-    const dayStart = new Date(`${dateParam}T00:00:00`);
-    if (isNaN(dayStart.getTime())) {
-      return NextResponse.json({ error: "Invalid date." }, { status: 400 });
-    }
-    const dayEnd = new Date(dayStart.getTime() + 86400000);
-    const dayOrders = await prisma.dataOrder.findMany({
-      where: { paymentStatus: "PAID", createdAt: { gte: dayStart, lt: dayEnd } },
-      select: { amount: true, createdAt: true, agentCommission: true, bundle: { select: { costPrice: true } } },
-    });
-    let revenue = 0, profit = 0;
-    for (const o of dayOrders) {
-      revenue += o.amount;
-      profit += o.amount - (o.bundle?.costPrice ?? 0) - (o.agentCommission ?? 0);
-    }
-    return NextResponse.json({
-      date: dateParam,
-      revenue: round(revenue),
-      profit: round(profit),
-      count: dayOrders.length,
-    });
+    const dayStart = parseGhanaDate(dateParam);
+    if (!dayStart) return NextResponse.json({ error: "Invalid date." }, { status: 400 });
+    const dayEnd = new Date(dayStart.getTime() + DAY);
+    const sales = await loadSales(dayStart, dayEnd);
+    return NextResponse.json({ date: dateParam, ...summarize(sales, dayStart, dayEnd), lines: byLine(sales, dayStart) });
   }
 
-  const today = startOfDay();
-  const weekStart = daysAgo(6); // last 7 days incl. today
-  const monthStart = daysAgo(29);
+  const today = ghanaDayStart();
+  const weekStart = ghanaDaysAgo(6); // today + the 6 days before it
+  const monthStart = ghanaMonthStart();
+  const from = weekStart < monthStart ? weekStart : monthStart;
+  const sales = await loadSales(from, new Date(Date.now() + DAY));
 
-  // Pull delivered+paid data orders for the last 30 days (with bundle cost) to
-  // compute real revenue & profit. Profit = amount - cost - agent commission.
-  const paidOrders = await prisma.dataOrder.findMany({
-    where: { paymentStatus: "PAID", createdAt: { gte: monthStart } },
-    select: { amount: true, createdAt: true, agentCommission: true, bundle: { select: { costPrice: true } } },
-  });
-
-  function summarize(since: Date) {
-    let revenue = 0;
-    let profit = 0;
-    let count = 0;
-    for (const o of paidOrders) {
-      if (o.createdAt < since) continue;
-      count += 1;
-      revenue += o.amount;
-      profit += o.amount - (o.bundle?.costPrice ?? 0) - (o.agentCommission ?? 0);
-    }
-    return { revenue: round(revenue), profit: round(profit), count };
-  }
-
-  // Per-day revenue & profit for the last 7 days (for the chart).
-  const daily: { label: string; revenue: number; profit: number }[] = [];
+  const daily: { label: string; date: string; revenue: number; profit: number; count: number }[] = [];
   for (let i = 6; i >= 0; i--) {
-    const dayStart = daysAgo(i);
-    const dayEnd = daysAgo(i - 1);
-    let revenue = 0;
-    let profit = 0;
-    for (const o of paidOrders) {
-      if (o.createdAt >= dayStart && o.createdAt < dayEnd) {
-        revenue += o.amount;
-        profit += o.amount - (o.bundle?.costPrice ?? 0) - (o.agentCommission ?? 0);
-      }
-    }
-    daily.push({
-      label: dayStart.toLocaleDateString(undefined, { weekday: "short" }),
-      revenue: round(revenue),
-      profit: round(profit),
-    });
+    const start = ghanaDaysAgo(i);
+    const end = new Date(start.getTime() + DAY);
+    const s = summarize(sales, start, end);
+    daily.push({ label: dayLabel(start), date: start.toISOString().slice(0, 10), ...s });
   }
 
-  // Needs-attention counts.
-  const [stuck, failed, pendingRefunds, pendingWithdrawals] = await Promise.all([
-    prisma.dataOrder.count({ where: { paymentStatus: "PAID", fulfillmentStatus: "PROCESSING" } }),
-    prisma.dataOrder.count({ where: { fulfillmentStatus: "FAILED" } }),
-    prisma.refund.findMany({ where: { status: "pending" } }),
-    prisma.agentTransaction.findMany({ where: { type: "WITHDRAWAL", status: "PENDING" } }),
+  // Needs attention.
+  const stuckBefore = new Date(Date.now() - STUCK_AFTER_MIN * 60000);
+  const [stuck, failedData, failedAgent, pendingRefunds, pendingWithdrawals, earnings] = await Promise.all([
+    prisma.dataOrder.count({ where: { paymentStatus: "PAID", fulfillmentStatus: "PROCESSING", createdAt: { lt: stuckBefore } } }),
+    prisma.dataOrder.count({ where: { fulfillmentStatus: "FAILED", createdAt: { gte: weekStart } } }),
+    prisma.agentSale.count({ where: { status: "FAILED", createdAt: { gte: weekStart } } }),
+    prisma.refund.findMany({ where: { status: "pending" }, select: { orderId: true } }),
+    prisma.agentTransaction.findMany({ where: { type: "WITHDRAWAL", status: "PENDING" }, select: { amount: true } }),
+    // The agents' earnings ledger: commissions credited, minus any reversed
+    // when an order failed or was refunded.
+    prisma.agentTransaction.findMany({
+      where: {
+        type: "SALE",
+        OR: [
+          { description: { startsWith: "Storefront commission" } },
+          { description: { startsWith: "Store profit" } },
+          { description: { startsWith: "Commission reversed" } },
+          { description: { startsWith: "Profit reversed" } },
+        ],
+      },
+      select: { agentId: true, amount: true, createdAt: true },
+    }),
   ]);
 
-  const pendingWithdrawalTotal = pendingWithdrawals.reduce(
-    (s: number, t: (typeof pendingWithdrawals)[number]) => s + Math.abs(t.amount),
-    0
-  );
+  // How much the pending refunds add up to (the order can be in any table).
+  const ids = pendingRefunds.map((r: { orderId: string }) => r.orderId);
+  let owed = 0;
+  if (ids.length) {
+    const sel = { where: { id: { in: ids } }, select: { amount: true } };
+    const found = await Promise.all([
+      prisma.dataOrder.findMany(sel), prisma.digitalPurchase.findMany(sel), prisma.afaOrder.findMany(sel),
+      prisma.boostOrder.findMany(sel), prisma.pinOrder.findMany(sel),
+    ]);
+    owed = found.flat().reduce((s: number, o: { amount: number }) => s + o.amount, 0);
+  }
 
-  // Agent commissions: total paid out to agents via storefront (SALE txns whose
-  // description marks them as storefront commission) + count of agents earning.
-  const commissionTxns = await prisma.agentTransaction.findMany({
-    where: { type: "SALE", description: { startsWith: "Storefront commission" } },
-  });
-  const totalCommission = commissionTxns.reduce(
-    (s: number, t: (typeof commissionTxns)[number]) => s + t.amount,
-    0
-  );
-  const weekCommission = commissionTxns.reduce(
-    (s: number, t: (typeof commissionTxns)[number]) => (t.createdAt >= weekStart ? s + t.amount : s),
-    0
-  );
+  const pendingWithdrawalTotal = pendingWithdrawals.reduce((s: number, t: { amount: number }) => s + Math.abs(t.amount), 0);
+
+  type Earn = { agentId: string; amount: number; createdAt: Date };
+  const totalCommission = earnings.reduce((s: number, t: Earn) => s + t.amount, 0);
+  const weekCommission = earnings.reduce((s: number, t: Earn) => (t.createdAt >= weekStart ? s + t.amount : s), 0);
+  const perAgent: Record<string, number> = {};
+  for (const t of earnings as Earn[]) perAgent[t.agentId] = (perAgent[t.agentId] || 0) + t.amount;
+  const agentsEarning = Object.values(perAgent).filter((v) => v > 0.001).length;
 
   return NextResponse.json({
-    today: summarize(today),
-    week: summarize(weekStart),
-    month: summarize(monthStart),
+    today: summarize(sales, today),
+    week: summarize(sales, weekStart),
+    month: summarize(sales, monthStart),
     daily,
+    lines: byLine(sales, monthStart),
     attention: {
       stuck,
-      failed,
+      failed: failedData + failedAgent,
       pendingRefundCount: pendingRefunds.length,
+      pendingRefundTotal: round(owed),
       pendingWithdrawalCount: pendingWithdrawals.length,
       pendingWithdrawalTotal: round(pendingWithdrawalTotal),
     },
     commission: {
       total: round(totalCommission),
       week: round(weekCommission),
-      agentsEarning: new Set(commissionTxns.map((t: (typeof commissionTxns)[number]) => t.agentId)).size,
+      agentsEarning,
     },
   });
-}
-
-function round(n: number) {
-  return Math.round(n * 100) / 100;
 }
