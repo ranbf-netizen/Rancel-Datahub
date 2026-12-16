@@ -216,28 +216,32 @@ export default function ShopPage() {
         />
       </div>
 
-      {/* Social Media Boosting + SMS Numbers - one row, square-ish cards so they sit side by side on mobile too */}
-      <div className="mb-6 grid grid-cols-2 gap-3">
+      {/* Social Media Boosting: a slim full-width banner (the SMS Numbers card below is switched off) */}
+      <div className="mb-6 grid gap-3">
         <Link
           href="/shop/boosting"
-          className="card hover-lift flex flex-col overflow-hidden !p-0"
+          className="card hover-lift flex items-stretch overflow-hidden !p-0"
         >
-          <div className="aspect-square w-full">
+          <div className="w-28 shrink-0 sm:w-44">
             <BoostingGraphic />
           </div>
 
-          <div className="p-3">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-primary">
-              Boosting
-            </p>
-
-            <p className="mt-0.5 text-sm font-semibold leading-snug text-ink">
-              Followers, likes &amp; views
-            </p>
-
-            <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-slate">
-              Tap to browse <ArrowRight size={12} aria-hidden="true" />
-            </p>
+          <div className="flex flex-1 items-center justify-between gap-3 p-4 sm:p-5">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-primary">
+                Social media boosting
+              </p>
+              <p className="mt-0.5 font-semibold leading-snug text-ink sm:text-lg">
+                Followers, likes &amp; views
+              </p>
+              <p className="mt-0.5 text-xs text-slate sm:text-sm">
+                Instagram, TikTok, YouTube and more
+              </p>
+            </div>
+            <span className="hidden shrink-0 items-center gap-1 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white sm:inline-flex">
+              Browse <ArrowRight size={14} aria-hidden="true" />
+            </span>
+            <ArrowRight size={18} className="shrink-0 text-ink/40 sm:hidden" aria-hidden="true" />
           </div>
         </Link>
 

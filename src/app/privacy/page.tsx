@@ -10,11 +10,11 @@ export default function PrivacyPage() {
     <div className="mx-auto max-w-2xl px-5 py-16">
       <p className="text-sm font-semibold text-primary">Legal</p>
       <h1 className="mt-2 text-3xl font-bold">Privacy Policy</h1>
-      <p className="mt-2 text-sm text-slate">Last updated: October 9, 2026.</p>
+      <p className="mt-2 text-sm text-slate">Last updated: 16 December 2026.</p>
 
-      <p className="mt-4 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 text-sm text-ink/70">
+      <p className="mt-4 text-sm text-slate">
   This Privacy Policy explains how RanCel DataHub collects, uses, stores, and protects
-  your personal information when you use our website and services. By using Rancel
+  your personal information when you use our website and services. By using RanCel
   DataHub, you acknowledge and agree to the practices described in this policy. We
   handle personal information in accordance with applicable data protection laws of
   Ghana, including the Data Protection Act, 2012 (Act 843).
@@ -28,8 +28,8 @@ export default function PrivacyPage() {
             mobile data bundles, WAEC/BECE results checker PINs, AFA registrations, digital
             products (including streaming and subscription access), social media growth
             (&ldquo;boosting&rdquo;) services, and rented phone numbers for SMS verification. For the
-            purposes of the Data Protection Act, 2012 (Act 843), the data controller is RANCEL
-            DATAHUB. This policy explains what personal data
+            purposes of the Data Protection Act, 2012 (Act 843), the data controller is RanCel
+            DataHub, based in Obuasi and Accra, Ghana. This policy explains what personal data
             we collect, why, how we use it, and the rights you have over it.
           </p>
         </section>
@@ -118,7 +118,7 @@ export default function PrivacyPage() {
             Under the Data Protection Act, 2012 you have the right to access the personal data we
             hold about you, to correct inaccurate data, to ask us to stop processing or to delete
             your data in certain circumstances, and to complain to the Data Protection Commission of
-            Ghana. To exercise any of these, contact us at <a href="/contact" className="text-primary hover:underline">Contact Page</a> and we will respond within
+            Ghana. To exercise any of these, email us at <a href="mailto:cecilatteh@gmail.com" className="text-primary hover:underline">cecilatteh@gmail.com</a> or use our <a href="/contact" className="text-primary hover:underline">Contact page</a>, and we will respond within
             a reasonable time.
           </p>
         </section>
@@ -138,8 +138,8 @@ export default function PrivacyPage() {
           <h2 className="text-base font-semibold text-ink">Changes and contact</h2>
           <p className="mt-2">
             We may update this policy from time to time; the &ldquo;last updated&rdquo; date above
-            shows when. For any question about your data or this policy, reach us through the{" "}
-            <a href="/contact" className="text-primary hover:underline">Contact</a>.
+            shows when. For any question about your data or this policy, reach us through our{" "}
+            <a href="/contact" className="text-primary hover:underline">Contact page</a>.
           </p>
         </section>
       </div>

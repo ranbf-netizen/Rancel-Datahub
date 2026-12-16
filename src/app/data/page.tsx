@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { X, ShoppingCart, Loader2, Info } from "lucide-react";
 import UnsupportedSimNotice from "../components/UnsupportedSimNotice";
+import PaymentTrust from "../components/PaymentTrust";
 
 type Bundle = {
   id: string;
@@ -161,6 +162,10 @@ export default function DataPage() {
         <p className="text-sm text-ink/80">
           Real prices, no hidden fees, delivered straight to the number you enter —
           <span className="font-medium"> pay per order, no wallet needed.</span>
+          <span className="mt-1 block text-ink/60">
+            Buying from outside Ghana? Bundles only work on Ghanaian MTN, Telecel and AirtelTigo
+            numbers, and prices are in Ghana cedis (GH₵). You can pay by Mobile Money or card.
+          </span>
         </p>
       </div>
 
@@ -295,6 +300,7 @@ export default function DataPage() {
             <button className="btn-primary mt-4 inline-flex w-full items-center justify-center gap-2" disabled={buying}>
               {buying ? <><Loader2 size={16} className="animate-spin" /> Starting checkout…</> : "Continue to Payment"}
             </button>
+            <PaymentTrust className="mt-3" />
           </form>
         </div>
       )}

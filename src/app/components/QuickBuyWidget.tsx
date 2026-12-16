@@ -140,6 +140,9 @@ export default function QuickBuyWidget() {
           <Lock size={16} aria-hidden="true" />
           Continue to Payment
         </button>
+        <p className="mt-3 text-center text-xs text-white/60">
+          Ghana numbers only · Prices in GH₵ · Secured by Paystack
+        </p>
       </div>
   );
 }
