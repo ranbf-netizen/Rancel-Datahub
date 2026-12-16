@@ -55,7 +55,7 @@ export default function HomePage() {
         <div className="relative">
           <div className="grid grid-cols-3 gap-4 border-b border-white/10 py-5 text-center">
             <Stat value="Instant" label="Delivery" />
-            <Stat value="5+" label="Services" />
+            <Stat value="6" label="Services" />
             <Stat value="24/7" label="Open" />
           </div>
           <div className="pt-6">
@@ -87,7 +87,7 @@ export default function HomePage() {
             </div>
             <div className="mt-12 grid grid-cols-3 gap-6 border-t border-white/10 pt-6">
               <Stat value="Instant" label="Delivery" />
-              <Stat value="5+" label="Services in one place" />
+              <Stat value="6" label="Services in one place" />
               <Stat value="24/7" label="Always open" />
             </div>
           </div>
@@ -213,7 +213,7 @@ export default function HomePage() {
             <h2 className="text-2xl font-bold sm:text-3xl">Why RanCel DataHub</h2>
             <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               <TrustCard icon={Zap} title="Fast Delivery" desc="Get your data without unnecessary steps." />
-              <TrustCard icon={ShieldCheck} title="Secure Payments" desc="Handled through secure payment infrastructure." />
+              <TrustCard icon={ShieldCheck} title="Secure Payments" desc="Processed by Paystack. Pay with Mobile Money or card." />
               <TrustCard icon={Smartphone} title="All Major Networks" desc="MTN, Telecel and AirtelTigo." />
               <TrustCard icon={MessageCircle} title="Customer Support" desc="Get help via WhatsApp when you need it." />
             </div>
@@ -269,7 +269,7 @@ export default function HomePage() {
           >
             <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary"><ShoppingBag size={20} aria-hidden="true" /></span>
             <p className="mt-4 text-lg font-semibold">Digital Products</p>
-            <p className="mt-1 text-sm text-slate">Apple One, Netflix, Snapchat Plus, Snapchat Upgrade, etc. — instant delivery and manual fulfilment.</p>
+            <p className="mt-1 text-sm text-slate">Apple One, Netflix, Snapchat Plus and more. Most are delivered instantly.</p>
             <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
               Browse products
               <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
