@@ -14,6 +14,8 @@ function detectSource(src: string | null, referrer: string | null): string {
     if (s === "x" || s.includes("twitter")) return "x";
     if (s.includes("google")) return "google";
     if (s.includes("tele")) return "telegram";
+    if (s.includes("youtube") || s === "yt") return "youtube";
+    if (s.includes("snap")) return "snapchat";
     return s;
   }
   const r = (referrer || "").toLowerCase();
@@ -25,6 +27,8 @@ function detectSource(src: string | null, referrer: string | null): string {
   if (r.includes("t.co") || r.includes("twitter") || r.includes("x.com")) return "x";
   if (r.includes("google")) return "google";
   if (r.includes("t.me") || r.includes("telegram")) return "telegram";
+  if (r.includes("youtube") || r.includes("youtu.be")) return "youtube";
+  if (r.includes("snapchat")) return "snapchat";
   if (r.includes("ranceldatahub")) return "direct"; // internal
   return "other";
 }

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth";
-import { loadSales, summarize, byLine, ghanaDaysAgo } from "@/lib/adminMoney";
+import { loadSales, summarize, round, ghanaDaysAgo } from "@/lib/adminMoney";
 
 export const dynamic = "force-dynamic";
 
@@ -26,9 +26,9 @@ export async function GET(req: NextRequest) {
       where: { ...when, type: "visit" },
       _count: { _all: true },
     }),
-    // Sales and revenue come from the real paid orders (every product line),
-    // not from the old shop-only "sale" events.
-    loadSales(since, new Date(Date.now() + 86400000)),
+    // Shop orders only (Digital Shop purchases), from the real paid orders
+    // rather than the old "sale" events.
+    loadSales(since, new Date(Date.now() + 86400000), ["shop"]),
   ]);
 
   const count = (t: string) =>
@@ -44,6 +44,20 @@ export async function GET(req: NextRequest) {
     .map(([source, n]) => ({ source, count: n }));
 
   const total = summarize(sales, since);
+  const agentShare = round(sales.reduce((s, x) => s + x.commission, 0));
+
+  // Best-selling Shop products in the period.
+  const byProduct: Record<string, { product: string; count: number; revenue: number }> = {};
+  for (const x of sales) {
+    const name = x.product || "Unknown product";
+    const r = (byProduct[name] ||= { product: name, count: 0, revenue: 0 });
+    r.count += 1;
+    r.revenue += x.revenue;
+  }
+  const topProducts = Object.values(byProduct)
+    .map((r) => ({ ...r, revenue: round(r.revenue) }))
+    .sort((a, b) => b.revenue - a.revenue)
+    .slice(0, 8);
   const productViews = count("product_view");
   const checkouts = count("checkout_start");
 
@@ -55,8 +69,9 @@ export async function GET(req: NextRequest) {
     checkouts,
     sales: total.count,
     revenue: total.revenue,
-    profit: total.profit,
-    lines: byLine(sales, since),
+    agentShare,
+    yourShare: total.profit,
+    topProducts,
     sources,
   });
 }

@@ -89,8 +89,8 @@ export default function AdminOverview() {
     <div>
       <h1 className="flex items-center gap-2 text-2xl font-bold"><LayoutDashboard size={22} className="text-primary" /> Overview</h1>
       <p className="mt-1 text-sm text-slate">
-        Money from every product: data, Shop, AFA, SMS numbers, boosting and agent wallet sales. Only paid orders that did not fail
-        and were not refunded count. Days run midnight to midnight, Ghana time.
+        Data bundles and AFA only (website, store links, API and agent wallet sales). Shop orders are under Analytics.
+        Only paid orders that did not fail and were not refunded count. Days run midnight to midnight, Ghana time.
       </p>
 
       {/* Money stats */}
@@ -150,7 +150,7 @@ export default function AdminOverview() {
 
       {/* Where the money came from */}
       <div className="mt-4 card">
-        <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-ink/60"><PieChart size={16} /> This month by product</h2>
+        <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-ink/60"><PieChart size={16} /> This month: bundles and AFA</h2>
         {stats ? <LinesTable rows={stats.lines} empty="No sales yet this month." /> : <p className="mt-3 text-sm text-ink/50">Loading…</p>}
       </div>
 
@@ -191,7 +191,7 @@ export default function AdminOverview() {
 
       <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <AttentionCard icon={<Clock size={18} />} label="Stuck orders" value={stats?.attention.stuck} hint="Paid, still processing after 15 min" warn={(stats?.attention.stuck ?? 0) > 0} />
-        <AttentionCard icon={<XCircle size={18} />} label="Failed orders" value={stats?.attention.failed} hint="Data orders that failed, last 7 days" warn={(stats?.attention.failed ?? 0) > 0} />
+        <AttentionCard icon={<XCircle size={18} />} label="Failed orders" value={stats?.attention.failed} hint="Bundle and AFA orders, last 7 days" warn={(stats?.attention.failed ?? 0) > 0} />
         <AttentionCard
           icon={<Undo2 size={18} />}
           label="Pending refunds"
@@ -210,7 +210,7 @@ export default function AdminOverview() {
 
       {/* Agent commissions */}
       <h2 className="mt-8 flex items-center gap-2 text-lg font-semibold"><Users size={18} className="text-primary" /> Agent commissions</h2>
-      <p className="mt-1 text-xs text-slate">What agents earned from their store links (data and Shop), after any reversals for failed or refunded orders.</p>
+      <p className="mt-1 text-xs text-slate">What agents earned selling data through their store links, after any reversals for failed or refunded orders.</p>
       <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-3">
         <StatCard icon={<Coins size={18} />} label="Commission earned (all time)" value={money(stats?.commission.total)} />
         <StatCard icon={<CalendarRange size={18} />} label="Commission, last 7 days" value={money(stats?.commission.week)} />
@@ -244,7 +244,7 @@ function StatCard({ icon, label, value, sub, accent }: { icon: React.ReactNode; 
         <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${accent ? "bg-primary text-white" : "bg-primary/10 text-primary"}`}>{icon}</span>
         <p className="text-xs uppercase tracking-wide text-slate">{label}</p>
       </div>
-      <p className={`mt-2 text-2xl font-bold ${accent ? "text-primary" : ""}`}>{value}</p>
+      <p className={`mt-2 whitespace-nowrap text-lg font-bold sm:text-2xl ${accent ? "text-primary" : ""}`}>{value}</p>
       {sub && <p className="mt-0.5 text-xs text-slate">{sub}</p>}
     </div>
   );

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import {
-  loadSales, summarize, byLine, round, dayLabel,
+  type Line, loadSales, summarize, byLine, round, dayLabel,
   ghanaDayStart, ghanaDaysAgo, ghanaMonthStart, parseGhanaDate,
 } from "@/lib/adminMoney";
 
@@ -10,6 +10,10 @@ export const dynamic = "force-dynamic";
 
 const DAY = 86400000;
 const STUCK_AFTER_MIN = 15;
+// Overview is the bundle side only: data bundles (website, store links, API,
+// and agents selling from their wallet) plus AFA registrations. The Shop has
+// its own page under Analytics.
+const OVERVIEW_LINES: Line[] = ["data", "reseller", "afa"];
 
 export async function GET(req: NextRequest) {
   const session = getSession();
@@ -23,7 +27,7 @@ export async function GET(req: NextRequest) {
     const dayStart = parseGhanaDate(dateParam);
     if (!dayStart) return NextResponse.json({ error: "Invalid date." }, { status: 400 });
     const dayEnd = new Date(dayStart.getTime() + DAY);
-    const sales = await loadSales(dayStart, dayEnd);
+    const sales = await loadSales(dayStart, dayEnd, OVERVIEW_LINES);
     return NextResponse.json({ date: dateParam, ...summarize(sales, dayStart, dayEnd), lines: byLine(sales, dayStart) });
   }
 
@@ -31,7 +35,7 @@ export async function GET(req: NextRequest) {
   const weekStart = ghanaDaysAgo(6); // today + the 6 days before it
   const monthStart = ghanaMonthStart();
   const from = weekStart < monthStart ? weekStart : monthStart;
-  const sales = await loadSales(from, new Date(Date.now() + DAY));
+  const sales = await loadSales(from, new Date(Date.now() + DAY), OVERVIEW_LINES);
 
   const daily: { label: string; date: string; revenue: number; profit: number; count: number }[] = [];
   for (let i = 6; i >= 0; i--) {
@@ -43,22 +47,21 @@ export async function GET(req: NextRequest) {
 
   // Needs attention.
   const stuckBefore = new Date(Date.now() - STUCK_AFTER_MIN * 60000);
-  const [stuck, failedData, failedAgent, pendingRefunds, pendingWithdrawals, earnings] = await Promise.all([
+  const [stuck, failedData, failedAgent, failedAfa, pendingRefunds, pendingWithdrawals, earnings] = await Promise.all([
     prisma.dataOrder.count({ where: { paymentStatus: "PAID", fulfillmentStatus: "PROCESSING", createdAt: { lt: stuckBefore } } }),
     prisma.dataOrder.count({ where: { fulfillmentStatus: "FAILED", createdAt: { gte: weekStart } } }),
     prisma.agentSale.count({ where: { status: "FAILED", createdAt: { gte: weekStart } } }),
-    prisma.refund.findMany({ where: { status: "pending" }, select: { orderId: true } }),
+    prisma.afaOrder.count({ where: { paymentStatus: "PAID", failureReason: { not: null }, createdAt: { gte: weekStart } } }),
+    prisma.refund.findMany({ where: { status: "pending", orderType: { in: ["data", "afa"] } }, select: { orderId: true } }),
     prisma.agentTransaction.findMany({ where: { type: "WITHDRAWAL", status: "PENDING" }, select: { amount: true } }),
-    // The agents' earnings ledger: commissions credited, minus any reversed
-    // when an order failed or was refunded.
+    // The agents' earnings ledger for data store-link sales: commissions
+    // credited, minus any reversed when an order failed or was refunded.
     prisma.agentTransaction.findMany({
       where: {
         type: "SALE",
         OR: [
           { description: { startsWith: "Storefront commission" } },
-          { description: { startsWith: "Store profit" } },
           { description: { startsWith: "Commission reversed" } },
-          { description: { startsWith: "Profit reversed" } },
         ],
       },
       select: { agentId: true, amount: true, createdAt: true },
@@ -70,10 +73,7 @@ export async function GET(req: NextRequest) {
   let owed = 0;
   if (ids.length) {
     const sel = { where: { id: { in: ids } }, select: { amount: true } };
-    const found = await Promise.all([
-      prisma.dataOrder.findMany(sel), prisma.digitalPurchase.findMany(sel), prisma.afaOrder.findMany(sel),
-      prisma.boostOrder.findMany(sel), prisma.pinOrder.findMany(sel),
-    ]);
+    const found = await Promise.all([prisma.dataOrder.findMany(sel), prisma.afaOrder.findMany(sel)]);
     owed = found.flat().reduce((s: number, o: { amount: number }) => s + o.amount, 0);
   }
 
@@ -94,7 +94,7 @@ export async function GET(req: NextRequest) {
     lines: byLine(sales, monthStart),
     attention: {
       stuck,
-      failed: failedData + failedAgent,
+      failed: failedData + failedAgent + failedAfa,
       pendingRefundCount: pendingRefunds.length,
       pendingRefundTotal: round(owed),
       pendingWithdrawalCount: pendingWithdrawals.length,

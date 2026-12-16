@@ -49,6 +49,7 @@ export type Sale = {
   profit: number; // revenue minus cost (where known) minus agent commission
   commission: number; // share paid to an agent for a store-link sale
   agentId: string | null;
+  product?: string; // Shop product title
 };
 
 const DAY = 86400000;
@@ -90,41 +91,43 @@ function isFailedText(s: string | null | undefined) {
 }
 
 /** Every sale we kept money from, created in [from, to). */
-export async function loadSales(from: Date, to: Date): Promise<Sale[]> {
+export async function loadSales(from: Date, to: Date, only?: Line[]): Promise<Sale[]> {
   const when = { gte: from, lt: to };
+  const want = (l: Line) => !only || only.includes(l);
+  const none = Promise.resolve([] as any[]);
 
   const [refunds, dataOrders, agentSales, shop, afa, sms, boosts, pins, ai, smm, smsPool] = await Promise.all([
     // Any refund raised (pending or already paid back) means we didn't keep the money.
     prisma.refund.findMany({ where: { createdAt: { gte: new Date(from.getTime() - DAY) } }, select: { orderId: true } }),
-    prisma.dataOrder.findMany({
+    !want("data") ? none : prisma.dataOrder.findMany({
       where: { paymentStatus: "PAID", fulfillmentStatus: { not: "FAILED" }, createdAt: when },
       select: { id: true, amount: true, createdAt: true, agentCommission: true, referredByAgentId: true, bundle: { select: { costPrice: true } } },
     }),
-    prisma.agentSale.findMany({
+    !want("reseller") ? none : prisma.agentSale.findMany({
       where: { status: { not: "FAILED" }, createdAt: when },
       select: { resellerCost: true, createdAt: true, bundle: { select: { costPrice: true } } },
     }),
-    prisma.digitalPurchase.findMany({
+    !want("shop") ? none : prisma.digitalPurchase.findMany({
       where: { paymentStatus: "PAID", createdAt: when },
-      select: { id: true, amount: true, createdAt: true, agentCommission: true, referredByAgentId: true, smmStatus: true },
+      select: { id: true, amount: true, createdAt: true, agentCommission: true, referredByAgentId: true, smmStatus: true, product: { select: { title: true } } },
     }),
-    prisma.afaOrder.findMany({
+    !want("afa") ? none : prisma.afaOrder.findMany({
       where: { paymentStatus: "PAID", failureReason: null, createdAt: when },
       select: { id: true, amount: true, createdAt: true },
     }),
-    prisma.smsOrder.findMany({
+    !want("sms") ? none : prisma.smsOrder.findMany({
       where: { paymentStatus: "PAID", refunded: false, createdAt: when },
       select: { amount: true, createdAt: true, status: true },
     }),
-    prisma.boostOrder.findMany({
+    !want("boosting") ? none : prisma.boostOrder.findMany({
       where: { paymentStatus: "PAID", createdAt: when },
       select: { id: true, amount: true, createdAt: true, panelStatus: true },
     }),
-    prisma.pinOrder.findMany({
+    !want("pins") ? none : prisma.pinOrder.findMany({
       where: { paymentStatus: "PAID", createdAt: when },
       select: { id: true, amount: true, createdAt: true, pin: { select: { batch: { select: { costPrice: true } } } } },
     }),
-    prisma.aiCreditPurchase.findMany({
+    !want("ai") ? none : prisma.aiCreditPurchase.findMany({
       where: { paymentStatus: "PAID", createdAt: when },
       select: { amount: true, createdAt: true },
     }),
@@ -152,7 +155,7 @@ export async function loadSales(from: Date, to: Date): Promise<Sale[]> {
   for (const p of shop) {
     if (refunded.has(p.id) || isFailedText(p.smmStatus)) continue;
     const commission = p.agentCommission ?? 0;
-    out.push({ line: "shop", at: p.createdAt, revenue: p.amount, profit: p.amount - commission, commission, agentId: p.referredByAgentId });
+    out.push({ line: "shop", at: p.createdAt, revenue: p.amount, profit: p.amount - commission, commission, agentId: p.referredByAgentId, product: p.product?.title });
   }
   for (const a of afa) {
     if (refunded.has(a.id)) continue;
