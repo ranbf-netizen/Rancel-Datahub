@@ -10,12 +10,15 @@ import {
 } from "@/lib/fulfillment";
 import { getOrderStatus } from "@/lib/supplier";
 import { payWithdrawal, withdrawalLimits } from "@/lib/withdrawals";
+import { findSmsSweepJobs } from "@/lib/smsSweep";
 
 // Automated sweep:
 // - Finds stale PENDING payments and verifies them with Paystack.
 // - Finds PROCESSING data orders and checks the supplier.
 // - Retries agent withdrawals stuck at "Sending" (e.g. Paystack balance was
 //   too low), and picks up transfer results if a webhook was missed.
+// - SMS Numbers: refunds numbers that ran out of time with no code, and
+//   credits wallet top-ups whose webhook was missed (see lib/smsSweep.ts).
 // - Uses small batches so the endpoint can finish within a 30-second cron limit.
 //
 // IMPORTANT:
@@ -181,6 +184,8 @@ export async function GET(req: NextRequest) {
         }))
       );
     }
+
+    jobs.push(...(await findSmsSweepJobs(MAX_PER_TYPE)));
 
     for (const order of stuckProcessingOrders) {
       jobs.push(() =>

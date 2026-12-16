@@ -14,6 +14,7 @@ import {
   Search,
 } from "lucide-react";
 import BoostingGraphic from "../components/BoostingGraphic";
+import SmsNumbersGraphic from "../components/SmsNumbersGraphic";
 import DeliveryTag from "../components/DeliveryTag";
 
 type Product = {
@@ -265,6 +266,33 @@ export default function ShopPage() {
                 Followers, likes &amp; views
               </p>
               <p className="mt-0.5 text-xs text-slate sm:text-sm">Instagram, TikTok, YouTube and more</p>
+            </div>
+            <span className="hidden shrink-0 items-center gap-1 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white sm:inline-flex">
+              Browse <ArrowRight size={14} aria-hidden="true" />
+            </span>
+            <ArrowRight size={18} className="shrink-0 text-ink/40 sm:hidden" aria-hidden="true" />
+          </div>
+        </Link>
+      )}
+
+      {/* Virtual SMS numbers */}
+      {!browsing && (
+        <Link
+          href="/shop/sms-numbers"
+          className="card hover-lift mt-4 flex items-stretch overflow-hidden !p-0"
+        >
+          <div className="w-24 shrink-0 sm:w-40">
+            <SmsNumbersGraphic />
+          </div>
+          <div className="flex flex-1 items-center justify-between gap-3 p-4 sm:p-5">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-primary">
+                SMS numbers
+              </p>
+              <p className="mt-0.5 font-semibold leading-snug text-ink sm:text-lg">
+                Rent a verification number
+              </p>
+              <p className="mt-0.5 text-xs text-slate sm:text-sm">WhatsApp, Telegram, Google and more. Refunded if no code arrives</p>
             </div>
             <span className="hidden shrink-0 items-center gap-1 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white sm:inline-flex">
               Browse <ArrowRight size={14} aria-hidden="true" />
