@@ -18,29 +18,11 @@ import {
 } from "lucide-react";
 import OrderOnTheWay, { type DeliveryStage } from "../components/OrderOnTheWay";
 
-const MANUAL_TYPES = ["MANUAL", "MANUAL_FULFILMENT", "MANUAL_FULFILLMENT"];
-
-// Words for the after-payment alert, by how the product is delivered.
-function alertFor(deliveryType: string, title: string): { stage: DeliveryStage; title: string; message: string } {
-  if (MANUAL_TYPES.includes(deliveryType)) {
-    return {
-      stage: "on_the_way",
-      title: "Your order is on the way!",
-      message: `Payment confirmed. We’re preparing ${title} for you now. Please hold on, we’ll send the details to your contact once it’s ready.`,
-    };
-  }
-  if (deliveryType === "INBOUND_CODE" || deliveryType === "GMAIL_LATEST") {
-    return {
-      stage: "delivered",
-      title: "Payment confirmed!",
-      message: "Follow the steps on this page to get your sign-in code. Keep this page open.",
-    };
-  }
-  return {
-    stage: "delivered",
-    title: "Your order is here!",
-    message: `Payment confirmed. ${title} is ready for you on this page.`,
-  };
+// Products that are handed over on this page the moment payment clears.
+// Manual products and sign-in code products have their own flow, so no bird.
+const NOT_INSTANT = ["MANUAL", "MANUAL_FULFILMENT", "MANUAL_FULFILLMENT", "INBOUND_CODE", "GMAIL_LATEST"];
+function isInstant(deliveryType: string) {
+  return !NOT_INSTANT.includes(deliveryType);
 }
 
 // Visual countdown only.
@@ -115,6 +97,7 @@ function DownloadInner() {
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
   const [totalSeconds, setTotalSeconds] = useState<number>(60);
   const [alertOpen, setAlertOpen] = useState(false);
+  const [alertStage, setAlertStage] = useState<DeliveryStage>("on_the_way");
   const [pendingSince] = useState(() => Date.now());
 
   // Core fetch used everywhere: initial load, the first "start checking"
@@ -148,8 +131,11 @@ function DownloadInner() {
         const seenKey = `otw-dl-${ref}`;
         let seen = false;
         try { seen = sessionStorage.getItem(seenKey) === "1"; } catch {}
-        if (!seen) {
+        if (!seen && isInstant(data.deliveryType)) {
+          // "On the way" for a moment, then the bird lands with the order.
+          setAlertStage("on_the_way");
           setAlertOpen(true);
+          setTimeout(() => setAlertStage("delivered"), 2800);
           try { sessionStorage.setItem(seenKey, "1"); } catch {}
         }
 
@@ -174,7 +160,6 @@ function DownloadInner() {
 
       if (data.status === "pending") {
         setState("pending");
-        setAlertOpen(true);
         return;
       }
 
@@ -560,14 +545,17 @@ function DownloadInner() {
         </>
       )}
 
-      {state === "pending" && (
-        <OrderOnTheWay open={alertOpen} stage="confirming" onClose={() => setAlertOpen(false)} />
-      )}
-      {state === "paid" && item && (
+      {state === "paid" && item && isInstant(item.deliveryType) && (
         <OrderOnTheWay
           open={alertOpen}
+          stage={alertStage}
           onClose={() => setAlertOpen(false)}
-          {...alertFor(item.deliveryType, item.title)}
+          title={alertStage === "delivered" ? "Your order is here!" : "Your order is on the way!"}
+          message={
+            alertStage === "delivered"
+              ? `${item.title} is ready for you on this page. Enjoy!`
+              : `Payment confirmed. Please wait a moment while we get ${item.title} ready for you…`
+          }
         />
       )}
 
