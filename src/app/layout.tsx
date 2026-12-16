@@ -129,7 +129,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           icon="channel"
           color="green"
           position="bottom-4 left-4"
-          hideOn={["/agent"]}       
+          hideOn={["/agent", "/tools"]}       
         />
         </ChromeGate>
         </Suspense>
