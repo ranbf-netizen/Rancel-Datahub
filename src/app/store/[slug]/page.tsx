@@ -468,9 +468,9 @@ function ShopSection({ products, slug, storeName }: { products: ShopItem[]; slug
             href={`/shop/${p.id}?store=${encodeURIComponent(slug)}`}
             className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_16px_rgba(0,0,0,0.06)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_2px_4px_rgba(0,0,0,0.06),0_12px_32px_rgba(0,0,0,0.10)]"
           >
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-mist to-ink/[0.06] p-4 sm:p-5">
+            <div className="relative aspect-square w-full overflow-hidden bg-mist">
               {p.coverUrl ? (
-                <img src={p.coverUrl} alt="" loading="lazy" decoding="async" className={`h-full w-full rounded-lg object-contain shadow-[0_4px_14px_rgba(16,24,40,0.12)] transition-transform duration-500 group-hover:scale-[1.03] ${p.outOfStock ? "grayscale" : ""}`} />
+                <img src={p.coverUrl} alt="" loading="lazy" decoding="async" className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04] ${p.outOfStock ? "grayscale" : ""}`} />
               ) : (
                 <div className="flex h-full w-full items-center justify-center text-4xl font-bold text-primary/30">
                   {p.title.slice(0, 1)}
