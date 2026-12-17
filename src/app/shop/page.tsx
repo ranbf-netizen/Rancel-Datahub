@@ -8,9 +8,6 @@ import {
   TrendingUp,
   Star,
   ArrowRight,
-  ShieldCheck,
-  RotateCcw,
-  MessageCircle,
   Search,
 } from "lucide-react";
 import BoostingGraphic from "../components/BoostingGraphic";
@@ -166,22 +163,6 @@ export default function ShopPage() {
       {/* Header */}
       <p className="text-sm font-semibold text-primary">Digital Shop</p>
       <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-4xl">Subscriptions, tools &amp; more</h1>
-      <p className="mt-2 max-w-xl text-sm text-slate sm:text-[15px]">
-        Streaming, VPNs, music and other digital products at Ghana prices. Pay with Mobile Money or card
-        and see exactly how fast each order is delivered.
-      </p>
-      <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink/70 sm:text-sm">
-        <li className="inline-flex items-center gap-1.5">
-          <ShieldCheck size={15} className="text-primary" aria-hidden="true" /> Secure Paystack payment
-        </li>
-        <li className="inline-flex items-center gap-1.5">
-          <RotateCcw size={15} className="text-primary" aria-hidden="true" />
-          <Link href="/refunds" className="hover:text-primary hover:underline">Refund if not delivered</Link>
-        </li>
-        <li className="inline-flex items-center gap-1.5">
-          <MessageCircle size={15} className="text-primary" aria-hidden="true" /> WhatsApp support
-        </li>
-      </ul>
 
       {/* Search, sort and filters */}
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -269,7 +250,6 @@ export default function ShopPage() {
               <p className="mt-0.5 font-semibold leading-snug text-ink sm:text-lg">
                 Followers, likes &amp; views
               </p>
-              <p className="mt-0.5 text-xs text-slate sm:text-sm">Instagram, TikTok, YouTube and more</p>
             </div>
             <span className="hidden shrink-0 items-center gap-1 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white sm:inline-flex">
               Browse <ArrowRight size={14} aria-hidden="true" />
@@ -296,7 +276,6 @@ export default function ShopPage() {
               <p className="mt-0.5 font-semibold leading-snug text-ink sm:text-lg">
                 Rent a verification number
               </p>
-              <p className="mt-0.5 text-xs text-slate sm:text-sm">WhatsApp, Telegram, Google and more. Refunded if no code arrives</p>
             </div>
             <span className="hidden shrink-0 items-center gap-1 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white sm:inline-flex">
               Browse <ArrowRight size={14} aria-hidden="true" />

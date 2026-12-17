@@ -1,8 +1,10 @@
 "use client";
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Loader2, Smartphone, Copy, Check, Clock, XCircle, PhoneOff, RotateCcw, Search, Wallet, Plus } from "lucide-react";
+import { Loader2, Smartphone, Copy, Check, XCircle, PhoneOff, RotateCcw, Search, Wallet, Plus, ChevronRight } from "lucide-react";
+import OrderStatusPill from "../../components/OrderStatusPill";
 
 const MIN_DEPOSIT = 30;
 
@@ -54,26 +56,31 @@ function WalletCard({ balance, onDeposited }: { balance: number | null; onDeposi
   }
 
   return (
-    <div className="card mb-6">
-      <div className="flex items-center justify-between">
-        <span className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-ink/60">
-          <Wallet size={16} /> SMS wallet balance
-        </span>
-        <button onClick={() => setOpen((o) => !o)} className="btn-secondary inline-flex items-center gap-1.5 !py-1.5 !text-xs">
-          <Plus size={13} /> Top up
+    <div className="card !p-5">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <Wallet size={18} aria-hidden="true" />
+          </span>
+          <div>
+            <p className="text-xs text-slate">Wallet balance</p>
+            <p className="text-xl font-bold tracking-tight text-ink tabular-nums">
+              {balance === null ? <Loader2 size={18} className="mt-1 animate-spin text-slate" /> : `GH₵ ${balance.toFixed(2)}`}
+            </p>
+          </div>
+        </div>
+        <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="btn-secondary !px-3.5 !py-2">
+          <Plus size={15} aria-hidden="true" /> Top up
         </button>
       </div>
-      <p className="mt-2 text-2xl font-bold text-primary">{balance === null ? <Loader2 size={20} className="animate-spin" /> : `GH₵ ${balance.toFixed(2)}`}</p>
-      <p className="mt-1 text-xs text-slate">Orders are paid from this balance. If a number fails or no code arrives, you&rsquo;re refunded here automatically.</p>
 
       {open && (
-        <div className="mt-3 rounded-lg bg-mist p-3">
-          <label className="text-xs font-medium text-slate">Deposit amount (min GH₵{MIN_DEPOSIT})</label>
-          <div className="mt-1 flex items-center gap-2">
-            <span className="text-sm text-slate">GH₵</span>
-            <input className="field !py-1.5" type="number" min={MIN_DEPOSIT} value={amount} onChange={(e) => setAmount(e.target.value)} />
-            <button onClick={startDeposit} disabled={starting} className="btn-primary !py-1.5 !text-xs disabled:opacity-50 whitespace-nowrap">
-              {starting ? <Loader2 size={13} className="animate-spin" /> : "Deposit"}
+        <div className="mt-4 border-t border-ink/10 pt-4">
+          <label className="label" htmlFor="sms-deposit">Amount (min GH₵{MIN_DEPOSIT})</label>
+          <div className="flex items-center gap-2">
+            <input id="sms-deposit" className="field" type="number" inputMode="numeric" min={MIN_DEPOSIT} value={amount} onChange={(e) => setAmount(e.target.value)} />
+            <button onClick={startDeposit} disabled={starting} className="btn-primary shrink-0 !py-3">
+              {starting ? <Loader2 size={15} className="animate-spin" /> : "Deposit"}
             </button>
           </div>
           {error && <p className="mt-2 text-xs text-ghRed">{error}</p>}
@@ -185,8 +192,8 @@ function RevealPanel({ reference }: { reference: string }) {
   const received = status === "received";
 
   return (
-    <div className="mt-8 overflow-hidden rounded-2xl border border-primary/15 bg-white shadow-sm">
-      <div className="flex items-center justify-between gap-3 border-b border-ink/5 bg-gradient-to-r from-primary/5 to-transparent px-5 py-4">
+    <div className="mt-6 overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+      <div className="flex items-center justify-between gap-3 border-b border-ink/10 px-5 py-4">
         <span className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
           <Smartphone size={16} className="text-primary" /> {data?.serviceName} · {data?.countryName}
         </span>
@@ -194,7 +201,7 @@ function RevealPanel({ reference }: { reference: string }) {
       </div>
 
       <div className="px-5 py-6 text-center">
-        <p className="text-xs uppercase tracking-wide text-slate">Your number</p>
+        <p className="text-xs text-slate">Your number</p>
         <p className="mt-1 font-mono text-2xl font-bold text-ink">{data?.phoneNumber || "—"}</p>
 
         {expired ? (
@@ -205,7 +212,7 @@ function RevealPanel({ reference }: { reference: string }) {
           </div>
         ) : received ? (
           <div className="mt-5">
-            <p className="text-xs uppercase tracking-wide text-slate">Verification code</p>
+            <p className="text-xs text-slate">Verification code</p>
             <p className="mt-1 font-mono text-3xl font-bold tracking-widest text-primary">{data.smsCode || data.fullSms}</p>
             <div className="mt-4 flex items-center justify-center gap-2">
               <button
@@ -244,11 +251,6 @@ function RevealPanel({ reference }: { reference: string }) {
         )}
       </div>
 
-      {!expired && !received && (
-        <div className="flex items-center justify-center gap-1.5 border-t border-ink/5 bg-mist/60 px-4 py-2.5 text-xs text-slate">
-          <Clock size={12} /> This checks for your code automatically
-        </div>
-      )}
     </div>
   );
 }
@@ -279,10 +281,10 @@ function ServiceSearch({
   return (
     <div ref={wrapRef} className="relative">
       <div className="relative">
-        <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate" />
+        <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate" />
         <input
-          className="field pl-9"
-          placeholder="Search services (WhatsApp, Google, Telegram…)"
+          className="field !pl-10"
+          placeholder="Search services"
           value={open ? query : selected?.name || query}
           onFocus={() => { setOpen(true); setQuery(""); }}
           onChange={(e) => setQuery(e.target.value)}
@@ -403,8 +405,12 @@ function SmsNumbersInner() {
   if (ref) {
     return (
       <div className="mx-auto max-w-md px-5 py-10">
-        <p className="text-sm font-semibold text-primary">SMS Numbers</p>
-        <h1 className="mt-1 text-2xl font-bold">Your rented number</h1>
+        <nav className="flex items-center gap-1 text-sm text-slate" aria-label="Breadcrumb">
+          <Link href="/shop/sms-numbers" className="hover:text-primary">SMS numbers</Link>
+          <ChevronRight size={14} aria-hidden="true" />
+          <span className="text-ink">Your number</span>
+        </nav>
+        <h1 className="mt-2 text-2xl font-bold tracking-tight">Your rented number</h1>
         <RevealPanel reference={ref} />
       </div>
     );
@@ -413,20 +419,29 @@ function SmsNumbersInner() {
   if (needAuth) {
     return (
       <div className="mx-auto max-w-md px-5 py-20 text-center">
-        <Smartphone className="mx-auto text-primary" size={36} />
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+          <Smartphone size={26} />
+        </span>
         <h1 className="mt-4 text-2xl font-bold">Sign in to rent a number</h1>
-        <p className="mt-2 text-slate">Create a free RanCel DataHub account or log in to rent an SMS-verification number.</p>
-        <a href="/register" className="btn-primary mt-5 inline-block">Sign up free</a>
-        <a href="/login" className="mt-2 block text-sm text-primary hover:underline">I already have an account</a>
+        <div className="mt-6 flex flex-col gap-2">
+          <a href="/login" className="btn-primary w-full">Log in</a>
+          <a href="/register" className="btn-secondary w-full">Create a free account</a>
+        </div>
       </div>
     );
   }
 
+  const chosenService = services.find((s) => s.ID === serviceId);
+  const chosenCountry = countries.find((c) => c.ID === countryId);
+
   return (
-    <div className="mx-auto max-w-2xl px-5 py-10">
-      <p className="text-sm font-semibold text-primary">SMS Numbers</p>
-      <h1 className="mt-1 text-3xl font-bold">Rent a number, get your code</h1>
-      <p className="mt-2 text-slate">Pick a service and country — pay, and your number and verification code show up live.</p>
+    <div className="mx-auto max-w-5xl px-5 py-8 sm:py-10">
+      <nav className="flex items-center gap-1 text-sm text-slate" aria-label="Breadcrumb">
+        <Link href="/shop" className="hover:text-primary">Digital Shop</Link>
+        <ChevronRight size={14} aria-hidden="true" />
+        <span className="text-ink">SMS numbers</span>
+      </nav>
+      <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">SMS numbers</h1>
 
       {confirmingDeposit && (
         <div className="mt-4 inline-flex items-center gap-2 rounded-lg bg-mist px-3 py-2 text-sm text-slate">
@@ -434,54 +449,92 @@ function SmsNumbersInner() {
         </div>
       )}
 
-      {!loading && <WalletCard balance={balance} onDeposited={loadWallet} />}
+      {loading && (
+        <div className="card mt-6 flex items-center justify-center gap-2 !py-16 text-slate">
+          <Loader2 size={18} className="animate-spin" /> Loading…
+        </div>
+      )}
 
-      {loading && <p className="mt-8 inline-flex items-center gap-2 text-slate"><Loader2 size={16} className="animate-spin" /> Loading catalog…</p>}
-
-      {!loading && countries.length > 0 && (
-        <div className="card mt-6">
-          <label className="label">Service</label>
-          <ServiceSearch services={filteredServices} serviceId={serviceId} onSelect={(s) => setServiceId(s.ID)} />
-
-          <label className="label mt-4">Country</label>
-          <select className="field" value={countryId} onChange={(e) => setCountryId(e.target.value)}>
-            <option value="">Choose a country…</option>
-            {countries.map((c) => <option key={c.ID} value={c.ID}>{c.name}</option>)}
-          </select>
-
-          <div className="mt-4 flex items-center justify-between rounded-lg bg-mist p-3">
-            <span className="text-sm font-medium">Price</span>
-            <span className="text-lg font-bold text-primary">
-              {pricing ? <Loader2 size={16} className="animate-spin" /> : price !== null ? `GH₵ ${price.toFixed(2)}` : "—"}
-            </span>
+      {!loading && (
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+          <div className="lg:col-start-2 lg:row-start-1">
+            <WalletCard balance={balance} onDeposited={loadWallet} />
           </div>
 
-          {error && <p className="mt-3 text-sm text-ghRed">{error}</p>}
-          <button onClick={submit} disabled={submitting || price === null} className="btn-primary mt-4 inline-flex w-full items-center justify-center gap-2 disabled:opacity-50">
-            {submitting && <Loader2 size={16} className="animate-spin" />}
-            {submitting ? "Starting…" : "Rent this number"}
-          </button>
+          {countries.length > 0 ? (
+            <div className="card lg:col-start-1 lg:row-span-2 lg:row-start-1">
+              <label className="label">Service</label>
+              <ServiceSearch services={filteredServices} serviceId={serviceId} onSelect={(s) => setServiceId(s.ID)} />
+
+              <label className="label mt-5" htmlFor="sms-country">Country</label>
+              <select id="sms-country" className="field" value={countryId} onChange={(e) => setCountryId(e.target.value)}>
+                <option value="">Choose a country</option>
+                {countries.map((c) => <option key={c.ID} value={c.ID}>{c.name}</option>)}
+              </select>
+            </div>
+          ) : (
+            <div className="card !py-16 text-center text-slate lg:col-start-1 lg:row-span-2 lg:row-start-1">
+              No numbers available right now.
+            </div>
+          )}
+
+          {countries.length > 0 && (
+            <aside className="card lg:col-start-2 lg:row-start-2">
+              <p className="text-sm font-semibold text-ink">Order summary</p>
+              <dl className="mt-4 space-y-2 text-sm">
+                <div className="flex justify-between gap-3">
+                  <dt className="text-slate">Service</dt>
+                  <dd className="truncate text-right font-medium text-ink">{chosenService?.name || "—"}</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-slate">Country</dt>
+                  <dd className="truncate text-right font-medium text-ink">{chosenCountry?.name || "—"}</dd>
+                </div>
+              </dl>
+              <div className="mt-4 flex items-baseline justify-between border-t border-ink/10 pt-4">
+                <span className="text-sm font-medium text-ink">Price</span>
+                <span className="text-2xl font-bold tracking-tight text-ink tabular-nums">
+                  {pricing ? <Loader2 size={18} className="animate-spin text-slate" /> : price !== null ? `GH₵ ${price.toFixed(2)}` : <span className="text-base font-normal text-slate">—</span>}
+                </span>
+              </div>
+
+              {error && <p className="mt-3 text-sm text-ghRed">{error}</p>}
+              <button onClick={submit} disabled={submitting || price === null} className="btn-primary mt-4 w-full">
+                {submitting && <Loader2 size={16} className="animate-spin" />}
+                {submitting ? "Starting…" : "Rent number"}
+              </button>
+            </aside>
+          )}
         </div>
       )}
 
       {orders.length > 0 && (
-        <div className="mt-10">
-          <h2 className="text-lg font-bold">My SMS number orders</h2>
-          <div className="mt-3 space-y-2">
+        <section className="mt-10">
+          <h2 className="text-lg font-bold">Your orders</h2>
+          <div className="mt-3 divide-y divide-ink/10 overflow-hidden rounded-2xl border border-ink/10 bg-white">
             {orders.map((o) => (
-              <a key={o.id} href={`/shop/sms-numbers?ref=${o.paystackReference}`} className="card flex items-center justify-between !p-4 text-sm hover:bg-mist/50">
-                <div>
-                  <p className="font-medium">{o.serviceName} · {o.countryName}</p>
-                  <p className="text-xs text-slate">{new Date(o.createdAt).toLocaleDateString()}</p>
+              <a
+                key={o.id}
+                href={`/shop/sms-numbers?ref=${o.paystackReference}`}
+                className="flex items-center justify-between gap-4 px-4 py-3.5 text-sm transition-colors hover:bg-mist/60 sm:px-5"
+              >
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-ink">{o.serviceName} · {o.countryName}</p>
+                  <p className="mt-0.5 text-xs text-slate">
+                    {o.phoneNumber ? `${o.phoneNumber} · ` : ""}{new Date(o.createdAt).toLocaleDateString()}
+                  </p>
                 </div>
-                <div className="text-right">
-                  <p className="font-semibold">GH₵ {o.amount.toFixed(2)}</p>
-                  <p className="text-xs font-medium text-slate">{o.status || "Processing"}</p>
+                <div className="flex shrink-0 items-center gap-3">
+                  <div className="flex flex-col items-end gap-1">
+                    <p className="font-semibold text-ink tabular-nums">GH₵ {o.amount.toFixed(2)}</p>
+                    <OrderStatusPill status={o.status || "Processing"} />
+                  </div>
+                  <ChevronRight size={16} className="text-ink/30" aria-hidden="true" />
                 </div>
               </a>
             ))}
           </div>
-        </div>
+        </section>
       )}
     </div>
   );
