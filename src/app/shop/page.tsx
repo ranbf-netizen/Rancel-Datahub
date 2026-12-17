@@ -55,14 +55,14 @@ function ProductCard({ p, topPick = false }: { p: Product; topPick?: boolean }) 
       href={`/shop/${p.id}`}
       className="card hover-lift group relative flex h-full flex-col !p-3 text-left sm:!p-4"
     >
-      <div className="relative mb-3 aspect-square w-full shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-mist to-ink/[0.06] p-4 sm:p-5">
+      <div className="relative mb-3 aspect-square w-full shrink-0 overflow-hidden rounded-xl bg-mist ring-1 ring-inset ring-ink/5">
         {p.coverUrl ? (
           <img
             src={p.coverUrl}
             alt={p.title}
             loading="lazy"
             decoding="async"
-            className={`h-full w-full rounded-lg object-contain shadow-[0_4px_14px_rgba(16,24,40,0.12)] transition-transform duration-300 group-hover:scale-[1.03] ${
+            className={`h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04] ${
               soldOut ? "grayscale" : ""
             }`}
           />
