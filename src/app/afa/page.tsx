@@ -78,13 +78,11 @@ export default function AfaPage() {
     <div className="mx-auto max-w-3xl px-5 py-12">
       <p className="text-sm font-semibold text-primary">AFA Registration</p>
       <h1 className="mt-1 text-3xl font-bold">Register for AFA</h1>
-      <p className="mt-2 text-slate">
-        Fill in your details below to register. Your registration is submitted the moment your
-        payment is confirmed — no account needed.
-        {price !== null && (
-          <> {" "}Registration fee: <span className="font-semibold text-ink">GH₵ {price.toFixed(2)}</span>.</>
-        )}
-      </p>
+      {price !== null && (
+        <p className="mt-2 text-slate">
+          Registration fee: <span className="font-semibold text-ink">GH₵ {price.toFixed(2)}</span>
+        </p>
+      )}
 
       <form onSubmit={handleSubmit} className="card mt-8 max-w-2xl">
         <div className="grid gap-4 sm:grid-cols-2">

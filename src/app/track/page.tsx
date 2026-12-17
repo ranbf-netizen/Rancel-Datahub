@@ -70,9 +70,6 @@ function TrackPageInner() {
     <div className="mx-auto max-w-2xl px-5 py-16">
       <p className="text-sm font-semibold text-primary">Track your order</p>
       <h1 className="mt-2 text-3xl font-bold sm:text-4xl">Where's my order?</h1>
-      <p className="mt-2 text-slate">
-        Enter your order reference or the phone number you used to see its status.
-      </p>
 
       <form
         onSubmit={(e) => { e.preventDefault(); runSearch(query); }}

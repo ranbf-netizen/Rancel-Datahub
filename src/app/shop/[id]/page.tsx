@@ -165,7 +165,6 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
         <div className="card">
           <p className="text-sm font-semibold text-primary">Order details</p>
           <h2 className="mt-1 text-2xl font-bold">Complete your order</h2>
-          <p className="mt-1 text-sm text-slate">Provide the details needed to process your order.</p>
 
           {product.instructions && (
             <div className="mt-4 rounded-lg bg-mist p-3 text-sm text-ink/80">
@@ -244,10 +243,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#25D366] text-white">
                 <MessageCircle size={18} />
               </span>
-              <span>
-                <span className="block text-sm font-semibold text-ink">Order on WhatsApp</span>
-                <span className="block text-xs text-slate">Your order details will be ready to send in WhatsApp.</span>
-              </span>
+              <span className="text-sm font-semibold text-ink">Order on WhatsApp</span>
             </a>
           )}
         </div>
