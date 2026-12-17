@@ -54,6 +54,7 @@ export async function GET(_req: NextRequest, { params }: { params: { slug: strin
       category: p.category,
       price: agentBasePrice(p, priceMap.get(p.id)),
       outOfStock: p.stock !== null && p.stock <= 0,
+      stock: p.stock,
       productType: p.productType,
       deliveryType: p.deliveryType,
       instantDelivery: p.instantDelivery,

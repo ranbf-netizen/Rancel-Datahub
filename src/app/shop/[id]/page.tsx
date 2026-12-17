@@ -156,7 +156,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
             <Row label="Price" value={`GH₵ ${product.price.toFixed(2)}`} strong />
             <Row label="How you'll receive it" value={receiveLabel(product)} />
             <Row label="Delivery time" value={deliveryTimeLabel(product)} />
-            <Row label="Availability" value={product.outOfStock ? "Out of stock" : product.stock != null && product.stock <= 3 ? `Only ${product.stock} left` : "In stock"} />
+            <Row label="Availability" value={product.outOfStock ? "Out of stock" : product.stock == null ? "In stock" : product.stock <= 3 ? `Only ${product.stock} left` : `${product.stock} in stock`} />
             {product.quantity && <Row label="Quantity" value={product.quantity} />}
           </div>
         </div>
