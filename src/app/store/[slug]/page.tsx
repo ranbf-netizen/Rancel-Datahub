@@ -49,7 +49,7 @@ const NETWORK_BUY_BUTTON: Record<string, string> = {
 };
 
 type ShopItem = {
-  id: string; title: string; coverUrl?: string | null; category?: string | null; price: number; outOfStock: boolean;
+  id: string; title: string; coverUrl?: string | null; category?: string | null; price: number; outOfStock: boolean; stock?: number | null;
   productType?: string; deliveryType?: string; instantDelivery?: boolean; deliveryEstimate?: string | null;
 };
 
@@ -486,6 +486,11 @@ function ShopSection({ products, slug, storeName }: { products: ShopItem[]; slug
               {p.category && <p className="text-[11px] font-semibold uppercase tracking-wider text-slate">{p.category}</p>}
               <p className="mt-1 line-clamp-2 text-[15px] font-semibold leading-snug text-ink">{p.title}</p>
               <div className="mt-2"><DeliveryTag product={p} /></div>
+              {!p.outOfStock && p.stock != null && (
+                <p className={`mt-1.5 text-[11px] font-semibold ${p.stock <= 3 ? "text-ghRed" : "text-slate"}`}>
+                  {p.stock <= 3 ? `Only ${p.stock} left` : `${p.stock} in stock`}
+                </p>
+              )}
               <div className="mt-auto flex items-center justify-between gap-2 pt-4">
                 <p className="whitespace-nowrap text-base font-bold tracking-tight text-ink sm:text-lg">GH₵ {p.price.toFixed(2)}</p>
                 <span

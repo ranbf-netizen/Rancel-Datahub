@@ -97,7 +97,11 @@ function ProductCard({ p, topPick = false }: { p: Product; topPick?: boolean }) 
       <div className="mt-auto flex items-end justify-between gap-2 pt-3">
         <div>
           <p className="text-base font-bold tracking-tight text-ink">GH₵ {p.price.toFixed(2)}</p>
-          {lowStock && <p className="text-[11px] font-semibold text-ghRed">Only {stock} left</p>}
+          {!soldOut && stock !== null && (
+            <p className={`text-[11px] font-semibold ${lowStock ? "text-ghRed" : "text-slate"}`}>
+              {lowStock ? `Only ${stock} left` : `${stock} in stock`}
+            </p>
+          )}
           {soldOut && <p className="text-[11px] font-medium text-slate">Currently unavailable</p>}
         </div>
         <span
