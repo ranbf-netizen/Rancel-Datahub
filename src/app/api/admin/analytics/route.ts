@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth";
+import { loadSales, summarize, round, ghanaDaysAgo } from "@/lib/adminMoney";
 
 export const dynamic = "force-dynamic";
 
@@ -8,29 +9,69 @@ export async function GET(req: NextRequest) {
   const session = getSession();
   if (!session || session.role !== "ADMIN") return NextResponse.json({ error: "Admin only." }, { status: 403 });
 
-  const days = Math.max(1, Math.min(365, Number(req.nextUrl.searchParams.get("days") || "7")));
-  const since = new Date(Date.now() - days * 86400000);
+  // "Today" means since midnight Ghana time, "7 days" means today plus the
+  // 6 days before it, and so on, so these line up with the Overview page.
+  const days = Math.max(1, Math.min(365, Math.floor(Number(req.nextUrl.searchParams.get("days") || "7")) || 7));
+  const since = ghanaDaysAgo(days - 1);
+  const when = { createdAt: { gte: since } };
 
-  const events = await prisma.analyticsEvent.findMany({
-    where: { createdAt: { gte: since } },
-    select: { type: true, source: true, amount: true },
-  });
-  type Ev = { type: string; source: string | null; amount: number | null };
+  const [counts, sourceRows, sales] = await Promise.all([
+    prisma.analyticsEvent.groupBy({
+      by: ["type"],
+      where: { ...when, type: { in: ["visit", "product_view", "checkout_start"] } },
+      _count: { _all: true },
+    }),
+    prisma.analyticsEvent.groupBy({
+      by: ["source"],
+      where: { ...when, type: "visit" },
+      _count: { _all: true },
+    }),
+    // Shop orders only (Digital Shop purchases), from the real paid orders
+    // rather than the old "sale" events.
+    loadSales(since, new Date(Date.now() + 86400000), ["shop"]),
+  ]);
 
-  const visits = (events as Ev[]).filter((e) => e.type === "visit").length;
-  const productViews = (events as Ev[]).filter((e) => e.type === "product_view").length;
-  const checkouts = (events as Ev[]).filter((e) => e.type === "checkout_start").length;
-  const saleEvents = (events as Ev[]).filter((e) => e.type === "sale");
-  const sales = saleEvents.length;
-  const revenue = Math.round(saleEvents.reduce((s: number, e: Ev) => s + (e.amount || 0), 0) * 100) / 100;
+  const count = (t: string) =>
+    (counts as { type: string; _count: { _all: number } }[]).find((c) => c.type === t)?._count._all ?? 0;
 
-  // Sources breakdown (from visit events, which carry the source).
   const sourceCounts: Record<string, number> = {};
-  (events as Ev[]).filter((e) => e.type === "visit").forEach((e) => {
-    const src = e.source || "direct";
-    sourceCounts[src] = (sourceCounts[src] || 0) + 1;
-  });
-  const sources = Object.entries(sourceCounts).sort((a, b) => b[1] - a[1]).map(([source, count]) => ({ source, count }));
+  for (const r of sourceRows as { source: string | null; _count: { _all: number } }[]) {
+    const src = r.source || "direct";
+    sourceCounts[src] = (sourceCounts[src] || 0) + r._count._all;
+  }
+  const sources = Object.entries(sourceCounts)
+    .sort((a, b) => b[1] - a[1])
+    .map(([source, n]) => ({ source, count: n }));
 
-  return NextResponse.json({ days, visits, productViews, checkouts, sales, revenue, sources });
+  const total = summarize(sales, since);
+  const agentShare = round(sales.reduce((s, x) => s + x.commission, 0));
+
+  // Best-selling Shop products in the period.
+  const byProduct: Record<string, { product: string; count: number; revenue: number }> = {};
+  for (const x of sales) {
+    const name = x.product || "Unknown product";
+    const r = (byProduct[name] ||= { product: name, count: 0, revenue: 0 });
+    r.count += 1;
+    r.revenue += x.revenue;
+  }
+  const topProducts = Object.values(byProduct)
+    .map((r) => ({ ...r, revenue: round(r.revenue) }))
+    .sort((a, b) => b.revenue - a.revenue)
+    .slice(0, 8);
+  const productViews = count("product_view");
+  const checkouts = count("checkout_start");
+
+  return NextResponse.json({
+    days,
+    since: since.toISOString(),
+    visits: count("visit"),
+    productViews,
+    checkouts,
+    sales: total.count,
+    revenue: total.revenue,
+    agentShare,
+    yourShare: total.profit,
+    topProducts,
+    sources,
+  });
 }
