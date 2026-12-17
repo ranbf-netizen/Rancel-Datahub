@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import { placeOrder, submitAfaRegistration } from "@/lib/supplier";
+import { notifyNewOrder } from "@/lib/orderAlerts";
 
 // Called once we're SURE a data order was paid (from webhook or manual verify).
 // With Cledanet, placing the order only confirms it was ACCEPTED (status
@@ -31,10 +32,12 @@ export async function fulfillDataOrder(reference: string) {
     return { found: true as const, alreadyProcessed: true as const, order };
   }
 
+  const firstTimePaid = order.paymentStatus !== "PAID";
   await prisma.dataOrder.update({
     where: { id: order.id },
     data: { paymentStatus: "PAID", fulfillmentStatus: "PROCESSING" },
   });
+  if (firstTimePaid) notifyNewOrder("data", reference);
 
   try {
     const result = await placeOrder({
@@ -234,7 +237,9 @@ export async function fulfillAfaOrder(reference: string) {
     return { found: true as const, alreadyProcessed: true as const, order };
   }
 
+  const firstTimePaid = order.paymentStatus !== "PAID";
   await prisma.afaOrder.update({ where: { id: order.id }, data: { paymentStatus: "PAID" } });
+  if (firstTimePaid) notifyNewOrder("afa", reference);
 
   try {
     const result = await submitAfaRegistration({
@@ -275,7 +280,14 @@ export async function fulfillDigitalPurchase(reference: string) {
   const purchase = await prisma.digitalPurchase.findUnique({ where: { paystackReference: reference }, include: { product: true } });
   if (!purchase) return { found: false as const };
   if (purchase.paymentStatus === "PAID") return { found: true as const, alreadyProcessed: true as const };
-  await prisma.digitalPurchase.update({ where: { paystackReference: reference }, data: { paymentStatus: "PAID" } });
+  // Claim the PENDING -> PAID change atomically, so a webhook and a verify
+  // arriving together can't both run the steps below (or both send an alert).
+  const claimed = await prisma.digitalPurchase.updateMany({
+    where: { paystackReference: reference, paymentStatus: { not: "PAID" } },
+    data: { paymentStatus: "PAID" },
+  });
+  if (claimed.count === 0) return { found: true as const, alreadyProcessed: true as const };
+  notifyNewOrder("shop", reference);
 
   // Analytics: record the sale (best-effort, never block fulfilment).
   try {
