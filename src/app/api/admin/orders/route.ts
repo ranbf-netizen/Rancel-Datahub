@@ -51,6 +51,7 @@ export async function GET(req: NextRequest) {
         amount: true,
         paymentStatus: true,
         fulfillmentStatus: true,
+        supplierStatus: true,
         paystackReference: true,
         user: { select: { name: true, phone: true } },
         bundle: { select: { dataSizeGb: true, network: true } },

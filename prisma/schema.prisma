@@ -53,6 +53,7 @@ model DataOrder {
   paymentStatus     PaymentStatus     @default(PENDING)
   fulfillmentStatus FulfillmentStatus @default(NOT_STARTED)
   supplierOrderId   String?
+  supplierStatus    String?
   failureReason     String?
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt

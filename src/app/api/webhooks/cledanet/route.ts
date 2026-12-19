@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getOrderStatus } from "@/lib/supplier";
 import { resolveDataOrderDelivery } from "@/lib/fulfillment";
+import { prisma } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +40,11 @@ export async function POST(req: NextRequest) {
       await resolveDataOrderDelivery(orderId, "DELIVERED");
     } else if (status.orderStatus === "failed") {
       await resolveDataOrderDelivery(orderId, "FAILED", `Supplier status: ${status.rawStatus}`);
+    } else if (status.rawStatus) {
+      await prisma.dataOrder.updateMany({
+        where: { supplierOrderId: orderId, fulfillmentStatus: "PROCESSING" },
+        data: { supplierStatus: status.rawStatus },
+      });
     }
   } catch (err: any) {
     // If the re-check fails, the sweep will catch it later.

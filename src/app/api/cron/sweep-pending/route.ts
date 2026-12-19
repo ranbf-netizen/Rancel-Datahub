@@ -415,7 +415,7 @@ async function checkDeliveryStatus(
       return "resolved: failed";
     }
 
-    await markChecked(supplierOrderId);
+    await markChecked(supplierOrderId, status.rawStatus);
     return `still ${status.rawStatus || status.orderStatus}`;
   } catch (err: any) {
     console.error(
@@ -431,11 +431,12 @@ async function checkDeliveryStatus(
 // The sweep takes the orders checked longest ago first. Stamping an order
 // that is still waiting sends it to the back of the line, so a few orders the
 // supplier never finishes can't block every newer order from being checked.
-async function markChecked(supplierOrderId: string) {
+// The supplier's own word (e.g. WIP) is saved so Admin Orders can show it.
+async function markChecked(supplierOrderId: string, supplierStatus?: string) {
   await prisma.dataOrder
     .updateMany({
       where: { supplierOrderId, fulfillmentStatus: "PROCESSING" },
-      data: { updatedAt: new Date() },
+      data: { updatedAt: new Date(), ...(supplierStatus ? { supplierStatus } : {}) },
     })
     .catch(() => {});
 }

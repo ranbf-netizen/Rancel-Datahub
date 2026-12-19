@@ -135,7 +135,15 @@ export default function AdminOrdersPage() {
                   <td className="whitespace-nowrap">{o.beneficiaryNumber}</td>
                   <td className="whitespace-nowrap">GH₵ {o.amount.toFixed(2)}</td>
                   <td><StatusPill status={o.paymentStatus} /></td>
-                  <td><StatusPill status={o.fulfillmentStatus} /></td>
+                  <td>
+                    {o.fulfillmentStatus === "PROCESSING" && o.supplierStatus === "WIP" ? (
+                      <span className="inline-block whitespace-nowrap rounded-full bg-ghRed/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-ghRed">
+                        Number not verified - WIP
+                      </span>
+                    ) : (
+                      <StatusPill status={o.fulfillmentStatus} />
+                    )}
+                  </td>
                   <td className="px-5">
                     {o.paymentStatus === "PAID" && o.fulfillmentStatus === "PROCESSING" && (
                       <button
