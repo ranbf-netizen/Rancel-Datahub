@@ -41,6 +41,8 @@ const NETWORK_TILE: Record<string, string> = {
   AIRTELTIGO_BIGTIME: "bg-airteltigo text-white",
 };
 
+const PAGE = 15;
+
 type Tone = "green" | "blue" | "amber" | "red" | "grey";
 const TONE: Record<Tone, string> = {
   green: "bg-ghGreen/10 text-ghGreen",
@@ -158,6 +160,8 @@ function OrdersInner() {
   const [loading, setLoading] = useState(true);
   const [verifying, setVerifying] = useState(false);
   const [tab, setTab] = useState<"data" | "pins">("data");
+  // Show orders a page at a time so a long history doesn't scroll forever.
+  const [shown, setShown] = useState(PAGE);
 
   function loadOrders() {
     setLoading(true);
@@ -222,7 +226,10 @@ function OrdersInner() {
           <button
             key={t.key}
             type="button"
-            onClick={() => setTab(t.key)}
+            onClick={() => {
+              setTab(t.key);
+              setShown(PAGE);
+            }}
             className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
               tab === t.key ? "bg-white text-ink shadow-[0_1px_2px_rgba(16,24,40,0.08)]" : "text-slate hover:text-ink"
             }`}
@@ -245,7 +252,7 @@ function OrdersInner() {
             <EmptyState text="No data orders yet" href="/data" cta="Buy data" />
           ) : (
             <div className="divide-y divide-ink/10 overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
-              {dataOrders.map((o) => {
+              {dataOrders.slice(0, shown).map((o) => {
                 const s = dataStatus(o);
                 return (
                   <div key={o.id} className="flex items-center gap-3.5 px-4 py-3.5 sm:gap-4 sm:px-5 sm:py-4">
@@ -277,7 +284,7 @@ function OrdersInner() {
           <EmptyState text="No PIN orders yet" href="/results" cta="Buy a results PIN" />
         ) : (
           <div className="space-y-3">
-            {pinOrders.map((o) => {
+            {pinOrders.slice(0, shown).map((o) => {
               const s = paymentStatus(o.paymentStatus) || { label: "Paid", tone: "green" as Tone };
               const showPin = o.pin && o.paymentStatus === "PAID";
               return (
@@ -307,6 +314,11 @@ function OrdersInner() {
               );
             })}
           </div>
+        )}
+        {!loading && (tab === "data" ? dataOrders : pinOrders).length > shown && (
+          <button type="button" onClick={() => setShown((n) => n + PAGE)} className="btn-secondary mt-4 w-full">
+            Show more
+          </button>
         )}
       </div>
     </div>

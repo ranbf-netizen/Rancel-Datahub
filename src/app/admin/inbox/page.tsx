@@ -98,6 +98,7 @@ export default function InboxPage() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [shown, setShown] = useState(20);
 
   async function load(filter = to) {
     setLoading(true);
@@ -159,6 +160,7 @@ export default function InboxPage() {
                 onClick={() => {
                   setTo(c.address);
                   setOpenId(null);
+                  setShown(20);
                   load(c.address);
                 }}
                 className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
@@ -192,7 +194,7 @@ export default function InboxPage() {
           <div className="grid overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.05)] lg:h-[38rem] lg:grid-cols-[19rem_1fr]">
             {/* Message list */}
             <ul className={`divide-y divide-ink/10 overflow-y-auto lg:border-r lg:border-ink/10 ${open ? "hidden lg:block" : ""}`}>
-              {emails.map((e) => {
+              {emails.slice(0, shown).map((e) => {
                 const name = senderName(e.fromAddress);
                 const active = e.id === openId;
                 return (
@@ -228,6 +230,13 @@ export default function InboxPage() {
                   </li>
                 );
               })}
+              {emails.length > shown && (
+                <li className="p-3">
+                  <button onClick={() => setShown((n) => n + 20)} className="btn-secondary w-full py-2.5">
+                    Show more
+                  </button>
+                </li>
+              )}
             </ul>
 
             {/* Reading pane */}
