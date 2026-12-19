@@ -8,7 +8,7 @@ import { getSession } from "@/lib/auth";
 import LogoutButton from "./components/LogoutButton";
 import MobileNav from "./components/MobileNav";
 import MoreMenu from "./components/MoreMenu";
-import WhatsAppButton from "./components/WhatsAppButton";
+import HelpHub from "./components/HelpHub";
 import Footer from "./components/Footer";
 import AnnouncementBanner from "./components/AnnouncementBanner";
 import ChromeGate, { StorefrontBar } from "./components/ChromeGate";
@@ -122,7 +122,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Suspense fallback={null}>
         <ChromeGate>
                 <Footer />
-        <WhatsAppButton />
+        <HelpHub />
                 <FloatingJoinButton
           href="https://whatsapp.com/channel/0029Vb9D7Oa17EmzAbEvPn0O"
           label="Join our Channel"
