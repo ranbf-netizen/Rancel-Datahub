@@ -20,7 +20,15 @@ export async function POST(req: NextRequest) {
   }
 
   // Try the most likely places an order id could appear in their callback body.
-  const orderId = body?.id || body?.payload?.id || body?.orderId;
+  const orderId =
+    body?.id ||
+    body?.payload?.id ||
+    body?.data?.id ||
+    body?.order?.id ||
+    body?.orderId ||
+    body?.order_id ||
+    body?.payload?.orderId ||
+    body?.data?.orderId;
   if (!orderId) {
     return NextResponse.json({ received: true, note: "No order id found in callback body" });
   }
@@ -32,8 +40,9 @@ export async function POST(req: NextRequest) {
     } else if (status.orderStatus === "failed") {
       await resolveDataOrderDelivery(orderId, "FAILED", `Supplier status: ${status.rawStatus}`);
     }
-  } catch {
-    // If the re-check fails, just no-op - the sweep will catch it later.
+  } catch (err: any) {
+    // If the re-check fails, the sweep will catch it later.
+    console.error(`Cledanet callback re-check failed for ${orderId}:`, err?.message || err);
   }
 
   return NextResponse.json({ received: true });

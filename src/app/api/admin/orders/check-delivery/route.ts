@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
       await resolveDataOrderDelivery(order.supplierOrderId, "FAILED", `Supplier status: ${status.orderStatus}`);
     }
 
-    return NextResponse.json({ supplierStatus: status.orderStatus });
+    return NextResponse.json({ supplierStatus: status.orderStatus, rawStatus: status.rawStatus });
   } catch (err: any) {
     return NextResponse.json({ error: err.message || "Could not reach the supplier." }, { status: 503 });
   }

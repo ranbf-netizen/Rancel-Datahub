@@ -32,6 +32,10 @@ const STALE_AFTER_MINUTES = 10;
 // Remaining records will be handled by the next cron execution.
 const MAX_PER_TYPE = 5;
 
+// Data orders waiting on the supplier are checked in bigger batches, since a
+// busy day can leave many of them PROCESSING at once.
+const MAX_DELIVERY_CHECKS = 15;
+
 // Give a fresh withdrawal time to finish before the sweep touches it.
 const WITHDRAWAL_RETRY_AFTER_MS = 2 * 60 * 1000;
 
@@ -123,7 +127,7 @@ export async function GET(req: NextRequest) {
         orderBy: {
           updatedAt: "asc",
         },
-        take: MAX_PER_TYPE,
+        take: MAX_DELIVERY_CHECKS,
       }),
 
       // Withdrawals already sent to Paystack but not paid yet. Ones that
@@ -153,6 +157,17 @@ export async function GET(req: NextRequest) {
     for (const order of staleDataOrders) {
       jobs.push(() =>
         resolveOne(order.paystackReference!, "data")
+      );
+    }
+
+    for (const order of stuckProcessingOrders) {
+      jobs.push(() =>
+        checkDeliveryStatus(order.supplierOrderId!)
+          .then((outcome) => ({
+            reference: order.supplierOrderId!,
+            type: "data_delivery",
+            outcome,
+          }))
       );
     }
 
@@ -187,16 +202,6 @@ export async function GET(req: NextRequest) {
 
     jobs.push(...(await findSmsSweepJobs(MAX_PER_TYPE)));
 
-    for (const order of stuckProcessingOrders) {
-      jobs.push(() =>
-        checkDeliveryStatus(order.supplierOrderId!)
-          .then((outcome) => ({
-            reference: order.supplierOrderId!,
-            type: "data_delivery",
-            outcome,
-          }))
-      );
-    }
 
     // ---------------------------------------------------------
     // 4. PROCESS QUEUE WITH LIMITED CONCURRENCY
@@ -410,15 +415,29 @@ async function checkDeliveryStatus(
       return "resolved: failed";
     }
 
-    return `still ${status.orderStatus}`;
+    await markChecked(supplierOrderId);
+    return `still ${status.rawStatus || status.orderStatus}`;
   } catch (err: any) {
     console.error(
       `Failed checking supplier order ${supplierOrderId}:`,
       err
     );
 
+    await markChecked(supplierOrderId);
     return `error: ${err?.message || "Unknown error"}`;
   }
+}
+
+// The sweep takes the orders checked longest ago first. Stamping an order
+// that is still waiting sends it to the back of the line, so a few orders the
+// supplier never finishes can't block every newer order from being checked.
+async function markChecked(supplierOrderId: string) {
+  await prisma.dataOrder
+    .updateMany({
+      where: { supplierOrderId, fulfillmentStatus: "PROCESSING" },
+      data: { updatedAt: new Date() },
+    })
+    .catch(() => {});
 }
 
 // ---------------------------------------------------------
