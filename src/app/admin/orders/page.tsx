@@ -137,8 +137,8 @@ export default function AdminOrdersPage() {
                   <td><StatusPill status={o.paymentStatus} /></td>
                   <td>
                     {o.fulfillmentStatus === "PROCESSING" && o.supplierStatus === "WIP" ? (
-                      <span className="inline-block whitespace-nowrap rounded-full bg-ghRed/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-ghRed">
-                        Number not verified - WIP
+                      <span title="Number not verified at Cledanet" className="inline-block whitespace-nowrap rounded-full bg-ghRed/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-ghRed">
+                        WIP
                       </span>
                     ) : (
                       <StatusPill status={o.fulfillmentStatus} />

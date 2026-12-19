@@ -15,6 +15,7 @@ type Result = {
   amount: number;
   paymentStatus: "PENDING" | "PAID" | "FAILED" | "REFUNDED";
   fulfillmentStatus?: "NOT_STARTED" | "PROCESSING" | "DELIVERED" | "FAILED";
+  supplierStatus?: string | null;
   createdAt: string;
   pin?: { serialNumber: string; pinCode: string } | null;
 };
@@ -127,12 +128,15 @@ function StatusPill({ result }: { result: Result }) {
     result.paymentStatus !== "PAID"
       ? result.paymentStatus
       : result.type === "data"
-      ? result.fulfillmentStatus
+      ? result.fulfillmentStatus === "PROCESSING" && result.supplierStatus === "WIP"
+        ? "WIP"
+        : result.fulfillmentStatus
       : "PAID";
   const color =
     label === "DELIVERED" ? "bg-primary/10 text-primary" :
     label === "FAILED" ? "bg-ghRed/10 text-ghRed" :
     label === "PAID" ? "bg-primary/10 text-primary" :
+    label === "WIP" ? "bg-amber-500/15 text-amber-700" :
     "bg-mist text-slate";
   return <span className={`rounded-full px-3 py-1 text-xs font-medium ${color}`}>{label}</span>;
 }

@@ -52,7 +52,7 @@ export default function OrdersPage() {
               <p className="font-medium">{o.bundle.dataSizeGb}GB · {o.bundle.network.toUpperCase()} → {o.beneficiaryNumber}</p>
               <p className="text-ink/50">GH₵ {o.amount.toFixed(2)} · {new Date(o.createdAt).toLocaleString()}</p>
             </div>
-            <StatusBadge payment={o.paymentStatus} fulfillment={o.fulfillmentStatus} />
+            <StatusBadge payment={o.paymentStatus} fulfillment={o.fulfillmentStatus} supplier={o.supplierStatus} />
           </div>
         ))}
         {dataOrders.length === 0 && <p className="text-sm text-ink/50">No data orders yet.</p>}
@@ -79,8 +79,9 @@ export default function OrdersPage() {
   );
 }
 
-function StatusBadge({ payment, fulfillment }: { payment: string; fulfillment: string }) {
-  const label = payment !== "PAID" ? payment : fulfillment;
+function StatusBadge({ payment, fulfillment, supplier }: { payment: string; fulfillment: string; supplier?: string | null }) {
+  const label =
+    payment !== "PAID" ? payment : fulfillment === "PROCESSING" && supplier === "WIP" ? "WIP" : fulfillment;
   const color =
     label === "DELIVERED" ? "bg-moss/15 text-moss" :
     label === "FAILED" ? "bg-red-100 text-red-700" :
