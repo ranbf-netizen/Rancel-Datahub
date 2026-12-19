@@ -33,14 +33,6 @@ const NETWORK_NAME: Record<string, string> = {
   AIRTELTIGO_BIGTIME: "AirtelTigo BigTime",
 };
 
-// Coloured tile behind the bundle size, in each network's own colour.
-const NETWORK_TILE: Record<string, string> = {
-  MTN: "bg-mtn text-ink",
-  TELECEL: "bg-telecel text-white",
-  AIRTELTIGO_ISHARE: "bg-airteltigo text-white",
-  AIRTELTIGO_BIGTIME: "bg-airteltigo text-white",
-};
-
 const PAGE = 15;
 
 type Tone = "green" | "blue" | "amber" | "red" | "grey";
@@ -125,7 +117,6 @@ function SkeletonRows() {
     <div className="divide-y divide-ink/10 overflow-hidden rounded-2xl border border-ink/10 bg-white">
       {[0, 1, 2].map((i) => (
         <div key={i} className="flex items-center gap-4 px-4 py-4 sm:px-5">
-          <div className="h-11 w-11 shrink-0 animate-pulse rounded-xl bg-mist" />
           <div className="flex-1 space-y-2">
             <div className="h-3.5 w-1/3 animate-pulse rounded bg-mist" />
             <div className="h-3 w-1/2 animate-pulse rounded bg-mist" />
@@ -256,14 +247,6 @@ function OrdersInner() {
                 const s = dataStatus(o);
                 return (
                   <div key={o.id} className="flex items-center gap-3.5 px-4 py-3.5 sm:gap-4 sm:px-5 sm:py-4">
-                    <div
-                      className={`flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl leading-none ${
-                        NETWORK_TILE[o.bundle.network] || "bg-ink text-white"
-                      }`}
-                    >
-                      <span className="font-display text-[15px] font-bold">{o.bundle.dataSizeGb}</span>
-                      <span className="mt-0.5 text-[9px] font-semibold opacity-80">GB</span>
-                    </div>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-ink">
                         {NETWORK_NAME[o.bundle.network] || o.bundle.network} {o.bundle.dataSizeGb}GB
