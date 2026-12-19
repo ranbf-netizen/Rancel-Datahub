@@ -1,17 +1,13 @@
 import { NextResponse } from "next/server";
 import { runAiTool } from "@/lib/gemini";
+import { field, cvPrompt } from "@/lib/aiPrompts";
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { name, contact, experience, education, skills } = body;
-    if (!name || !contact) return NextResponse.json({ error: "Name and contact are required." }, { status: 400 });
-    const out = await runAiTool(`Write a clean, professional CV. Use clear sections with headings (Professional Summary, Work Experience, Education, Skills). Concise, well-formatted.
-Name: ${name}
-Contact: ${contact}
-Work Experience: ${experience || "Not provided"}
-Education: ${education || "Not provided"}
-Skills: ${skills || "Not provided"}`);
+    if (!field(body, "name")) return NextResponse.json({ error: "Please enter your full name." }, { status: 400 });
+    if (!field(body, "contact")) return NextResponse.json({ error: "Please enter your contact details." }, { status: 400 });
+    const out = await runAiTool(cvPrompt(body));
     if (!out.ok) {
       const status = out.reason === "AUTH" ? 401 : 402;
       return NextResponse.json({ error: out.reason }, { status });

@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { runAiTool } from "@/lib/gemini";
+import { field, captionPrompt } from "@/lib/aiPrompts";
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { topic, platform, tone } = body;
-    if (!topic) return NextResponse.json({ error: "Please enter what the post is about." }, { status: 400 });
-    const out = await runAiTool(`Write 5 engaging social media captions for a Ghanaian audience. Emojis and a few hashtags each. Number them. Topic: ${topic}. Platform: ${platform || "Instagram"}. Tone: ${tone || "engaging"}.`);
+    if (!field(body, "topic")) return NextResponse.json({ error: "Please enter what the post is about." }, { status: 400 });
+    const out = await runAiTool(captionPrompt(body));
     if (!out.ok) {
       const status = out.reason === "AUTH" ? 401 : 402;
       return NextResponse.json({ error: out.reason }, { status });

@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { runAiTool } from "@/lib/gemini";
+import { field, businessDescriptionPrompt } from "@/lib/aiPrompts";
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { business, offerings, tone } = body;
-    if (!business) return NextResponse.json({ error: "Please enter your business name or type." }, { status: 400 });
-    const out = await runAiTool(`Write a compelling business description (about 3 short paragraphs) for a Ghanaian business. Business: ${business}. Offers: ${offerings || "not specified"}. Tone: ${tone || "professional"}.`);
+    if (!field(body, "business")) return NextResponse.json({ error: "Please enter your business name or type." }, { status: 400 });
+    const out = await runAiTool(businessDescriptionPrompt(body));
     if (!out.ok) {
       const status = out.reason === "AUTH" ? 401 : 402;
       return NextResponse.json({ error: out.reason }, { status });
