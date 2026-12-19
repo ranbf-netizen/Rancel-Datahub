@@ -3,7 +3,7 @@ import { v4 as uuid } from "uuid";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { initializeTransaction } from "@/lib/paystack";
-import { getSmmServices } from "@/lib/smm";
+import { getSmmBalance, getSmmServices } from "@/lib/smm";
 
 export const dynamic = "force-dynamic";
 
@@ -21,8 +21,14 @@ export async function POST(req: NextRequest) {
 
   // Re-price server-side from the live catalog (never trust a client price).
   let services: any[] = [];
-  try { services = await getSmmServices(); } catch (err: any) {
-    return NextResponse.json({ error: "Could not price this order right now." }, { status: 502 });
+  let panelBalance: number | null = null;
+  try {
+    [services, panelBalance] = await Promise.all([
+      getSmmServices(),
+      getSmmBalance().then((b) => b.balance).catch(() => null),
+    ]);
+  } catch {
+    return NextResponse.json({ error: "Could not price this order right now. Please try again." }, { status: 502 });
   }
   const svc = services.find((s: any) => Number(s.service) === Number(serviceId));
   if (!svc) return NextResponse.json({ error: "Service not available." }, { status: 404 });
@@ -39,6 +45,13 @@ export async function POST(req: NextRequest) {
   const ghsPer1000 = Number(svc.rate) || 0;
   const amount = Math.round(ghsPer1000 * (1 + settings.markupPct / 100) * (qty / 1000) * 100) / 100;
   if (amount <= 0) return NextResponse.json({ error: "Invalid price." }, { status: 400 });
+
+  // Don't take the buyer's money unless our panel balance covers what the
+  // panel will charge us for this order (its GH₵ cost before markup).
+  const panelCost = ghsPer1000 * (qty / 1000);
+  if (panelBalance === null || panelBalance < panelCost) {
+    return NextResponse.json({ error: "Boosting is not available right now. Please try again later." }, { status: 409 });
+  }
 
   const user = await prisma.user.findUnique({ where: { id: session.userId }, select: { email: true } });
   const reference = `RDH-BOOST-${uuid()}`;

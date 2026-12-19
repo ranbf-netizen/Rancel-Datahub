@@ -13,11 +13,19 @@ function requireAdmin() {
 export async function GET() {
   if (!requireAdmin()) return NextResponse.json({ error: "Admin only." }, { status: 403 });
 
+  // Only PAID orders: a pending/abandoned checkout never became a real order.
+  // (This used to load every checkout ever started and filter in the browser.)
   const orders = await prisma.boostOrder.findMany({
+    where: { paymentStatus: "PAID" },
     orderBy: { createdAt: "desc" },
-    // no limit - load all orders so pagination reaches the first one
     include: { user: { select: { name: true, email: true, phone: true } } },
   });
+
+  // Failed boosts raise a Refund row. Show whether the buyer is still owed it.
+  const refunds = orders.length
+    ? await prisma.refund.findMany({ where: { orderId: { in: orders.map((o) => o.id) } }, select: { orderId: true, status: true } })
+    : [];
+  const refundById = new Map(refunds.map((r) => [r.orderId, r.status]));
 
   // Panel balance (best-effort — if the key/panel is unavailable, return null).
   let balance: number | null = null;
@@ -50,6 +58,7 @@ export async function GET() {
       paymentStatus: o.paymentStatus,
       panelStatus: o.panelStatus,
       panelOrderId: o.panelOrderId,
+      refund: refundById.get(o.id) || null,
       createdAt: o.createdAt,
     })),
   });

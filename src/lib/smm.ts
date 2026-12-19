@@ -14,6 +14,8 @@
  * markupPct should be applied on top of it.
  */
 
+import { toPlainText } from "@/lib/plainText";
+
 const BASE_URL = process.env.SMM_API_URL || "https://gainrealgrowth.com/api/v2";
 const API_KEY = process.env.SMM_API_KEY || "";
 
@@ -27,7 +29,7 @@ async function smmCall(params: Record<string, string | number>) {
     cache: "no-store",
   });
   const data = await res.json().catch(() => null);
-  if (!data) throw new Error(`SMM API returned no/invalid JSON (HTTP ${res.status}).`);
+  if (!data) throw new Error(`The boosting panel did not answer properly (HTTP ${res.status}).`);
   return data;
 }
 
@@ -35,7 +37,7 @@ async function smmCall(params: Record<string, string | number>) {
  * the panel's own `currency` field reports takes precedence if present. */
 export async function getSmmBalance(): Promise<{ balance: number; currency: string }> {
   const data = await smmCall({ action: "balance" });
-  if (data.error) throw new Error(`SMM balance error: ${data.error}`);
+  if (data.error) throw new Error(`Panel balance error: ${toPlainText(data.error)}`);
   return { balance: Number(data.balance), currency: data.currency || "GHS" };
 }
 
@@ -49,15 +51,15 @@ export async function getSmmServices() {
 /** Place a boost order. Returns the panel order id. */
 export async function placeBoostOrder(params: { service: number; link: string; quantity: number }) {
   const data = await smmCall({ action: "add", service: params.service, link: params.link, quantity: params.quantity });
-  if (data.error) throw new Error(`SMM order error: ${data.error}`);
-  if (!data.order) throw new Error("SMM order: no order id returned.");
+  if (data.error) throw new Error(toPlainText(data.error) || "The panel refused the order.");
+  if (!data.order) throw new Error("The panel did not return an order number.");
   return { orderId: String(data.order) };
 }
 
 /** Check one order's status. */
 export async function getBoostOrderStatus(orderId: string) {
   const data = await smmCall({ action: "status", order: orderId });
-  if (data.error) throw new Error(`SMM status error: ${data.error}`);
+  if (data.error) throw new Error(`Panel status error: ${toPlainText(data.error)}`);
   return {
     status: String(data.status || "").toLowerCase(), // e.g. "in progress", "partial", "completed"
     remains: data.remains,

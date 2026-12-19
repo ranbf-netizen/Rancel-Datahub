@@ -416,7 +416,7 @@ export async function fulfillBoostOrder(reference: string) {
     await prisma.boostOrder.update({ where: { id: order.id }, data: { panelOrderId: result.orderId, panelStatus: "In progress" } });
   } catch (err: any) {
     await prisma.boostOrder.update({ where: { id: order.id }, data: { panelStatus: `FAILED: ${err.message}` } });
-    await prisma.refund.create({ data: { orderType: "digital", orderId: order.id, reason: `Boost failed after payment: ${err.message}` } });
+    await prisma.refund.create({ data: { orderType: "boost", orderId: order.id, reason: `Boost failed after payment: ${err.message}` } });
   }
   return { found: true as const, alreadyProcessed: false as const };
 }

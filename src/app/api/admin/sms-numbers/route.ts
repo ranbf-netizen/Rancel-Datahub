@@ -48,6 +48,7 @@ export async function GET() {
       amount: o.amount,
       paymentStatus: o.paymentStatus,
       status: o.status,
+      refunded: o.refunded,
       createdAt: o.createdAt,
     })),
   });
