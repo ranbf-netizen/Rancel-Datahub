@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { v4 as uuid } from "uuid";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth";
-import { getSmsPoolPrice, getSmsPoolBalance, orderSmsPoolNumber } from "@/lib/smspool";
+import { getAvailableSmsPoolPrice, getSmsPoolBalance, orderSmsPoolNumber } from "@/lib/smspool";
 import { refundOrder } from "@/lib/smsWallet";
 
 export const dynamic = "force-dynamic";
@@ -25,9 +25,12 @@ export async function POST(req: NextRequest) {
   // Re-price server-side from SMSPool directly (never trust a client price).
   let amount: number;
   try {
-    const usd = await getSmsPoolPrice(countryId, serviceId);
+    const usd = await getAvailableSmsPoolPrice(countryId, serviceId);
     amount = Math.round(usd * settings.usdToGhs * (1 + settings.markupPct / 100) * 100) / 100;
   } catch (err: any) {
+    if (err.message === "NOT_AVAILABLE") {
+      return NextResponse.json({ error: "NOT_AVAILABLE", message: "This service is not available for this country right now. Please choose another country." }, { status: 409 });
+    }
     return NextResponse.json({ error: err.message || "Could not price this order right now." }, { status: 502 });
   }
   if (amount <= 0) return NextResponse.json({ error: "Invalid price." }, { status: 400 });

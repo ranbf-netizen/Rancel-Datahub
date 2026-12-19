@@ -375,12 +375,16 @@ function SmsNumbersInner() {
 
   useEffect(() => {
     setPrice(null);
+    setError("");
     if (!countryId || !serviceId) return;
     setPricing(true);
     const t = setTimeout(() => {
       fetch(`/api/sms-numbers/price?country=${countryId}&service=${serviceId}`)
         .then((r) => r.json())
-        .then((d) => { if (typeof d.amount === "number") setPrice(d.amount); })
+        .then((d) => {
+          if (typeof d.amount === "number") setPrice(d.amount);
+          else if (d.error === "NOT_AVAILABLE") setError(d.message);
+        })
         .finally(() => setPricing(false));
     }, 350);
     return () => clearTimeout(t);
@@ -390,8 +394,10 @@ function SmsNumbersInner() {
     setError("");
     if (!countryId || !serviceId) { setError("Choose a country and a service."); return; }
     setSubmitting(true);
-    const country = countries.find((c) => c.ID === countryId);
-    const service = services.find((s) => s.ID === serviceId);
+    // SMSPool sends IDs as numbers, the <select> gives strings: compare as strings
+    // (a strict === here saved orders with the country ID, e.g. "22", as the name).
+    const country = countries.find((c) => String(c.ID) === countryId);
+    const service = services.find((s) => String(s.ID) === serviceId);
     const res = await fetch("/api/sms-numbers/order", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ countryId, countryName: country?.name, serviceId, serviceName: service?.name }),
@@ -431,8 +437,8 @@ function SmsNumbersInner() {
     );
   }
 
-  const chosenService = services.find((s) => s.ID === serviceId);
-  const chosenCountry = countries.find((c) => c.ID === countryId);
+  const chosenService = services.find((s) => String(s.ID) === serviceId);
+  const chosenCountry = countries.find((c) => String(c.ID) === countryId);
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-8 sm:py-10">

@@ -66,10 +66,53 @@ export async function getSmsPoolPrice(countryId: string, serviceId: string): Pro
   return Math.min(...prices);
 }
 
+/** SMSPool error messages can arrive as HTML, one paragraph per pool, e.g.
+ * "<p>Pool <b>Foxtrot</b>: This service is not available for this country.</p>".
+ * Turn that into one short plain sentence that is fine to store and show. */
+export function cleanSmsPoolMessage(raw: unknown): string {
+  const text = String(raw ?? "")
+    .replace(/<\/p>\s*<p>/gi, "\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .trim();
+  const lines = text.split("\n").map((l) => l.replace(/^Pool\s+\S+:\s*/i, "").trim()).filter(Boolean);
+  if (lines.length === 0) return "";
+  if (lines.every((l) => /not available for this country/i.test(l))) {
+    return "This service is not available for this country right now.";
+  }
+  return Array.from(new Set(lines)).join(" ").slice(0, 200);
+}
+
+/** How many numbers SMSPool has in stock for a country + service, across
+ * all pools. Returns null when SMSPool does not give a clear answer, so a
+ * hiccup here never blocks a sale on its own. */
+export async function getSmsPoolStock(countryId: string, serviceId: string): Promise<number | null> {
+  try {
+    const data = await smsPoolCall("/sms/stock", { country: countryId, service: serviceId });
+    if (data && (data.success === 1 || data.success === "1" || data.success === true) && data.amount !== undefined) {
+      const n = Number(data.amount);
+      return Number.isNaN(n) ? null : n;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/** Price a country + service only if SMSPool can actually supply it.
+ * SMSPool's pricing endpoint lists pools that have a price but no numbers,
+ * so a buyer could pay and then get "not available for this country". */
+export async function getAvailableSmsPoolPrice(countryId: string, serviceId: string): Promise<number> {
+  const [usd, stock] = await Promise.all([getSmsPoolPrice(countryId, serviceId), getSmsPoolStock(countryId, serviceId)]);
+  if (stock === 0) throw new Error("NOT_AVAILABLE");
+  return usd;
+}
+
 /** Rents a number for one country + service. Returns the number and how long it's valid for. */
 export async function orderSmsPoolNumber(params: { countryId: string; serviceId: string }) {
   const data = await smsPoolCall("/purchase/sms", { country: params.countryId, service: params.serviceId });
-  if (!data.success || data.success === "0") throw new Error(data.message || "SMSPool order failed.");
+  if (!data.success || data.success === "0") throw new Error(cleanSmsPoolMessage(data.message) || "SMSPool order failed.");
   return {
     orderId: String(data.order_id),
     number: String(data.number),

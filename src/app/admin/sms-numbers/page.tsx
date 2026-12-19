@@ -64,9 +64,13 @@ export default function AdminSmsNumbers() {
     if (!s) return "—";
     return s.toUpperCase().startsWith("FAILED") ? "FAILED" : s;
   }
+  // Older rows stored SMSPool's raw HTML ("<p>Pool <b>Foxtrot</b>: ...</p>").
   function failReason(s: string) {
-    const m = /^FAILED:\s*(.+)$/i.exec(s || "");
-    return m ? m[1] : null;
+    const m = /^FAILED:\s*([\s\S]+)$/i.exec(s || "");
+    if (!m) return null;
+    const parts = m[1].replace(/<\/p>\s*<p>/gi, "\n").replace(/<[^>]*>/g, "").split("\n")
+      .map((l) => l.replace(/^Pool\s+\S+:\s*/i, "").trim()).filter(Boolean);
+    return Array.from(new Set(parts)).join(" ") || null;
   }
   function statusTone(s: string) {
     if (!s) return "muted";
