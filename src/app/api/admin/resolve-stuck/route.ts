@@ -43,6 +43,9 @@ export async function POST() {
         failed++;
       } else {
         stillPending++;
+        if (status.rawStatus) {
+          await prisma.dataOrder.update({ where: { id: order.id }, data: { supplierStatus: status.rawStatus } });
+        }
       }
     } catch {
       errors++;

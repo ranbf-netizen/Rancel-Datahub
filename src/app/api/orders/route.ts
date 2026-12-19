@@ -90,6 +90,7 @@ export async function GET() {
       amount: true,
       paymentStatus: true,
       fulfillmentStatus: true,
+      supplierStatus: true,
       bundle: { select: { dataSizeGb: true, network: true } },
     },
   });

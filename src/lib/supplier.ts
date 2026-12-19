@@ -95,7 +95,7 @@ const SUCCESS_STATUSES = [
 const FAILURE_STATUSES = [
   "FAILED", "FAILURE", "CANCELLED", "CANCELED", "REJECTED", "DECLINED", "REFUNDED", "REVERSED", "ERROR",
 ];
-const IN_PROGRESS_STATUSES = ["PENDING", "PROCESSING", "QUEUED", "IN_PROGRESS", "SUBMITTED", ""];
+const IN_PROGRESS_STATUSES = ["PENDING", "WIP", "PROCESSING", "QUEUED", "IN_PROGRESS", "SUBMITTED", ""];
 
 export async function getOrderStatus(orderId: string) {
   const payload = await supplierFetch(`/order/${orderId}`);

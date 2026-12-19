@@ -79,6 +79,7 @@ async function lookupByReference(reference: string) {
       amount: dataOrder.amount,
       paymentStatus: dataOrder.paymentStatus,
       fulfillmentStatus: dataOrder.fulfillmentStatus,
+      supplierStatus: dataOrder.supplierStatus,
       createdAt: dataOrder.createdAt,
     });
   }
@@ -144,6 +145,7 @@ async function lookupByPhone(phone: string) {
         amount: o.amount,
         paymentStatus: o.paymentStatus,
         fulfillmentStatus: o.fulfillmentStatus,
+        supplierStatus: o.supplierStatus,
         createdAt: o.createdAt,
       })),
       ...pinOrders.map((o: (typeof pinOrders)[number]) => ({

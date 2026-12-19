@@ -30,6 +30,8 @@ export async function POST(req: NextRequest) {
       await resolveDataOrderDelivery(order.supplierOrderId, "DELIVERED");
     } else if (status.orderStatus === "failed" || status.orderStatus === "refunded") {
       await resolveDataOrderDelivery(order.supplierOrderId, "FAILED", `Supplier status: ${status.orderStatus}`);
+    } else if (status.rawStatus) {
+      await prisma.dataOrder.update({ where: { id: order.id }, data: { supplierStatus: status.rawStatus } });
     }
 
     return NextResponse.json({ supplierStatus: status.orderStatus, rawStatus: status.rawStatus });
