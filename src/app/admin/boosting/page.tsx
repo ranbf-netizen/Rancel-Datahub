@@ -6,20 +6,30 @@ import { Loader2, AlertTriangle, RefreshCw, Wallet, TrendingUp, Save, Check } fr
 type Order = {
   id: string; customer: string; email: string; phone: string;
   serviceName: string; link: string; quantity: number; amount: number;
-  paymentStatus: string; panelStatus?: string; panelOrderId?: string; createdAt: string;
+  paymentStatus: string; panelStatus?: string; panelOrderId?: string; refund?: string | null; createdAt: string;
 };
 
 const PER_PAGE = 10;
 const LOW_BALANCE = 20;
 
 // Same status pill styling as the data bundle orders page.
+// "FAILED: <reason>" is shown as a short FAILED pill with the reason below,
+// instead of one long grey pill that stretched the table.
 function StatusPill({ status }: { status: string }) {
-  const s = (status || "").toUpperCase();
+  const raw = status || "";
+  const failed = raw.toUpperCase().startsWith("FAILED");
+  const label = failed ? "FAILED" : raw;
+  const s = label.toUpperCase();
   let cls = "bg-mist text-ink/70";
   if (["DELIVERED", "COMPLETED", "PAID", "SUCCESS"].includes(s)) cls = "bg-primary/10 text-primary";
   else if (["PROCESSING", "PENDING", "IN PROGRESS", "PARTIAL"].includes(s)) cls = "bg-amber-500/15 text-amber-700";
   else if (["FAILED", "CANCELLED", "CANCELED", "REJECTED", "REFUNDED"].includes(s)) cls = "bg-ghRed/10 text-ghRed";
-  return <span className={`inline-block rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${cls}`}>{status || "—"}</span>;
+  return <span className={`inline-block rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${cls}`}>{label || "—"}</span>;
+}
+
+function failReason(status?: string) {
+  const m = /^FAILED:\s*(.+)$/i.exec(status || "");
+  return m ? m[1] : null;
 }
 
 export default function AdminBoosting() {
@@ -28,6 +38,7 @@ export default function AdminBoosting() {
   const [balanceError, setBalanceError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
+  const [syncMsg, setSyncMsg] = useState<string | null>(null);
   const [page, setPage] = useState(1);
 
   const [markupPct, setMarkupPct] = useState("");
@@ -38,8 +49,8 @@ export default function AdminBoosting() {
   function load() {
     setLoading(true);
     fetch("/api/admin/boosting").then((r) => r.json()).then((d) => {
-            if (!d.error) {
-        setOrders((d.orders || []).filter((o: any) => o.paymentStatus === "PAID"));
+      if (!d.error) {
+        setOrders(d.orders || []);
         setBalance(d.balance);
         setBalanceError(d.balanceError);
         if (typeof d.markupPct === "number") setMarkupPct(String(d.markupPct));
@@ -70,17 +81,19 @@ export default function AdminBoosting() {
 
   async function syncStatuses() {
     setSyncing(true);
+    setSyncMsg(null);
     try {
       const res = await fetch("/api/admin/boosting/sync", { method: "POST" });
       const d = await res.json();
-      if (res.ok) { alert(`Synced. ${d.updated} order(s) updated.`); load(); }
-      else alert(d.error || "Sync failed.");
-    } catch { alert("Sync failed."); }
+      if (res.ok) { setSyncMsg(`Checked ${d.checked} open order(s), ${d.updated} updated.`); load(); }
+      else setSyncMsg(d.error || "Sync failed.");
+    } catch { setSyncMsg("Sync failed."); }
     setSyncing(false);
   }
 
   const totalPages = Math.max(1, Math.ceil(orders.length / PER_PAGE));
-  const slice = orders.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  const current = Math.min(page, totalPages);
+  const slice = orders.slice((current - 1) * PER_PAGE, current * PER_PAGE);
 
   return (
     <div>
@@ -98,6 +111,8 @@ export default function AdminBoosting() {
           </button>
         </div>
       </div>
+
+      {syncMsg && <p className="mt-3 text-right text-sm text-slate">{syncMsg}</p>}
 
       <div className="mt-6 grid gap-6 sm:grid-cols-2">
         {/* Panel balance - GainRealGrowth is GH₵-native, so this balance is
@@ -179,7 +194,14 @@ export default function AdminBoosting() {
                   <td>{o.quantity}</td>
                   <td className="whitespace-nowrap">GH₵ {o.amount.toFixed(2)}</td>
                   <td><StatusPill status={o.paymentStatus} /></td>
-                  <td><StatusPill status={o.panelStatus || "—"} /></td>
+                  <td className="py-2">
+                    <StatusPill status={o.panelStatus || (o.panelOrderId ? "—" : "Not placed")} />
+                    {failReason(o.panelStatus) && (
+                      <span className="mt-1 block max-w-[220px] truncate text-xs text-ghRed" title={failReason(o.panelStatus)!}>{failReason(o.panelStatus)}</span>
+                    )}
+                    {o.refund === "pending" && <span className="mt-1 block text-xs font-semibold text-amber-700">Refund owed to buyer</span>}
+                    {o.refund === "resolved" && <span className="mt-1 block text-xs text-slate">Refund marked done</span>}
+                  </td>
                 </tr>
               ))}
               {slice.length === 0 && !loading && (
@@ -188,7 +210,7 @@ export default function AdminBoosting() {
             </tbody>
           </table>
         </div>
-        <Pager page={page} totalPages={totalPages} onChange={setPage} count={orders.length} />
+        <Pager page={current} totalPages={totalPages} onChange={setPage} count={orders.length} />
       </div>
     </div>
   );

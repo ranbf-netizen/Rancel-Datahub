@@ -6,7 +6,7 @@ import { Loader2, AlertTriangle, RefreshCw, Wallet, Save, Check, Smartphone } fr
 type Order = {
   id: string; customer: string; phone: string;
   countryName: string; serviceName: string; phoneNumber?: string | null; smsCode?: string | null;
-  amount: number; paymentStatus: string; status: string; createdAt: string;
+  amount: number; paymentStatus: string; status: string; refunded?: boolean; createdAt: string;
 };
 
 const LOW_BALANCE = 10; // USD threshold to warn
@@ -58,12 +58,22 @@ export default function AdminSmsNumbers() {
   }
 
   function paymentTone(s: string) { return s === "PAID" ? "good" : "muted"; }
+  // Stored statuses: PENDING, WAITING, RECEIVED, EXPIRED, CANCELLED or
+  // "FAILED: <reason>". Show the short word in the pill and the reason below.
+  function statusLabel(s: string) {
+    if (!s) return "—";
+    return s.toUpperCase().startsWith("FAILED") ? "FAILED" : s;
+  }
+  function failReason(s: string) {
+    const m = /^FAILED:\s*(.+)$/i.exec(s || "");
+    return m ? m[1] : null;
+  }
   function statusTone(s: string) {
     if (!s) return "muted";
     const l = s.toLowerCase();
     if (l === "received") return "good";
-    if (l.startsWith("failed") || l === "expired") return "bad";
-    if (l === "waiting") return "warn";
+    if (l.startsWith("failed") || l === "expired" || l === "cancelled") return "bad";
+    if (l === "waiting" || l === "pending") return "warn";
     return "muted";
   }
 
@@ -163,7 +173,13 @@ export default function AdminSmsNumbers() {
                   <td className="whitespace-nowrap font-mono text-xs">{o.smsCode || "—"}</td>
                   <td className="whitespace-nowrap">GH₵ {o.amount.toFixed(2)}</td>
                   <td><StatusPill text={o.paymentStatus} tone={paymentTone(o.paymentStatus)} /></td>
-                  <td><StatusPill text={o.status || "—"} tone={statusTone(o.status)} /></td>
+                  <td className="py-2">
+                    <StatusPill text={statusLabel(o.status)} tone={statusTone(o.status)} />
+                    {failReason(o.status) && (
+                      <span className="mt-1 block max-w-[200px] truncate text-xs text-ghRed" title={failReason(o.status)!}>{failReason(o.status)}</span>
+                    )}
+                    {o.refunded && <span className="mt-1 block text-xs font-semibold text-slate">Refunded to wallet</span>}
+                  </td>
                 </tr>
               ))}
               {orders.length === 0 && !loading && (
