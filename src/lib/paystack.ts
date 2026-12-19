@@ -165,3 +165,11 @@ export async function verifyTransfer(reference: string) {
     throw err;
   }
 }
+
+// Money available in the Paystack balance for transfers, in GH₵.
+export async function getGhsBalance(): Promise<number> {
+  const data = await paystackRequest("/balance");
+  const rows: { currency: string; balance: number }[] = Array.isArray(data) ? data : [];
+  const ghs = rows.find((r) => r.currency === "GHS");
+  return ghs ? ghs.balance / 100 : 0;
+}

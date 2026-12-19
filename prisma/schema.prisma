@@ -517,3 +517,29 @@ model ApiKey {
   lastUsedAt DateTime?
 }
 
+
+// Daily savings: the site sends a fixed amount from the Paystack balance to
+// the owner's Mobile Money number once a day (VPS cron, /api/cron/savings).
+model SavingsSettings {
+  id      String  @id @default("default")
+  enabled Boolean @default(true)
+  amount  Float   @default(50)
+  phone   String  @default("0592675217")
+  network String  @default("MTN")
+}
+
+model SavingsTransfer {
+  id                String   @id @default(uuid())
+  day               String   @unique // Ghana date, YYYY-MM-DD
+  amount            Float
+  phone             String
+  network           String
+  status            String   // SENDING | SENT | SKIPPED | FAILED
+  note              String?
+  attempts          Int      @default(0)
+  paystackReference String?  @unique
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([status, day])
+}
