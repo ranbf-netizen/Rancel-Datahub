@@ -322,7 +322,7 @@ export default function AiTool({
                 <ChevronDown size={14} className={`transition-transform ${showDetails ? "rotate-180" : ""}`} aria-hidden="true" />
               </button>
               {showDetails && (
-                <div className="grid grid-cols-2 gap-2 px-4 pt-2">
+                <div className="grid max-h-[42vh] grid-cols-2 gap-2 overflow-y-auto px-4 pt-2">
                   {details.map((f) => (
                     <label key={f.name} className={`block min-w-0 rounded-xl bg-mist px-3 py-1.5 ${f.type === "textarea" ? "col-span-2" : ""}`}>
                       <span className="block text-[11px] font-medium text-slate">{f.label}</span>
