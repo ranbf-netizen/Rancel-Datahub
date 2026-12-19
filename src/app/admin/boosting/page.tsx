@@ -27,9 +27,11 @@ function StatusPill({ status }: { status: string }) {
   return <span className={`inline-block rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${cls}`}>{label || "—"}</span>;
 }
 
+// Older rows may hold the panel's raw HTML; show plain text only.
 function failReason(status?: string) {
-  const m = /^FAILED:\s*(.+)$/i.exec(status || "");
-  return m ? m[1] : null;
+  const m = /^FAILED:\s*([\s\S]+)$/i.exec(status || "");
+  if (!m) return null;
+  return m[1].replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim() || null;
 }
 
 export default function AdminBoosting() {

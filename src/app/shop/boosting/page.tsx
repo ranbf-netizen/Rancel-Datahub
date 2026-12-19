@@ -44,12 +44,17 @@ export default function BoostingPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [orders, setOrders] = useState<Order[]>([]);
+  const [unavailable, setUnavailable] = useState("");
 
   useEffect(() => {
     fetch("/api/boosting/services").then((r) => {
       if (r.status === 401) { setNeedAuth(true); return null; }
       return r.json();
-    }).then((d) => { if (d && d.services) setServices(d.services); }).finally(() => setLoading(false));
+    }).then((d) => {
+      if (d && d.services) setServices(d.services);
+      if (d && d.available === false) setUnavailable(d.unavailableMessage || "Boosting is not available right now. Please try again later.");
+      if (d && d.error) setUnavailable(d.error);
+    }).finally(() => setLoading(false));
     fetch("/api/boosting/order").then((r) => r.ok ? r.json() : null).then((d) => { if (d?.orders) setOrders(d.orders); }).catch(() => {});
   }, []);
 
@@ -207,8 +212,8 @@ export default function BoostingPage() {
               <span className="text-2xl font-bold tracking-tight text-ink tabular-nums">GH₵ {charge.toFixed(2)}</span>
             </div>
 
-            {error && <p className="mt-3 text-sm text-ghRed">{error}</p>}
-            <button onClick={submit} disabled={submitting} className="btn-primary mt-4 w-full">
+            {(unavailable || error) && <p className="mt-3 text-sm text-ghRed">{unavailable || error}</p>}
+            <button onClick={submit} disabled={submitting || !!unavailable} className="btn-primary mt-4 w-full">
               {submitting && <Loader2 size={16} className="animate-spin" />}
               {submitting ? "Starting…" : "Continue to payment"}
             </button>

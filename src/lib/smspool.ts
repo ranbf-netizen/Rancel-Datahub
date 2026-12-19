@@ -100,12 +100,33 @@ export async function getSmsPoolStock(countryId: string, serviceId: string): Pro
   }
 }
 
-/** Price a country + service only if SMSPool can actually supply it.
- * SMSPool's pricing endpoint lists pools that have a price but no numbers,
- * so a buyer could pay and then get "not available for this country". */
+/** Thrown when a buyer must not be able to order; `message` is plain text
+ * that is safe to show them. */
+export class SmsUnavailableError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "SmsUnavailableError";
+  }
+}
+
+/** Price a country + service only if it can really be supplied:
+ *  - our SMSPool balance must cover the rental (if it can't be read, we
+ *    don't sell), and
+ *  - SMSPool must have stock. Its pricing endpoint lists pools that have a
+ *    price but no numbers, so a buyer could pay and then get "not available
+ *    for this country". */
 export async function getAvailableSmsPoolPrice(countryId: string, serviceId: string): Promise<number> {
-  const [usd, stock] = await Promise.all([getSmsPoolPrice(countryId, serviceId), getSmsPoolStock(countryId, serviceId)]);
-  if (stock === 0) throw new Error("NOT_AVAILABLE");
+  const [usd, stock, balance] = await Promise.all([
+    getSmsPoolPrice(countryId, serviceId).catch(() => null),
+    getSmsPoolStock(countryId, serviceId),
+    getSmsPoolBalance().catch(() => null),
+  ]);
+  if (balance === null || (usd === null && balance <= 0) || (usd !== null && balance < usd)) {
+    throw new SmsUnavailableError("SMS numbers are not available right now. Please try again later.");
+  }
+  if (usd === null || stock === 0) {
+    throw new SmsUnavailableError("This service is not available for this country right now. Please choose another country.");
+  }
   return usd;
 }
 

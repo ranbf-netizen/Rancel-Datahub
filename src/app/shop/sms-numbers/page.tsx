@@ -383,7 +383,7 @@ function SmsNumbersInner() {
         .then((r) => r.json())
         .then((d) => {
           if (typeof d.amount === "number") setPrice(d.amount);
-          else if (d.error === "NOT_AVAILABLE") setError(d.message);
+          else setError(d.message || d.error || "Could not price this number right now.");
         })
         .finally(() => setPricing(false));
     }, 350);

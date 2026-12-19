@@ -75,6 +75,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Auto-placed boosts are paid from our panel balance: don't take the
+    // buyer's money when that balance is empty or can't be read.
+    if (product.productType === "BOOSTING" && product.smmServiceId) {
+      const { getSmmBalance } = await import("@/lib/smm");
+      const panel = await getSmmBalance().then((b) => b.balance).catch(() => null);
+      if (panel === null || panel <= 0) {
+        return NextResponse.json(
+          { error: "Boosting is not available right now. Please try again later." },
+          { status: 409 }
+        );
+      }
+    }
+
     // -----------------------------
     // 6. WhatsApp validation
     // -----------------------------

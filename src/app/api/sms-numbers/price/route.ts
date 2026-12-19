@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth";
-import { getAvailableSmsPoolPrice } from "@/lib/smspool";
+import { SmsUnavailableError, getAvailableSmsPoolPrice } from "@/lib/smspool";
 
 export const dynamic = "force-dynamic";
 
@@ -23,9 +23,9 @@ export async function GET(req: NextRequest) {
     const amount = Math.round(usd * settings.usdToGhs * (1 + settings.markupPct / 100) * 100) / 100;
     return NextResponse.json({ amount });
   } catch (err: any) {
-    if (err.message === "NOT_AVAILABLE") {
-      return NextResponse.json({ error: "NOT_AVAILABLE", message: "This service is not available for this country right now. Please choose another country." }, { status: 409 });
+    if (err instanceof SmsUnavailableError) {
+      return NextResponse.json({ error: "NOT_AVAILABLE", message: err.message }, { status: 409 });
     }
-    return NextResponse.json({ error: err.message || "Could not price this number right now." }, { status: 502 });
+    return NextResponse.json({ error: "Could not price this number right now. Please try again." }, { status: 502 });
   }
 }
