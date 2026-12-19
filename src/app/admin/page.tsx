@@ -6,6 +6,7 @@ import {
   Search, Receipt, RefreshCw, CheckCheck, Clock, XCircle, Undo2, HandCoins, Users, Coins, Store, Wallet,
 } from "lucide-react";
 import { LinesTable, money, type LineRow } from "./lineIcons";
+import SavingsCard from "./SavingsCard";
 
 type Money = { revenue: number; profit: number; count: number };
 type Stats = {
@@ -102,6 +103,8 @@ export default function AdminOverview() {
         <StatCard icon={<CalendarDays size={18} />} label="This month revenue" value={money(stats?.month.revenue)} sub={`${stats?.month.count ?? 0} sales · since the 1st`} />
         <StatCard icon={<TrendingUp size={18} />} label="This month profit" value={money(stats?.month.profit)} accent />
       </div>
+
+      <SavingsCard />
 
       {/* Weekly chart */}
       <div className="mt-4 card">

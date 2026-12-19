@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { fulfillDataOrder, fulfillPinOrder, fulfillAgentTopup, fulfillAfaOrder, fulfillDigitalPurchase, fulfillAiCredits, fulfillBoostOrder, fulfillSmsWalletTopup } from "@/lib/fulfillment";
 import { applyTransferStatus, WITHDRAWAL_REF_PREFIX } from "@/lib/withdrawals";
+import { applySavingsTransferStatus, SAVINGS_REF_PREFIX } from "@/lib/savings";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +32,13 @@ export async function POST(req: NextRequest) {
         : event.event === "transfer.reversed" ? "reversed"
         : null;
       if (status) await applyTransferStatus(reference, status);
+    } else if (typeof reference === "string" && reference.startsWith(SAVINGS_REF_PREFIX)) {
+      const status =
+        event.event === "transfer.success" ? "success"
+        : event.event === "transfer.failed" ? "failed"
+        : event.event === "transfer.reversed" ? "reversed"
+        : null;
+      if (status) await applySavingsTransferStatus(reference, status);
     }
     return NextResponse.json({ received: true });
   }
