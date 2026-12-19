@@ -80,8 +80,8 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-ink/10 px-5 py-5">
-        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 text-xs text-ink/50 sm:flex-row">
-          <span>© {new Date().getFullYear()} RanCel DataHub. All rights reserved.</span>
+        <div className="mx-auto flex max-w-5xl flex-col-reverse items-center justify-between gap-4 text-xs text-ink/50 md:flex-row">
+          <span className="text-center">© {new Date().getFullYear()} RanCel DataHub. All rights reserved.</span>
           <PaymentTrust />
         </div>
       </div>
