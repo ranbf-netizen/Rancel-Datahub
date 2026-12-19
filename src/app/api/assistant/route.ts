@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { assistantContext } from "@/lib/assistantKnowledge";
+import { geminiGenerate } from "@/lib/gemini";
 import { clientIp, hit, retryAfter } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
@@ -86,18 +86,21 @@ export async function POST(req: NextRequest) {
 
   try {
     const facts = await assistantContext();
-    const model = new GoogleGenerativeAI(apiKey).getGenerativeModel({
-      model: MODEL,
-      systemInstruction: `${RULES}\n\nFACTS (today is ${today})\n${facts}`,
-      generationConfig: { maxOutputTokens: 2048, temperature: 0.3 },
-    });
-    const result = await model.generateContent({
-      contents: messages.map((m) => ({
-        role: m.role === "assistant" ? "model" : "user",
-        parts: [{ text: m.content }],
-      })),
-    });
-    const reply = result.response.text().trim();
+    const reply = (
+      await geminiGenerate(
+        {
+          contents: messages.map((m) => ({
+            role: m.role === "assistant" ? "model" : "user",
+            parts: [{ text: m.content }],
+          })),
+        },
+        {
+          primary: MODEL,
+          systemInstruction: `${RULES}\n\nFACTS (today is ${today})\n${facts}`,
+          generationConfig: { maxOutputTokens: 2048, temperature: 0.3 },
+        }
+      )
+    ).trim();
     return NextResponse.json({ reply: reply || FALLBACK });
   } catch (err) {
     console.error("[assistant]", err instanceof Error ? err.message : err);
