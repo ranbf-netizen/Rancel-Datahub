@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import ShopAssistant from "../components/ShopAssistant";
 
 export const metadata: Metadata = {
   title: "Shop",
@@ -7,10 +6,5 @@ export const metadata: Metadata = {
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return (
-    <>
-      {children}
-      <ShopAssistant />
-    </>
-  );
+  return children;
 }

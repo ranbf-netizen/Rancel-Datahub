@@ -56,8 +56,7 @@ function renderText(text: string) {
   return parts;
 }
 
-export default function ShopAssistant() {
-  const [open, setOpen] = useState(false);
+export default function ShopAssistant({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [messages, setMessages] = useState<Msg[]>([GREETING]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -128,18 +127,6 @@ export default function ShopAssistant() {
 
   return (
     <>
-      {!open && (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Open shopping assistant"
-          className="fixed bottom-24 right-5 z-50 flex items-center gap-2 rounded-full bg-primary py-3 pl-3 pr-4 text-sm font-semibold text-white shadow-lg transition hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:bottom-28 md:right-8"
-        >
-          <Bot size={20} aria-hidden="true" />
-          Ask us
-        </button>
-      )}
-
       {open && (
         <div
           role="dialog"
@@ -162,7 +149,7 @@ export default function ShopAssistant() {
                   New chat
                 </button>
               )}
-              <button type="button" onClick={() => setOpen(false)} aria-label="Close assistant" className="rounded p-1 hover:bg-white/10">
+              <button type="button" onClick={onClose} aria-label="Close assistant" className="rounded p-1 hover:bg-white/10">
                 <X size={18} aria-hidden="true" />
               </button>
             </div>
