@@ -76,7 +76,7 @@ export default function AdminOrdersPage() {
     const data = await res.json();
     setCheckingDelivery(null);
     if (!res.ok) { alert(data.error || "Could not check delivery."); return; }
-    alert(`Cledanet says: ${data.supplierStatus}`);
+    alert(`Cledanet says: ${data.rawStatus || data.supplierStatus}`);
     load();
   }
 

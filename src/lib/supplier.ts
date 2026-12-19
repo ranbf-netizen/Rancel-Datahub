@@ -86,17 +86,33 @@ export async function placeOrder(params: {
   };
 }
 
-const SUCCESS_STATUSES = ["COMPLETED", "DELIVERED", "SUCCESS"];
-const FAILURE_STATUSES = ["FAILED", "CANCELLED", "CANCELED", "REJECTED"];
+// Cledanet's docs only show "PENDING", so accept the common spellings of
+// "done" and "failed". Anything else stays in progress, and is logged so the
+// real wording shows up in the server log (journalctl -u rancel-datahub).
+const SUCCESS_STATUSES = [
+  "COMPLETED", "COMPLETE", "DELIVERED", "SUCCESS", "SUCCESSFUL", "SUCCEEDED", "FULFILLED", "DONE",
+];
+const FAILURE_STATUSES = [
+  "FAILED", "FAILURE", "CANCELLED", "CANCELED", "REJECTED", "DECLINED", "REFUNDED", "REVERSED", "ERROR",
+];
+const IN_PROGRESS_STATUSES = ["PENDING", "PROCESSING", "QUEUED", "IN_PROGRESS", "SUBMITTED", ""];
 
 export async function getOrderStatus(orderId: string) {
   const payload = await supplierFetch(`/order/${orderId}`);
-  const rawStatus = String(payload.status || "").toUpperCase();
+  const rawStatus = String(payload.status || payload.orderStatus || payload.deliveryStatus || "")
+    .trim()
+    .toUpperCase()
+    .replace(/[\s-]+/g, "_");
 
   let orderStatus: string;
   if (SUCCESS_STATUSES.includes(rawStatus)) orderStatus = "completed";
   else if (FAILURE_STATUSES.includes(rawStatus)) orderStatus = "failed";
-  else orderStatus = "pending"; // still in progress - covers PENDING and anything unrecognized
+  else {
+    orderStatus = "pending"; // still in progress - covers PENDING and anything unrecognized
+    if (!IN_PROGRESS_STATUSES.includes(rawStatus)) {
+      console.warn(`Cledanet order ${orderId}: unrecognised status "${rawStatus}" (treated as pending)`);
+    }
+  }
 
   return {
     orderId: payload.id as string,
